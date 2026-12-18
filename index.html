@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10131d">
+<title>Nexus Chronicles — A World of Many Stories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c1019;--panel:#151c29;--panel2:#1b2433;--ink:#f2eee4;--muted:#a8adbb;--gold:#d9b978;--gold2:#f0d8a4;--line:rgba(217,185,120,.23);--teal:#82c7c0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 50% 5%,rgba(76,100,140,.2),transparent 42%),radial-gradient(ellipse at 85% 65%,rgba(137,92,58,.10),transparent 35%),linear-gradient(180deg,#111827 0%,#0c1019 65%)}
+.stars{position:fixed;inset:0;pointer-events:none;opacity:.48;background-image:radial-gradient(1px 1px at 8% 18%,#fff 50%,transparent 100%),radial-gradient(1px 1px at 22% 72%,#d9b978 50%,transparent 100%),radial-gradient(1px 1px at 42% 31%,#fff 50%,transparent 100%),radial-gradient(1px 1px at 68% 14%,#fff 50%,transparent 100%),radial-gradient(1px 1px at 82% 49%,#d9b978 50%,transparent 100%),radial-gradient(1px 1px at 92% 82%,#fff 50%,transparent 100%);background-size:520px 420px}
+#starfield{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+nav,main,footer{position:relative;z-index:1}
+nav{height:76px;max-width:1180px;margin:auto;padding:0 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.07)}
+.brand{font-family:Cinzel,serif;letter-spacing:.16em;font-size:13px;font-weight:500;color:var(--gold2);text-decoration:none}.nav-note{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#9299a9}
+.hero{min-height:630px;max-width:1180px;margin:auto;padding:100px 28px 75px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
+.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.34em;text-transform:uppercase;margin-bottom:23px}
+.sig{width:74px;height:74px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;margin-bottom:25px;position:relative;color:var(--gold2);font-family:Cinzel,serif;font-size:30px}
+.sig:before,.sig:after{content:"";position:absolute;border:1px solid rgba(217,185,120,.16);border-radius:50%;inset:-8px}.sig:after{inset:8px}
+h1{font-family:Cinzel,serif;font-weight:500;letter-spacing:.09em;font-size:clamp(42px,7vw,82px);line-height:1.08;margin:0;color:#f5f0e6;text-shadow:0 8px 45px rgba(217,185,120,.12)}
+.subtitle{font-family:Cinzel,serif;color:var(--gold2);font-size:clamp(13px,2vw,17px);letter-spacing:.31em;text-transform:uppercase;margin:20px 0 0}
+.intro{max-width:620px;color:#b5bac6;line-height:1.9;font-size:14px;margin:29px auto 0}
+.hero-rule{width:180px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:36px 0 0}
+.scroll{margin-top:23px;color:#7f8798;font-size:9px;letter-spacing:.28em;text-transform:uppercase}
+.section{max-width:1080px;margin:0 auto;padding:30px 28px 95px}
+.section-heading{text-align:center;margin-bottom:34px}.section-heading .eyebrow{margin-bottom:12px}
+h2{font:500 clamp(24px,3vw,34px) Cinzel,serif;letter-spacing:.06em;margin:0}
+.section-desc{color:var(--muted);font-size:13px;margin:12px 0 0;line-height:1.7}
+.portal-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.portal{position:relative;min-height:310px;padding:34px 34px 30px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(28,38,55,.94),rgba(17,23,35,.96));overflow:hidden;display:flex;flex-direction:column;transition:.25s ease}
+.portal:hover{transform:translateY(-5px);border-color:rgba(240,216,164,.62);box-shadow:0 18px 55px rgba(0,0,0,.24)}
+.portal:after{content:"";position:absolute;width:230px;height:230px;border:1px solid rgba(217,185,120,.10);border-radius:50%;right:-90px;top:-90px;box-shadow:0 0 0 18px rgba(217,185,120,.025),0 0 0 38px rgba(217,185,120,.02);pointer-events:none}
+.portal-icon{width:52px;height:52px;border:1px solid var(--line);display:grid;place-items:center;color:var(--gold2);font-size:22px;margin-bottom:25px;background:rgba(217,185,120,.055);border-radius:3px}
+.portal-icon svg{width:27px;height:27px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.portal.campfire{background:linear-gradient(145deg,rgba(47,36,28,.96),rgba(24,22,24,.98));border-color:rgba(190,135,76,.34)}
+.portal.campfire:after{border-color:rgba(222,157,78,.13);box-shadow:0 0 0 18px rgba(222,157,78,.035),0 0 0 38px rgba(222,157,78,.025)}
+.portal.campfire .portal-icon{color:#f2bd68;border-color:rgba(222,157,78,.48);background:rgba(222,157,78,.09);box-shadow:0 0 22px rgba(222,157,78,.08)}
+.portal.campfire .kicker{color:#e2b779}
+.portal.campfire .action{color:#f0c987;border-color:rgba(222,157,78,.55)}
+.portal.dm{background:linear-gradient(145deg,rgba(36,31,43,.97),rgba(17,21,32,.98));border-color:rgba(173,133,160,.28)}
+.portal.dm:after{border-color:rgba(178,91,119,.15);box-shadow:0 0 0 18px rgba(178,91,119,.035),0 0 0 38px rgba(178,91,119,.025)}
+.portal.dm .portal-icon{color:#d8b5d0;border-color:rgba(173,133,160,.35);background:rgba(117,42,67,.16);box-shadow:0 0 22px rgba(178,91,119,.09)}
+.portal.dm .kicker{color:#d8b5d0}.portal.dm .action{color:#e3c6dc;border-color:rgba(216,181,208,.5)}
+.portal .kicker{font-size:9px;letter-spacing:.25em;color:var(--gold);text-transform:uppercase;margin-bottom:10px}
+.portal h3{font:500 25px Cinzel,serif;margin:0 0 13px;letter-spacing:.04em}
+.portal p{color:#aeb5c2;font-size:13px;line-height:1.8;max-width:390px;margin:0 0 25px}
+.action{margin-top:auto;display:inline-flex;align-items:center;gap:13px;color:var(--gold2);font-size:10px;letter-spacing:.19em;text-transform:uppercase;text-decoration:none;width:max-content;border-bottom:1px solid rgba(217,185,120,.45);padding-bottom:9px;cursor:pointer;background:none;border-top:0;border-left:0;border-right:0;font-family:inherit}
+.action span{font-size:17px;transition:transform .2s}.action:hover span{transform:translateX(5px)}
+.story-section{max-width:1080px;margin:0 auto;padding:30px 28px 105px}
+.story-top{display:flex;align-items:end;justify-content:space-between;gap:25px;margin-bottom:27px}.story-top .section-desc{max-width:410px;margin:0}
+.book-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.book{min-height:260px;position:relative;overflow:hidden;padding:30px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(135deg,#202a39,#141b28);text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:.25s}
+.book:hover{border-color:var(--line);transform:translateY(-4px)}
+.book:before{content:"";position:absolute;right:-35px;top:25px;width:190px;height:190px;border:1px solid rgba(217,185,120,.17);border-radius:50%;box-shadow:0 0 0 16px rgba(217,185,120,.025),0 0 0 34px rgba(217,185,120,.02);pointer-events:none}
+.book.next{background:linear-gradient(135deg,#242438,#151a2a)}
+.book-number{font-size:9px;letter-spacing:.25em;color:var(--gold);text-transform:uppercase}
+.book h3{font:500 clamp(22px,3vw,29px) Cinzel,serif;line-height:1.3;max-width:330px;margin:19px 0 12px}
+.book p{color:#aab1bf;font-size:12px;line-height:1.7;max-width:340px;margin:0 0 24px}
+.book .action{font-size:9px;margin-top:14px}
+.book.next .book-number{color:#b7a5d4}.book.next .action{color:#d0c0e7;border-color:rgba(183,165,212,.45)}
+.status{margin-top:auto;display:flex;align-items:center;gap:8px;color:#8f98a8;font-size:9px;letter-spacing:.16em;text-transform:uppercase}.dot{width:6px;height:6px;border-radius:50%;background:#83bca8;box-shadow:0 0 10px #83bca8}
+footer{border-top:1px solid rgba(255,255,255,.07);padding:27px 28px;text-align:center;color:#747d8e;font-size:10px;letter-spacing:.12em}footer strong{font-family:Cinzel,serif;color:#bca575;font-weight:500}
+.modal-backdrop{position:fixed;inset:0;background:rgba(3,6,12,.82);backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:22px;z-index:10}.modal-backdrop.open{display:flex}
+.modal{width:min(510px,100%);background:linear-gradient(145deg,#222332,#121925);border:1px solid rgba(216,181,208,.45);padding:38px 35px 31px;box-shadow:0 25px 90px rgba(0,0,0,.6);text-align:center;position:relative}
+.warning-mark{width:54px;height:54px;border:1px solid rgba(216,181,208,.5);border-radius:50%;display:grid;place-items:center;color:#e3c6dc;font-size:23px;margin:0 auto 22px}
+.modal .eyebrow{color:#d8b5d0;margin-bottom:12px}.modal h2{font-size:25px}.modal p{font-size:13px;line-height:1.85;color:#b5b8c4;margin:18px 0 25px}
+.modal-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.modal button{font-family:inherit;cursor:pointer;padding:13px 17px;font-size:9px;letter-spacing:.15em;text-transform:uppercase}
+.cancel{color:#bfc3cd;background:transparent;border:1px solid rgba(255,255,255,.18)}.proceed{color:#161421;background:#d8b5d0;border:1px solid #d8b5d0;font-weight:600}
+@media(max-width:700px){nav{height:66px}.hero{min-height:560px;padding-top:82px}.portal-grid,.book-grid{grid-template-columns:1fr}.portal{min-height:280px;padding:28px}.story-top{display:block}.story-top .section-desc{margin-top:12px}.book{min-height:245px}.section,.story-section{padding-left:20px;padding-right:20px}}
+
+/* === NEXUS CHRONICLES UNIFIED TOP-NAV & CONTINUITY OVERRIDE === */
+nav.top-nav, header.top-nav {
+  min-height: 76px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+nav.top-nav .top-nav-inner {
+  height: 76px !important;
+}
+.brand, .nav-brand {
+  font-family: 'Cinzel', Georgia, serif !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.16em !important;
+  color: #f0d8a4 !important;
+  text-decoration: none !important;
+  text-transform: uppercase !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+.brand:hover, .nav-brand:hover {
+  color: #fff3d6 !important;
+}
+.nav-brand-dot {
+  display: none !important;
+}
+header.top-nav .nav-link,
+nav.top-nav .nav-btn,
+nav .nav-right a,
+nav .nav-links a {
+  font-family: 'Manrope', system-ui, sans-serif !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+}
+/* === NEXUS CHRONICLES COMING-SOON TOAST === */
+#nc-coming-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translate(-50%, 18px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 13px 18px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(217, 185, 120, 0.42);
+  background: rgba(18, 22, 34, 0.94);
+  color: #f2eee4;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+#nc-coming-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+#nc-coming-toast strong {
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 600;
+  color: #f0d8a4;
+  letter-spacing: 0.04em;
+}
+
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<canvas id="starfield" aria-hidden="true"></canvas>
+<nav><a class="brand" href="index.html">NEXUS CHRONICLES</a><div class="nav-note">A world of many stories</div></nav>
+<main>
+<section class="hero">
+  <div class="sig">✧</div>
+  <div class="eyebrow">The stories are connected. The paths are endless.</div>
+  <h1>NEXUS<br>CHRONICLES</h1>
+  <div class="subtitle">One world · Many destinies</div>
+  <p class="intro">Beyond every horizon lies another tale. Across a world shaped by ancient powers, forgotten histories, and threads yet to be woven, every choice leaves its mark. This is your gateway into the chronicles.</p>
+  <div class="hero-rule"></div><div class="scroll">Choose your path</div>
+</section>
+<section class="section">
+  <div class="section-heading"><div class="eyebrow">Your journey begins here</div><h2>Step Beyond the Threshold</h2><p class="section-desc">A place for those who live the story — and those who shape what lies behind it.</p></div>
+  <div class="portal-grid">
+    <article class="portal campfire">
+      <div class="portal-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12.2 2.8c.7 3.1-1.1 4.4-2.4 6.1-1.1 1.4-1.6 2.6-1.2 4.1.4 1.4 1.5 2.2 3 2.2 2.1 0 3.5-1.6 3.3-3.8 2.1 1.7 3.2 3.7 3.2 5.8A6.1 6.1 0 0 1 12 23a6.1 6.1 0 0 1-6.1-5.9c-.1-3.1 1.8-5.3 3.6-7.4 1.2-1.4 2.3-3.4 2.7-6.9Z"/><path d="M4.1 20.8 7 19.7m13 1.1-2.9-1.1M6.2 22l1.4-2.4m10.2 2.4-1.4-2.4"/></svg></div><div class="kicker">For the adventurers</div>
+      <h3>Player's Campfire</h3>
+      <p>Gather around the fire. Prepare your character, manage your belongings, explore your connections, and keep everything your adventures demand close at hand.</p>
+      <a class="action" href="player-campfire.html">Enter the Campfire <span>→</span></a>
+    </article>
+    <article class="portal dm">
+      <div class="portal-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="1"/><path d="M12 2.5v1.2M12 20.3v1.2M3.1 5.1l.9.9m16 12 .9.9"/></svg></div><div class="kicker">For the world-weavers</div>
+      <h3>Dungeon Master Lair</h3>
+      <p>Behind the veil lie the world's hidden truths: secret histories, unseen forces, and revelations not meant for every traveller.</p>
+      <button class="action" id="openWarning" type="button">Approach the Lair <span>→</span></button>
+    </article>
+  </div>
+</section>
+<section class="story-section">
+  <div class="story-top"><div><div class="eyebrow">The chronicle in progress</div><h2>Stories of the Nexus</h2></div><p class="section-desc">Each book is a chapter in a much larger tapestry. Follow the story as it unfolds — or wait for the next thread to be revealed.</p></div>
+  <div class="book-grid">
+    <a class="book" href="book-1-threads-of-destiny.html" data-coming-soon="Book I: Threads of Destiny">
+      <div class="book-number">Book I · Current storyline</div><h3>Threads of Destiny</h3>
+      <p>Every choice pulls a thread. Every thread leads somewhere. The first chronicle is being written now.</p>
+      <div class="status"><span class="dot"></span> Currently unfolding</div>
+      <div class="action">Open Book One <span>→</span></div>
+    </a>
+    <a class="book next" href="book-2-weavers-embrace.html" data-coming-soon="Book II: Weaver's Embrace">
+      <div class="book-number">Book II · The next chapter</div><h3>Weaver's Embrace</h3>
+      <p>The tapestry is far from complete. A new chapter awaits beyond the edge of the known story.</p>
+      <div class="status">✧ &nbsp; Awaiting its beginning</div>
+      <div class="action">Discover Book Two <span>→</span></div>
+    </a>
+  </div>
+</section>
+</main>
+<footer><strong>NEXUS CHRONICLES</strong> &nbsp;·&nbsp; Every story leaves a thread behind.</footer>
+<div class="modal-backdrop" id="warningModal" role="dialog" aria-modal="true" aria-labelledby="warningTitle">
+  <div class="modal">
+    <div class="warning-mark">!</div>
+    <div class="eyebrow">A word before you enter</div>
+    <h2 id="warningTitle">Beyond This Point Lie Spoilers</h2>
+    <p>The Dungeon Master Lair contains secrets, revelations, hidden lore, and information that may spoil the discoveries waiting within the campaign. If you are experiencing the story as a player, we strongly recommend turning back.</p>
+    <p><strong>Do you wish to proceed, knowing that some mysteries may be lost?</strong></p>
+    <div class="modal-actions"><button class="cancel" id="stayButton" type="button">Return to safety</button><button class="proceed" id="proceedButton" type="button">I accept the spoilers</button></div>
+  </div>
+</div>
+<script>
+(() => {
+  const canvas = document.getElementById('starfield');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pointer = { x: -1000, y: -1000, active: false };
+  let width = 0, height = 0, dpr = 1, stars = [];
+  const rand = (min, max) => Math.random() * (max - min) + min;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth; height = window.innerHeight;
+    canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+    canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.max(38, Math.min(105, Math.round(width * height / 12500)));
+    stars = Array.from({ length: count }, () => ({ x: rand(0, width), y: rand(0, height), vx: rand(-0.13, 0.13), vy: rand(-0.11, 0.11), r: rand(0.65, 1.65), phase: rand(0, Math.PI * 2) }));
+    draw();
+  }
+  function draw() {
+    ctx.clearRect(0, 0, width, height);
+    const time = performance.now() * 0.001;
+    const linkDistance = width < 700 ? 105 : 145;
+    const cursorDistance = width < 700 ? 0 : 190;
+    for (const star of stars) {
+      if (!reduceMotion) {
+        star.x += star.vx; star.y += star.vy;
+        if (star.x < -8) star.x = width + 8; if (star.x > width + 8) star.x = -8;
+        if (star.y < -8) star.y = height + 8; if (star.y > height + 8) star.y = -8;
+      }
+      star.alpha = 0.58 + 0.42 * Math.sin(time * 1.25 + star.phase);
+    }
+    for (let i = 0; i < stars.length; i++) {
+      const a = stars[i];
+      for (let j = i + 1; j < stars.length; j++) {
+        const b = stars[j];
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        if (dist < linkDistance) {
+          const alpha = (1 - dist / linkDistance) * 0.15 * Math.min(a.alpha, b.alpha);
+          ctx.strokeStyle = `rgba(196, 213, 235, ${alpha})`; ctx.lineWidth = 0.65;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+    }
+    if (pointer.active && cursorDistance) {
+      const nearby = stars.map(star => ({ star, dist: Math.hypot(star.x - pointer.x, star.y - pointer.y) })).filter(item => item.dist < cursorDistance).sort((a, b) => a.dist - b.dist).slice(0, 12);
+      for (const item of nearby) {
+        const alpha = (1 - item.dist / cursorDistance) * 0.48;
+        ctx.strokeStyle = `rgba(226, 235, 249, ${alpha})`; ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.moveTo(pointer.x, pointer.y); ctx.lineTo(item.star.x, item.star.y); ctx.stroke();
+      }
+      const glow = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 95);
+      glow.addColorStop(0, 'rgba(205, 222, 246, 0.075)'); glow.addColorStop(1, 'rgba(205, 222, 246, 0)');
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 95, 0, Math.PI * 2); ctx.fill();
+    }
+    for (const star of stars) {
+      ctx.beginPath(); ctx.fillStyle = `rgba(238, 244, 255, ${0.48 + star.alpha * 0.48})`;
+      ctx.shadowBlur = 7 * star.alpha; ctx.shadowColor = 'rgba(206, 225, 255, 0.72)';
+      ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    if (!reduceMotion) requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('pointermove', event => { pointer.x = event.clientX; pointer.y = event.clientY; pointer.active = true; if (reduceMotion) draw(); }, { passive: true });
+  window.addEventListener('pointerleave', () => { pointer.active = false; if (reduceMotion) draw(); });
+  resize();
+})();
+const modal=document.getElementById('warningModal');
+const openButton=document.getElementById('openWarning');
+const stayButton=document.getElementById('stayButton');
+const proceedButton=document.getElementById('proceedButton');
+function closeModal(){modal.classList.remove('open');openButton.focus()}
+openButton.addEventListener('click',()=>{modal.classList.add('open');proceedButton.focus()});
+stayButton.addEventListener('click',closeModal);
+proceedButton.addEventListener('click',()=>{window.location.href='dm-lair.html'});
+modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeModal()});
+</script>
+
+<div id="nc-coming-toast" role="status" aria-live="polite">
+  <span style="color:#f0d8a4;font-size:15px;">&#10023;</span>
+  <span id="nc-coming-toast-text"></span>
+</div>
+<script>
+(() => {
+  const toast = document.getElementById('nc-coming-toast');
+  const text = document.getElementById('nc-coming-toast-text');
+  let timer = null;
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-coming-soon]');
+    if (!a) return;
+    e.preventDefault();
+    const label = a.getAttribute('data-coming-soon') || 'This page';
+    text.innerHTML = '<strong>' + label + '</strong> &mdash; Coming soon (ready to be linked next).';
+    toast.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(() => toast.classList.remove('show'), 3200);
+  });
+})();
+</script>
+
+</body>
+</html>
