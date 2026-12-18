@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#17120f" />
+<title>Dungeon Master's Wagon Forge — Nexus Chronicles</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Manrope:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: #17120f;
+  --ink: #f4eee3;
+  --muted: #b9aa98;
+  --gold: #e4b96f;
+  --ember: #e28b4d;
+  --line: rgba(226, 177, 112, .23);
+  --panel: #211a16;
+  --panel2: #2a211b;
+  --burgundy: #e593b0;
+  --amber: #f0bf6c;
+  --teal: #67d4c0;
+  --danger: #f07b8a;
+  --ok: #6ee7b7;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Manrope, Arial, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body:before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(164, 87, 42, .19), transparent 42%),
+    radial-gradient(ellipse at 12% 80%, rgba(100, 57, 34, .15), transparent 35%),
+    linear-gradient(180deg, #211813 0%, #17120f 65%, #100e0d 100%);
+}
+
+#starfield {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .82;
+}
+
+.hidden { display: none !important; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+.cinzel { font-family: Cinzel, serif; }
+
+nav, main, footer { position: relative; z-index: 1; }
+
+/* Persistent Top Navigation */
+.top-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(23, 18, 15, .93);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(226, 177, 112, .15);
+}
+
+.top-nav-inner {
+  height: 74px;
+  max-width: 1240px;
+  margin: auto;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  font-family: Cinzel, serif;
+  letter-spacing: .16em;
+  font-size: 13.5px;
+  color: #f0d8a4;
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.nav-tag {
+  font-family: Cinzel, serif;
+  font-size: 10px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #e593b0;
+  padding: 4px 9px;
+  border: 1px solid rgba(229, 147, 176, .35);
+  background: rgba(72, 32, 50, .35);
+}
+
+.nav-btn {
+  background: none;
+  border: none;
+  padding: 6px 0;
+  font-family: inherit;
+  color: #bba994;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  position: relative;
+  transition: color .2s;
+}
+
+.nav-btn:hover, .nav-btn.active { color: #f2cf97; }
+.nav-btn.active:after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -2px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, #e4b96f, transparent);
+}
+
+/* Hero Section */
+.hero {
+  max-width: 1100px;
+  margin: auto;
+  padding: 50px 28px 28px;
+  text-align: center;
+}
+
+.garage-mark {
+  width: 76px;
+  height: 76px;
+  border: 1px solid rgba(213, 139, 165, .45);
+  border-radius: 50%;
+  margin: 0 auto 20px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, rgba(190, 104, 135, .18), rgba(221, 123, 57, .08) 65%, transparent 75%);
+  box-shadow: 0 0 45px rgba(190, 104, 135, .14), inset 0 0 18px rgba(213, 139, 165, .12);
+}
+
+.garage-mark svg {
+  width: 38px; height: 38px;
+  stroke: #e9a9c0; fill: none; stroke-width: 1.5;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+.eyebrow {
+  font-size: 10px; letter-spacing: .3em; text-transform: uppercase;
+  color: #d58ba5; margin-bottom: 12px; font-weight: 600;
+}
+
+.hero h1 {
+  font: 500 clamp(30px, 5.2vw, 54px) Cinzel, serif;
+  letter-spacing: .08em; margin: 0; color: #f6eee1;
+}
+
+.hero .tagline {
+  font: 400 13px Cinzel, serif; letter-spacing: .21em;
+  color: #e4b978; text-transform: uppercase; margin: 14px 0 0;
+}
+
+.intro {
+  max-width: 680px; margin: 16px auto 0;
+  color: #bcae9e; font-size: 13px; line-height: 1.85;
+}
+
+.fire-divider {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  margin: 22px auto 0; color: #d79a5c; font-size: 10px;
+  letter-spacing: .2em; text-transform: uppercase;
+}
+.fire-divider:before, .fire-divider:after {
+  content: ""; width: 65px; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(224, 169, 105, .6));
+}
+.fire-divider:after { transform: scaleX(-1); }
+
+/* Hub & 3 Station Cards */
+.hub-wrap { max-width: 1200px; margin: auto; padding: 18px 28px 64px; }
+
+.options-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 18px; margin-bottom: 30px;
+}
+
+.option-card {
+  min-height: 220px; position: relative; padding: 22px 20px 18px;
+  overflow: hidden; color: inherit;
+  border: 1px solid var(--card-border); background: var(--card-bg);
+  display: flex; flex-direction: column;
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+  cursor: pointer; text-align: left;
+}
+.option-card:before {
+  content: ""; position: absolute; width: 170px; height: 170px;
+  border: 1px solid var(--card-line); border-radius: 50%;
+  right: -72px; top: -74px;
+  box-shadow: 0 0 0 16px var(--card-soft), 0 0 0 34px var(--card-glow);
+  pointer-events: none;
+}
+.option-card:hover {
+  transform: translateY(-4px); border-color: var(--card-accent);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .32), 0 0 26px var(--card-glow);
+}
+.option-card.is-selected {
+  border-width: 2px; border-color: var(--card-accent);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, .38), 0 0 30px var(--card-glow);
+}
+
+.option-card.bay-randomizer {
+  --card-accent: #e593b0; --card-soft: rgba(190, 104, 135, .14);
+  --card-line: rgba(213, 139, 165, .44); --card-glow: rgba(168, 68, 104, .18);
+  --card-border: rgba(213, 139, 165, .32);
+  --card-bg: linear-gradient(145deg, rgba(72, 32, 50, .96), rgba(32, 22, 30, .99));
+}
+.option-card.bay-fleet {
+  --card-accent: #f0bf6c; --card-soft: rgba(228, 185, 111, .13);
+  --card-line: rgba(228, 185, 111, .42); --card-glow: rgba(212, 148, 58, .16);
+  --card-border: rgba(228, 185, 111, .30);
+  --card-bg: linear-gradient(145deg, rgba(74, 51, 28, .96), rgba(34, 26, 20, .99));
+}
+.option-card.bay-premade {
+  --card-accent: #67d4c0; --card-soft: rgba(103, 212, 192, .12);
+  --card-line: rgba(103, 212, 192, .40); --card-glow: rgba(66, 173, 155, .16);
+  --card-border: rgba(103, 212, 192, .28);
+  --card-bg: linear-gradient(145deg, rgba(25, 58, 56, .96), rgba(20, 31, 33, .99));
+}
+
+.card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.icon-wrap {
+  width: 44px; height: 44px; border: 1px solid var(--card-line);
+  background: var(--card-soft); display: grid; place-items: center; color: var(--card-accent);
+}
+.icon-wrap svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+.badge-tag {
+  font: 600 9.5px Cinzel, serif; color: var(--card-accent);
+  letter-spacing: .16em; text-transform: uppercase;
+  padding: 4px 8px; border: 1px solid var(--card-line); background: rgba(16, 14, 13, .45);
+}
+.option-card h3 { font: 600 17px Cinzel, serif; margin: 0 0 8px; color: #f7efe2; }
+.option-card p { font-size: 11.5px; line-height: 1.7; color: #c2b4a3; margin: 0 0 16px; }
+.card-foot {
+  margin-top: auto; display: flex; align-items: center; justify-content: space-between;
+  border-top: 1px solid var(--card-line); padding-top: 11px;
+}
+.card-foot span:first-child { font-size: 9.5px; letter-spacing: .17em; text-transform: uppercase; color: var(--card-accent); font-weight: 600; }
+.arrow { font-size: 17px; color: var(--card-accent); transition: transform .2s ease; }
+.option-card:hover .arrow { transform: translateX(4px); }
+
+/* Workspace Panels */
+.workspace-panel {
+  display: none;
+  border: 1px solid var(--ws-line, rgba(213, 139, 165, .35));
+  background: var(--ws-bg, linear-gradient(145deg, rgba(44, 24, 34, .96), rgba(20, 15, 18, .99)));
+  padding: 26px;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, .38);
+}
+.workspace-panel.active { display: block; animation: fadeIn .22s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.ws-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 14px; border-bottom: 1px solid var(--ws-line); padding-bottom: 16px; margin-bottom: 20px;
+}
+.ws-title { font: 600 20px Cinzel, serif; color: var(--ws-accent); margin: 0; letter-spacing: .05em; }
+.ws-sub { font-size: 11.5px; color: #bfb09e; margin: 4px 0 0; }
+
+.btn {
+  font-family: Manrope, sans-serif; font-size: 10.5px; font-weight: 600;
+  letter-spacing: .12em; text-transform: uppercase;
+  padding: 9px 14px; border: 1px solid var(--ws-line, rgba(226, 177, 112, .35));
+  background: rgba(18, 14, 13, .78); color: var(--ws-accent, #f0bf6c);
+  cursor: pointer; transition: background .2s, filter .15s, border-color .2s;
+}
+.btn:hover { background: rgba(255, 255, 255, .08); }
+.btn.primary { background: var(--ws-accent, #e593b0); color: #17120f; border-color: var(--ws-accent, #e593b0); font-weight: 700; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.danger { color: var(--danger); border-color: rgba(240, 123, 138, .4); }
+.btn.sm { padding: 6px 10px; font-size: 9.5px; }
+
+/* Generator Dials & Preset Pills */
+.dials-box {
+  border: 1px solid rgba(226, 177, 112, .25);
+  background: rgba(17, 12, 14, .82);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.dials-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1.1fr .95fr 1.1fr .95fr;
+  gap: 10px;
+}
+.field label {
+  display: block; font: 600 9px Cinzel, serif; text-transform: uppercase;
+  letter-spacing: .12em; color: #e4b96f; margin-bottom: 5px;
+}
+.field select, .field input {
+  width: 100%; padding: 8px 10px; background: #120d0c;
+  border: 1px solid rgba(226, 177, 112, .28); color: var(--ink);
+  font-family: inherit; font-size: 11.5px;
+}
+.field select:focus, .field input:focus { outline: none; border-color: #e593b0; }
+
+.portal-bar {
+  margin-top: 10px; padding: 8px 12px;
+  background: rgba(72, 24, 54, .45); border: 1px solid rgba(229, 147, 176, .45);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 11.5px;
+}
+.portal-bar input { flex: 1; min-width: 220px; padding: 6px 9px; background: #140c11; border: 1px solid rgba(229, 147, 176, .45); color: #fff; font-size: 11.5px; }
+
+.presets-row {
+  display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 20px; align-items: center;
+}
+.preset-pill {
+  padding: 6px 10px; font-size: 10.5px; font-weight: 600;
+  background: rgba(34, 21, 27, .9); border: 1px solid rgba(213, 139, 165, .28);
+  color: #f0d8a4; cursor: pointer; transition: border-color .18s, background .18s;
+}
+.preset-pill:hover { border-color: #e593b0; background: rgba(74, 32, 50, .75); }
+
+/* Live DM Encounter Card */
+.encounter-card {
+  border: 1.5px solid rgba(228, 185, 111, .42);
+  background: linear-gradient(160deg, rgba(34, 21, 27, .97), rgba(18, 13, 15, .99));
+  padding: 22px;
+}
+.enc-header {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
+  gap: 14px; border-bottom: 1px solid rgba(228, 185, 111, .28); padding-bottom: 14px; margin-bottom: 16px;
+}
+.enc-title { font: 700 24px Cinzel, serif; color: #f7efe2; margin: 0; letter-spacing: .04em; }
+.enc-sub { font-size: 12px; color: #c7b6a5; margin: 4px 0 0; }
+.enc-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.pill {
+  display: inline-block; padding: 3px 8px; font: 600 9.5px 'JetBrains Mono', monospace;
+  border: 1px solid rgba(228, 185, 111, .35); background: rgba(20, 14, 13, .85); color: #f0d8a4;
+}
+.pill.rose { border-color: rgba(229, 147, 176, .45); color: #f4c6d5; background: rgba(74, 31, 49, .55); }
+.pill.teal { border-color: rgba(103, 212, 192, .45); color: #9ce3d6; background: rgba(20, 48, 46, .55); }
+
+.alert-strip {
+  padding: 9px 13px; margin-bottom: 12px; font-size: 11.5px; line-height: 1.55;
+  border: 1px solid rgba(240, 123, 138, .55); background: rgba(92, 22, 40, .72); color: #fde8be;
+}
+.alert-strip.portal { border-color: rgba(229, 147, 176, .55); background: rgba(68, 22, 54, .72); color: #f7d6e2; }
+
+/* Live Stat Strip */
+.stat-strip {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 14px;
+}
+.stat-box {
+  background: rgba(14, 10, 11, .88); border: 1px solid rgba(226, 177, 112, .22);
+  padding: 9px 6px; text-align: center;
+}
+.stat-lbl { font: 600 8.5px Cinzel, serif; text-transform: uppercase; letter-spacing: .1em; color: #e4b96f; }
+.stat-val { font: 700 13px 'JetBrains Mono', monospace; color: #f7efe2; margin-top: 3px; }
+.stat-val.rose { color: #e593b0; }
+.stat-val.ok { color: var(--ok); }
+.stat-val.warn { color: var(--danger); }
+
+/* Combat HP Tracker Bar */
+.hp-tracker {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 10px 14px; margin-bottom: 16px;
+  background: rgba(16, 11, 13, .85); border: 1px solid rgba(213, 139, 165, .28);
+}
+.hp-bar-outer { flex: 1; min-width: 180px; }
+.hp-track { height: 9px; background: rgba(255,255,255,.08); border: 1px solid rgba(213,139,165,.3); overflow: hidden; margin-top: 4px; }
+.hp-fill { height: 100%; background: linear-gradient(90deg, #b84a72, #e593b0); transition: width .25s ease; }
+
+/* Narrative Boxes */
+.hooks-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.hook-box {
+  padding: 13px 15px; background: rgba(16, 12, 13, .82);
+  border: 1px solid rgba(228, 185, 111, .28);
+}
+.hook-box.scene { border-color: rgba(229, 147, 176, .35); }
+.hook-box h4 { font: 600 10px Cinzel, serif; text-transform: uppercase; letter-spacing: .14em; color: #e4b96f; margin: 0 0 6px; }
+.hook-box.scene h4 { color: #e593b0; }
+.hook-box p { margin: 0; font-size: 12px; line-height: 1.65; color: #e5dacd; }
+
+/* 2-Column Details Grid */
+.details-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 14px; margin-bottom: 16px; }
+.detail-block {
+  background: rgba(15, 11, 12, .78); border: 1px solid rgba(226, 177, 112, .2);
+  padding: 14px; margin-bottom: 12px;
+}
+.detail-block:last-child { margin-bottom: 0; }
+.detail-block h4 {
+  font: 600 11.5px Cinzel, serif; text-transform: uppercase; letter-spacing: .1em;
+  color: #e4b96f; margin: 0 0 10px; border-bottom: 1px solid rgba(226, 177, 112, .16); padding-bottom: 6px;
+}
+.crew-row {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+  padding: 5px 0; border-bottom: 1px dashed rgba(226, 177, 112, .14); font-size: 11.5px;
+}
+.crew-row:last-child { border-bottom: none; }
+.action-item {
+  padding: 6px 0; border-bottom: 1px dashed rgba(213, 139, 165, .15); font-size: 11.5px; line-height: 1.55; color: #d5c7b8;
+}
+.action-item:last-child { border-bottom: none; }
+.action-item strong { color: #f4c6d5; }
+
+/* Cargo Table */
+.cargo-wrap { overflow-x: auto; }
+.cargo-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.cargo-table th {
+  text-align: left; font: 600 9.5px Cinzel, serif; text-transform: uppercase; letter-spacing: .08em;
+  color: #e4b96f; background: rgba(26, 18, 16, .95); padding: 8px 10px;
+  border-bottom: 1px solid rgba(226, 177, 112, .3);
+}
+.cargo-table td {
+  padding: 8px 10px; border-bottom: 1px solid rgba(226, 177, 112, .12); color: #dfd3c4; vertical-align: top;
+}
+
+/* Fleet & Pre-made Cards */
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
+.rig-card {
+  border: 1px solid var(--rc-line, rgba(240, 191, 108, .28));
+  background: rgba(20, 15, 13, .88); padding: 18px;
+  display: flex; flex-direction: column; gap: 9px;
+}
+.rig-card.premade { --rc-line: rgba(103, 212, 192, .28); background: rgba(15, 22, 23, .86); }
+.rig-card h4 { font: 600 16px Cinzel, serif; color: #f7efe2; margin: 0; }
+.rig-meta { font-size: 10px; color: var(--ws-accent, #f0bf6c); letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+.rig-body { font-size: 11.5px; color: #c8b8a6; line-height: 1.65; }
+.rig-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.1); }
+
+.filter-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+.filter-bar input, .filter-bar select {
+  padding: 8px 12px; background: #121a1b; border: 1px solid rgba(103, 212, 192, .3);
+  color: var(--ink); font-size: 12px; font-family: inherit;
+}
+
+/* Modal & Toast */
+.modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.78); display: grid; place-items: center; padding: 16px; }
+.modal-box { width: 100%; max-width: 560px; background: #1d1514; border: 1px solid rgba(226,177,112,.45); padding: 20px; }
+.modal-box textarea { width: 100%; height: 220px; background: #110d0c; color: #f4eee3; border: 1px solid rgba(226,177,112,.25); padding: 10px; font: 11.5px 'JetBrains Mono', monospace; margin: 12px 0; }
+.toast {
+  position: fixed; bottom: 20px; left: 20px; z-index: 80; padding: 10px 16px;
+  background: #1b1316; border: 1px solid #e4b96f; color: #f3d89e;
+  font: 600 11.5px Cinzel, serif; letter-spacing: .06em;
+  opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity .2s, transform .2s;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+footer {
+  border-top: 1px solid rgba(226, 177, 112, .12);
+  padding: 24px; text-align: center; color: #867565; font-size: 9px; letter-spacing: .14em;
+}
+footer strong { font: 500 10px Cinzel, serif; color: #c49b6b; }
+
+@media (max-width: 1024px) {
+  .dials-grid { grid-template-columns: repeat(2, 1fr); }
+  .stat-strip { grid-template-columns: repeat(4, 1fr); }
+  .details-grid, .hooks-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 820px) {
+  .options-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .dials-grid, .stat-strip { grid-template-columns: 1fr 1fr; }
+  .top-nav-inner { height: auto; padding: 12px 16px; flex-wrap: wrap; }
+  .hub-wrap { padding: 16px 16px 48px; }
+}
+
+/* === NEXUS CHRONICLES UNIFIED TOP-NAV & CONTINUITY OVERRIDE === */
+nav.top-nav, header.top-nav {
+  min-height: 76px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+nav.top-nav .top-nav-inner {
+  height: 76px !important;
+}
+.brand, .nav-brand {
+  font-family: 'Cinzel', Georgia, serif !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.16em !important;
+  color: #f0d8a4 !important;
+  text-decoration: none !important;
+  text-transform: uppercase !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+.brand:hover, .nav-brand:hover {
+  color: #fff3d6 !important;
+}
+.nav-brand-dot {
+  display: none !important;
+}
+header.top-nav .nav-link,
+nav.top-nav .nav-btn,
+nav .nav-right a,
+nav .nav-links a {
+  font-family: 'Manrope', system-ui, sans-serif !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+}
+/* === NEXUS CHRONICLES COMING-SOON TOAST === */
+#nc-coming-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translate(-50%, 18px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 13px 18px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(217, 185, 120, 0.42);
+  background: rgba(18, 22, 34, 0.94);
+  color: #f2eee4;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+#nc-coming-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+#nc-coming-toast strong {
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 600;
+  color: #f0d8a4;
+  letter-spacing: 0.04em;
+}
+
+
+/* === SUB-PAGE STICKY DARKENED TOP-NAV === */
+nav.top-nav, header.top-nav {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 50 !important;
+  background: rgba(16, 13, 12, 0.90) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border-bottom: 1px solid rgba(226, 177, 112, 0.16) !important;
+  transition: background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease !important;
+}
+nav.top-nav.is-scrolled, header.top-nav.is-scrolled {
+  background: rgba(11, 9, 8, 0.97) !important;
+  border-bottom-color: rgba(226, 177, 112, 0.28) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55) !important;
+}
+
+</style>
+</head>
+<body>
+<canvas id="starfield" aria-hidden="true"></canvas>
+
+<!-- PERSISTENT TOP NAVIGATION -->
+<nav class="top-nav">
+  <div class="top-nav-inner">
+    <a class="brand" href="index.html">NEXUS CHRONICLES</a>
+    <div class="nav-right">
+      <a class="nav-btn" href="dm-lair.html">Dungeon Master's Lair</a>
+      <button type="button" class="nav-btn active" onclick="switchBay('randomizer'); window.scrollTo({ top: 0, behavior: 'smooth' });">DM's Wagon Forge</button>
+    </div>
+  </div>
+</nav>
+
+<main id="top">
+  <!-- HERO SECTION -->
+  <section class="hero">
+    <div class="garage-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.5" />
+        <circle cx="12" cy="12" r="2.5" />
+        <line x1="12" y1="3.5" x2="12" y2="9.5" />
+        <line x1="12" y1="14.5" x2="12" y2="20.5" />
+        <line x1="3.5" y1="12" x2="9.5" y2="12" />
+        <line x1="14.5" y1="12" x2="20.5" y2="12" />
+        <line x1="6" y1="6" x2="10.2" y2="10.2" />
+        <line x1="13.8" y1="13.8" x2="18" y2="18" />
+        <line x1="18" y1="6" x2="13.8" y2="10.2" />
+        <line x1="10.2" y1="13.8" x2="6" y2="18" />
+      </svg>
+    </div>
+    <div class="eyebrow">Dungeon Master's Lair &middot; Encounter Outfitters</div>
+    <h1>DM'S WAGON FORGE</h1>
+    <div class="tagline">Instant road encounters, rival rigs &amp; guild convoys.</div>
+    <p class="intro">Roll rules-legal Beast World NPC wagons across 16 professions and 6 World Guilds, track live combat hull integrity, save encounter fleets, or deploy canonical pre-made rigs straight to the table.</p>
+    <div class="fire-divider">Forge encounters at the speed of play</div>
+  </section>
+
+  <!-- 3 COLOR-CODED STATION CARDS -->
+  <section class="hub-wrap">
+    <div class="options-grid">
+      <button type="button" class="option-card bay-randomizer is-selected" data-bay-card="randomizer" onclick="switchBay('randomizer')">
+        <div class="card-top">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.3"/><circle cx="15.5" cy="8.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="8.5" cy="15.5" r="1.3"/><circle cx="15.5" cy="15.5" r="1.3"/></svg>
+          </div>
+          <span class="badge-tag">Bay 01 · Randomizer</span>
+        </div>
+        <h3>1-CLICK WAGON GENERATOR</h3>
+        <p>Roll complete encounter wagons with 5 filter dials, instant presets, guild agendas, crew rosters, combat weapons, and loot manifests.</p>
+        <div class="card-foot"><span>Open Randomizer</span><span class="arrow">&rarr;</span></div>
+      </button>
+
+      <button type="button" class="option-card bay-fleet" data-bay-card="fleet" onclick="switchBay('fleet')">
+        <div class="card-top">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+          </div>
+          <span class="badge-tag" id="card-fleet-badge">Bay 02 · Saved Fleet</span>
+        </div>
+        <h3>ENCOUNTER FLEET</h3>
+        <p>Browse your saved encounter wagons stored in browser memory. Reload any rig into the live statblock card, duplicate, delete, or export JSON.</p>
+        <div class="card-foot"><span>Manage Encounter Fleet</span><span class="arrow">&rarr;</span></div>
+      </button>
+
+      <button type="button" class="option-card bay-premade" data-bay-card="premade" onclick="switchBay('premade')">
+        <div class="card-top">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          </div>
+          <span class="badge-tag">Bay 03 · 10 Canonical Rigs</span>
+        </div>
+        <h3>PRE-MADE WAGONS</h3>
+        <p>Searchable compendium of 10 canonical Beast World wagons—including Fia's Folly, The Iron Manacle, The Astral Curio, and Tarrasque-Bane.</p>
+        <div class="card-foot"><span>Browse Pre-made Rigs</span><span class="arrow">&rarr;</span></div>
+      </button>
+    </div>
+
+    <!-- =======================================================================
+         BAY 01: 1-CLICK WAGON GENERATOR
+         ======================================================================= -->
+    <div class="workspace-panel active" id="panel-randomizer" style="--ws-accent:#e593b0;--ws-line:rgba(213,139,165,.35);--ws-bg:linear-gradient(145deg,rgba(46,24,35,.96),rgba(20,15,18,.99));">
+      <div class="ws-head">
+        <div>
+          <h3 class="ws-title">1-Click Wagon Generator</h3>
+          <p class="ws-sub">Set any dials (or leave on Random/Auto) and roll a complete, rules-legal Beast World encounter wagon.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn primary" onclick="generateEncounterWagon()">&#127922; 1-Click Random Wagon</button>
+          <button type="button" class="btn" onclick="rerollHookOnly()">&#127917; Re-Roll Hook Only</button>
+          <button type="button" class="btn" style="--ws-accent:#f0bf6c;--ws-line:rgba(240,191,108,.4);" onclick="saveActiveToFleet()">&#128278; Save to Fleet</button>
+          <button type="button" class="btn" style="--ws-accent:#67d4c0;--ws-line:rgba(103,212,192,.4);" onclick="copyDmSummary()">&#128203; Copy DM Summary</button>
+        </div>
+      </div>
+
+      <!-- 5 Compact Filter Dials -->
+      <div class="dials-box">
+        <div class="dials-grid">
+          <div class="field">
+            <label for="dial-role">1. Profession / Archetype</label>
+            <select id="dial-role" onchange="onRoleDialChange()">
+              <option value="RANDOM" selected>Random (Any Archetype)</option>
+              <optgroup label="Civilian &amp; Noble Transit">
+                <option value="civilian_settler">Civilian: Settler / Peasant Cart</option>
+                <option value="civilian_merchant">Civilian: Travelling General Store / Merchant</option>
+                <option value="civilian_royal">Civilian: Royal / Aristocratic Carriage</option>
+              </optgroup>
+              <optgroup label="Artisan &amp; Trade Guild Wagons">
+                <option value="art_tavern">Artisan: Travelling Bar / Roadhouse Tavern</option>
+                <option value="art_blacksmith">Artisan: Blacksmith &amp; Glassblower Forge-Wagon</option>
+                <option value="art_alchemist">Artisan: Alchemist &amp; Brewer Apothecary</option>
+                <option value="art_tailor">Artisan: Weaver &amp; Tailor Fashion Coach</option>
+                <option value="art_carpenter">Artisan: Carpenter &amp; Woodcarver Rig</option>
+                <option value="art_cobbler">Artisan: Cobbler &amp; Leatherworker Wagon</option>
+                <option value="art_potter">Artisan: Potter &amp; Mason Kiln-Wagon</option>
+                <option value="art_scribe">Artisan: Cartographer, Scribe &amp; Painter Studio</option>
+              </optgroup>
+              <optgroup label="Arcane, Combat &amp; Specialist Rigs">
+                <option value="spec_magic_shop">Specialist: Travelling Magic Shop &amp; Reliquary</option>
+                <option value="spec_bounty">Specialist: Bounty Hunter / Prisoner Transport</option>
+                <option value="spec_racer">Specialist: Street Racer / Bandit Interceptor</option>
+                <option value="spec_war_rig">Specialist: Armored War-Rig / Siege Hauler</option>
+              </optgroup>
+              <optgroup label="Regional Portal-Bound Transit">
+                <option value="portal_runner">Portal-Bound: Regional Rift-Runner / Leyline Ferry</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="dial-guild">2. World Guild</label>
+            <select id="dial-guild">
+              <option value="AUTO" selected>Auto-Match Role</option>
+              <option value="none">Independent / Unaffiliated</option>
+              <option value="adventurer">Adventurer Guild</option>
+              <option value="bounty">Bounty Hunter Guild</option>
+              <option value="merchant">Merchant Guild</option>
+              <option value="artisans">Artisans Guild</option>
+              <option value="magicians">Magicians Guild</option>
+              <option value="researcher_paired">Researcher Guild (Paired Escort)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="dial-model">3. Chassis Model</label>
+            <select id="dial-model">
+              <option value="AUTO" selected>Auto-Match Role</option>
+              <option value="Windsprinter">Windsprinter (Fast)</option>
+              <option value="Rocksteady">Rocksteady (Reliable)</option>
+              <option value="Ironaxle">Ironaxle (Armored)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="dial-tier">4. Wealth / Luxury Tier</label>
+            <select id="dial-tier">
+              <option value="RANDOM" selected>Random Tier (Lv 1–20)</option>
+              <option value="1">Tier I — Scrappy (Lv 1–3)</option>
+              <option value="2">Tier II — Working Class (Lv 4–7)</option>
+              <option value="3">Tier III — Prosperous (Lv 8–11)</option>
+              <option value="4">Tier IV — Masterwork (Lv 12–16)</option>
+              <option value="5">Tier V — Royal / Legendary (Lv 17–20)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="dial-condition">5. Condition</label>
+            <select id="dial-condition">
+              <option value="fresh" selected>Fresh &amp; Tuned (100%)</option>
+              <option value="weary">Road-Weary (75% HP)</option>
+              <option value="damaged">Damaged + Breakdown</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="portal-tether-bar" class="portal-bar hidden">
+          <strong class="cinzel" style="color:#e593b0;font-size:10px;letter-spacing:.12em;">&#10023; REGIONAL PORTAL TETHER:</strong>
+          <input id="dial-portal-region" type="text" value="The Shattered Meridian Gate-Network" oninput="updatePortalRegion()" />
+        </div>
+      </div>
+
+      <!-- 8 Quick 1-Click Preset Pills -->
+      <div class="presets-row">
+        <span style="font:600 9.5px Cinzel,serif;letter-spacing:.12em;color:#b9aa98;text-transform:uppercase;">Quick Presets:</span>
+        <button type="button" class="preset-pill" onclick="quickPreset('art_tavern','artisans','Rocksteady','2','fresh')">&#127866; Travelling Bar (Tier II)</button>
+        <button type="button" class="preset-pill" onclick="quickPreset('civilian_royal','merchant','Rocksteady','5','fresh')">&#128081; Royal Carriage (Tier V)</button>
+        <button type="button" class="preset-pill" onclick="quickPreset('spec_magic_shop','magicians','Rocksteady','4','fresh')">&#10024; Magic Shop (Tier IV)</button>
+        <button type="button" class="preset-pill" onclick="quickPreset('art_blacksmith','artisans','Ironaxle','3','fresh')">&#9874; Mobile Blacksmith (Tier III)</button>
+        <button type="button" class="preset-pill" onclick="quickPreset('spec_bounty','bounty','Ironaxle','3','fresh')">&#9939; Bounty Hunter Rig (Tier III)</button>
+        <button type="button" class="preset-pill" onclick="quickPreset('art_scribe','researcher_paired','Windsprinter','3','fresh')">&#128220; Researcher + Escort (Tier III)</button>
+        <button type="button" class="preset-pill" onclick="quickPreset('spec_racer','adventurer','Windsprinter','3','fresh')">&#9889; Adventurer Outrider (Tier III)</button>
+        <button type="button" class="preset-pill" onclick="quickPreset('portal_runner','magicians','Windsprinter','4','fresh')">&#127744; Regional Portal Ferry (Tier IV)</button>
+      </div>
+
+      <!-- LIVE DM ENCOUNTER OUTPUT CARD -->
+      <div class="encounter-card" id="encounter-output"></div>
+    </div>
+
+    <!-- =======================================================================
+         BAY 02: ENCOUNTER FLEET (localStorage)
+         ======================================================================= -->
+    <div class="workspace-panel" id="panel-fleet" style="--ws-accent:#f0bf6c;--ws-line:rgba(240,191,108,.35);--ws-bg:linear-gradient(145deg,rgba(48,35,21,.96),rgba(22,17,13,.99));">
+      <div class="ws-head">
+        <div>
+          <h3 class="ws-title">Encounter Fleet &middot; Saved DM Wagons</h3>
+          <p class="ws-sub">All saved generated and pre-made encounter wagons persist in browser storage. Load any rig back into Bay 01 to run at the table.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn primary" onclick="rollAndSaveToFleet()">+ Roll &amp; Save New</button>
+          <button type="button" class="btn" onclick="openJsonModal()">JSON Import / Export</button>
+        </div>
+      </div>
+      <div class="cards-grid" id="fleet-grid"></div>
+    </div>
+
+    <!-- =======================================================================
+         BAY 03: PRE-MADE WAGONS COMPENDIUM
+         ======================================================================= -->
+    <div class="workspace-panel" id="panel-premade" style="--ws-accent:#67d4c0;--ws-line:rgba(103,212,192,.35);--ws-bg:linear-gradient(145deg,rgba(22,45,44,.96),rgba(17,24,25,.99));">
+      <div class="ws-head">
+        <div>
+          <h3 class="ws-title">Pre-made Wagons &middot; Canonical Beast World Rigs</h3>
+          <p class="ws-sub">10 ready-to-run reference wagons from The Delver's Guide to Beast World. Open any rig in the Generator View or save it to your Fleet.</p>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <input id="premade-search" type="text" placeholder="Search name, faction, model, or lore..." oninput="renderPremadeGrid()" style="flex:1;min-width:220px;" />
+        <select id="premade-guild" onchange="renderPremadeGrid()">
+          <option value="ALL">All Guilds &amp; Factions</option>
+          <option value="Adventurer Guild">Adventurer Guild</option>
+          <option value="Bounty Hunter Guild">Bounty Hunter Guild</option>
+          <option value="Merchant Guild">Merchant Guild</option>
+          <option value="Artisans Guild">Artisans Guild</option>
+          <option value="Magicians Guild">Magicians Guild</option>
+          <option value="Researcher Guild">Researcher Guild</option>
+        </select>
+      </div>
+      <div class="cards-grid" id="premade-grid"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <strong>NEXUS CHRONICLES</strong> &nbsp;&middot;&nbsp; DUNGEON MASTER'S WAGON FORGE &nbsp;&middot;&nbsp; Beast World Chapter 12 Encounter Engine.
+</footer>
+
+<!-- JSON IMPORT / EXPORT MODAL -->
+<div id="json-modal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 class="cinzel" style="margin:0;color:#e4b96f;font-size:16px;">Import / Export Encounter Wagon JSON</h3>
+      <button type="button" class="btn sm" onclick="closeJsonModal()">Close</button>
+    </div>
+    <textarea id="json-text"></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" class="btn" onclick="copyJsonText()">Copy JSON</button>
+      <button type="button" class="btn primary" style="--ws-accent:#e593b0;" onclick="importJsonText()">Load into Generator</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// =========================================================================
+// CONSTELLATION STARFIELD BACKGROUND
+// =========================================================================
+(() => {
+  const canvas = document.getElementById('starfield');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pointer = { x: -1000, y: -1000, active: false };
+  let w = 0, h = 0, dpr = 1, stars = [];
+  const rand = (a, b) => Math.random() * (b - a) + a;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth; h = window.innerHeight;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.max(38, Math.min(96, Math.round(w * h / 13500)));
+    stars = Array.from({ length: count }, () => ({ x: rand(0, w), y: rand(0, h), vx: rand(-0.12, 0.12), vy: rand(-0.1, 0.1), r: rand(0.65, 1.55), phase: rand(0, Math.PI * 2) }));
+    draw();
+  }
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const t = performance.now() * 0.001, link = w < 700 ? 105 : 145;
+    for (const s of stars) {
+      if (!reduceMotion) { s.x += s.vx; s.y += s.vy; if (s.x < -8) s.x = w + 8; if (s.x > w + 8) s.x = -8; if (s.y < -8) s.y = h + 8; if (s.y > h + 8) s.y = -8; }
+      s.alpha = 0.58 + 0.42 * Math.sin(t * 1.25 + s.phase);
+    }
+    for (let i = 0; i < stars.length; i++) for (let j = i + 1; j < stars.length; j++) {
+      const d = Math.hypot(stars[i].x - stars[j].x, stars[i].y - stars[j].y);
+      if (d < link) { ctx.strokeStyle = `rgba(196,213,235,${(1 - d / link) * 0.14})`; ctx.lineWidth = 0.65; ctx.beginPath(); ctx.moveTo(stars[i].x, stars[i].y); ctx.lineTo(stars[j].x, stars[j].y); ctx.stroke(); }
+    }
+    if (pointer.active && w >= 700) for (const s of stars) {
+      const d = Math.hypot(s.x - pointer.x, s.y - pointer.y);
+      if (d < 180) { ctx.strokeStyle = `rgba(226,235,249,${(1 - d / 180) * 0.36})`; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(pointer.x, pointer.y); ctx.lineTo(s.x, s.y); ctx.stroke(); }
+    }
+    for (const s of stars) { ctx.beginPath(); ctx.fillStyle = `rgba(238,244,255,${0.48 + s.alpha * 0.48})`; ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill(); }
+    if (!reduceMotion) requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('pointermove', e => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true; }, { passive: true });
+  window.addEventListener('pointerleave', () => { pointer.active = false; });
+  resize();
+})();
+
+// =========================================================================
+// COMPLETE BEAST WORLD CH. 12 DATABASE
+// =========================================================================
+const STORAGE_KEY = 'nexus_dm_wagon_fleet_v1';
+const LEVEL_UP_COSTS = { 1:0,2:225,3:300,4:425,5:550,6:750,7:1000,8:1300,9:1750,10:2400,11:3200,12:4200,13:5500,14:7500,15:10000,16:13000,17:17500,18:23500,19:31000,20:42000 };
+const GRADE_PRICES = { 0:0, 1:360, 2:1000, 3:3600, 4:10000, 5:36000, 6:100000 };
+const MAINTENANCE_KITS = { Lesser:{uses:4,cost:100}, Moderate:{uses:6,cost:300}, Greater:{uses:8,cost:900}, Superior:{uses:10,cost:2700}, Supreme:{uses:12,cost:5100} };
+
+const BREAKDOWN_TABLE = [
+  "d4=1 Broken Component: One component can no longer be used (GM's choice).",
+  "d4=2 Cabin Damage: A 15-ft section of wall is destroyed (10 ft mvmt to board, no cover).",
+  "d4=3 Cracked Yoke: Maneuverability cannot increase speed; draughts cannot Dash.",
+  "d4=4 Bent Axle: Maximum Maneuverability is reduced by half."
+];
+
+const WAGON_MODELS = {
+  Windsprinter: {
+    name: "Windsprinter", tagline: "Light Vinyotian birch & mithril-alloy racing chassis.", hpBase: 27, hpPer: 11, cap: 8000, brk: 0.5,
+    table: { 1:[4,1,1,1],2:[4,1,1,1],3:[5,1,1,2],4:[5,1,2,2],5:[6,1,2,2],6:[6,1,2,2],7:[7,2,2,3],8:[7,2,3,3],9:[8,2,3,3],10:[8,2,3,3],11:[9,2,3,4],12:[9,2,4,4],13:[10,2,4,4],14:[10,3,4,4],15:[11,3,4,5],16:[11,3,5,5],17:[12,3,5,5],18:[12,3,5,5],19:[13,3,5,6],20:[13,3,6,6] },
+    features: [
+      { lvl:1, name:"Racing Weight", desc:"+2 Drive on sprint checks; roof enemies make DC (8+Drive) Dex save or pushed 10 ft back & prone." },
+      { lvl:6, name:"Flexible Axles", desc:"Regains 1 Maneuverability on maintenance (2 at Lv.10, 3 at Lv.14)." },
+      { lvl:11, name:"Grazing Wheels", desc:"Ignores difficult terrain & keeps racing condition on difficult terrain without Drive check." },
+      { lvl:12, name:"Jackal-Reared Axe Beak", desc:"Can hitch Jackal-Reared Axe Beaks (Speed 100 ft)." },
+      { lvl:17, name:"Brake Jump", desc:"Reaction after 60+ ft straight move: roof crew add wagon distance to long jumps & gain melee advantage." }
+    ]
+  },
+  Ironaxle: {
+    name: "Ironaxle", tagline: "Arnerian lignum vitae & steel crossbars. Heavy siege rig.", hpBase: 45, hpPer: 18, cap: 6000, brk: 0.5,
+    table: { 1:[2,1,1,1],2:[2,1,1,1],3:[2,2,1,2],4:[2,2,2,2],5:[3,2,2,2],6:[3,3,2,2],7:[3,3,2,3],8:[3,3,3,3],9:[4,4,3,3],10:[4,4,3,3],11:[4,4,3,4],12:[4,5,4,4],13:[5,5,4,4],14:[5,5,4,4],15:[5,6,4,5],16:[5,6,5,5],17:[6,6,5,5],18:[6,7,5,5],19:[6,7,5,6],20:[6,7,6,6] },
+    features: [
+      { lvl:1, name:"Angus Ram", desc:"Substitute 1 attack with Ram (+Drive, 10 ft, 2d6 bludg, ignores Enormity). 20+ ft charge adds +1d6 & Str save or prone." },
+      { lvl:6, name:"Heavy Duty", desc:"Treated as 1 size larger vs grapples; multi-use components gain +1 max use." },
+      { lvl:11, name:"Plated Shell", desc:"Resistance to nonmagical B/P/S damage; treats falls as 40 ft shorter." },
+      { lvl:12, name:"Steam Engine", desc:"Can fit Steam Engine (Speed 30 ft, 15,000 lb capacity, +30 Max HP)." },
+      { lvl:17, name:"Mobile Fortress", desc:"Armored canopy grants roof creatures half cover." }
+    ]
+  },
+  Rocksteady: {
+    name: "Rocksteady", tagline: "Impact-resistant hardwood & modular engineering.", hpBase: 36, hpPer: 14, cap: 7000, brk: 0.25,
+    table: { 1:[3,1,1,1],2:[3,1,1,1],3:[4,1,1,2],4:[4,1,2,2],5:[4,1,2,2],6:[5,1,2,2],7:[5,2,2,3],8:[5,2,3,3],9:[6,2,3,3],10:[6,2,3,3],11:[6,2,3,4],12:[7,2,4,4],13:[7,2,4,4],14:[7,3,4,4],15:[8,3,4,5],16:[8,3,5,5],17:[8,3,5,5],18:[9,3,5,5],19:[9,3,5,6],20:[9,3,6,6] },
+    features: [
+      { lvl:1, name:"Quality Control & Holistic Structure", desc:"Breakdowns occur at 1/4 Max HP. Wainwright Patch checks work within 5 ft anywhere." },
+      { lvl:6, name:"Quick Rig", desc:"Bonus action Wainwright check suppresses breakdown (1 rd per 2 over DC 10). Patch heals +1d12 (+2d12 Lv10, +3d12 Lv14)." },
+      { lvl:11, name:"Body-Reinforced Components", desc:"During tuning, protect 1 component (2 at Lv.18) from breakdowns." },
+      { lvl:12, name:"Autotrotter", desc:"Can hitch Autotrotters (Speed 30 ft, stores 2 spells <=3rd level, 3 if-then commands)." },
+      { lvl:17, name:"Mostly Unstoppable", desc:"At 0 HP, not wrecked unless taking 4+ damage from a single source." }
+    ]
+  }
+};
+
+const DRAUGHT_OPTIONS = [
+  { id:"draydrivers", name:"Beylik Draydrivers", unit:"Draydriver", speed:60, hp:42, ac:14, costPerPair:1000, extraCap:2500, water:10, feed:15 },
+  { id:"sled_hounds", name:"Tundra Sled-Hounds / Mastiffs", unit:"Sled-Hound", speed:50, hp:22, ac:13, costPerPair:350, extraCap:1200, water:3, feed:4 },
+  { id:"dire_elks", name:"Great Stags / Dire Elks", unit:"Dire Elk", speed:60, hp:38, ac:14, costPerPair:1200, extraCap:2200, water:8, feed:12 },
+  { id:"axebeaks", name:"Jackal-Reared Axe Beaks", unit:"Axe Beak", speed:100, hp:42, ac:16, costPerPair:3000, extraCap:2000, water:8, feed:12, reqModel:"Windsprinter", reqLvl:12 },
+  { id:"autotrotters", name:"Autotrotters & Spurs", unit:"Autotrotter", speed:30, hp:47, ac:17, costPerPair:4500, extraCap:3000, water:0, feed:0, reqModel:"Rocksteady", reqLvl:12 },
+  { id:"steam_engine", name:"Ligonine-Laetine Steam Engine", unit:"Engine", speed:30, hp:200, ac:19, costPerPair:5000, extraCap:0, water:15, feed:40, hpBonus:30, capOverride:15000, isMachine:true, reqModel:"Ironaxle", reqLvl:12 }
+];
+
+// All 29 Components
+const COMPONENTS_DATA = [
+  { id:"absorbing_ram", name:"Absorbing Ram", grade:1, loc:"Body", wt:250, models:["Ironaxle"], desc:"Reaction: reduce Fire/Lightning/Thunder dmg by 2d6; next Ram within 1 min deals +2d6 that dmg (1 use)." },
+  { id:"ballista", name:"Ballista", grade:1, loc:"Roof", wt:300, models:["Windsprinter","Rocksteady","Ironaxle"], desc:"Ranged (300/1500), Loading: 2d6 piercing (ignores Enormity). Min 30 ft vs Medium. 20 bolts." },
+  { id:"hand_cannonball", name:"Hand Cannonball", grade:1, loc:"Roof", wt:80, models:["Rocksteady","Ironaxle"], desc:"Thrown (15/30), Req STR 15: 2d6 bludgeoning (ignores Enormity). Winch retracts 50-lb iron ball." },
+  { id:"net_thrower", name:"Net Thrower", grade:1, loc:"Roof", wt:140, models:["Windsprinter","Rocksteady"], desc:"Ranged (60/120): Huge or smaller hit is Restrained (DC 10 Str / G3 DC 13). 1 hit/replenish." },
+  { id:"precision_railbow", name:"Precision Railbow", grade:1, loc:"Roof", wt:120, models:["Windsprinter","Rocksteady","Ironaxle"], desc:"Ranged (240/480), Loading: 1d10 piercing (ignores Enormity). Adv at 120+ ft. 20 bolts." },
+  { id:"quick_retract_winch", name:"Quick-Retract Winch", grade:1, loc:"Body", wt:65, models:["Windsprinter","Rocksteady","Ironaxle"], desc:"Roof edge line pulls creature to roof at 0 mvmt cost; extends 150 ft, lifts 400 lbs." },
+  { id:"smokescreen", name:"Smokescreen", grade:1, loc:"Roof", wt:45, models:["Windsprinter","Rocksteady"], desc:"Action: 120-ft cone of opaque smoke behind moving wagon (1 min). G3 Refit: 5d8 acid. 1 use." },
+  { id:"barbed_wire", name:"Barbed Wire", grade:2, loc:"Body", wt:90, models:["Rocksteady","Ironaxle"], desc:"Built-in razor coils: collisions/Ram deal +3d4 piercing; melee attackers hitting wagon take 3d4 piercing." },
+  { id:"cannon", name:"Cannon", grade:2, loc:"Roof", wt:650, models:["Ironaxle"], desc:"Ranged (300/1000): 5d10 bludgeoning (ignores Enormity, 2x dmg to structures). 2 actions reload. 4 shots." },
+  { id:"cascade_anvil", name:"Cascade Anvil", grade:2, loc:"Roof", wt:180, models:["Windsprinter","Rocksteady","Ironaxle"], desc:"Bonus action: metal melee weapon deals +1d6 thunder & ignores Enormity until end of next turn." },
+  { id:"metamagic_crystal", name:"Metamagic Crystal", grade:2, loc:"Roof", wt:35, models:["Windsprinter","Rocksteady","Ironaxle"], desc:"Spell focus with 2+ Sorcery Points: Blue (Distant), Green (Extended), Red G3+ (Heightened), Purple G4+ (Quickened)." },
+  { id:"proxy_lens", name:"Proxy Lens", grade:2, loc:"Roof", wt:30, models:["Windsprinter","Rocksteady","Ironaxle"], desc:"Rooftop lens: cast spells as if in observed ally's space (30–240 ft); ally reaction delivers Touch spells." },
+  { id:"pull_hook_launcher", name:"Pull-Hook Launcher", grade:2, loc:"Body", wt:150, models:["Windsprinter"], desc:"Rear harpoon (60/120): restrains Large or smaller (DC 13 Str) & drags within 10 ft. 4 shots." },
+  { id:"blast_spike", name:"Blast Spike", grade:3, loc:"Body", wt:220, models:["Rocksteady","Ironaxle"], desc:"Action: 60-ft underground shockwave deals 10d6 thunder (DC 15 Con half) to burrowers & structures. 1 use." },
+  { id:"dragon_launcher", name:"Dragon Launcher", grade:3, loc:"Roof", wt:320, models:["Windsprinter","Rocksteady","Ironaxle"], desc:"Action: 20-ft radius within 120 ft: 8d6 fire (DC 15 Dex half) + 2d6 burning/turn (ignores Enormity). 1 use." },
+  { id:"grounding_bola", name:"Grounding Bola", grade:3, loc:"Roof", wt:95, models:["Windsprinter"], desc:"Ranged (120/300): flying speed reduced to 0 (DC 15 Str / AC 19, 20 HP). 4 uses." },
+  { id:"lever_5", name:"Lever 5", grade:3, loc:"Body", wt:210, models:["Ironaxle"], desc:"Driver lever extends metal claw: Bonus Action melee (+Drive, 5 ft) grapples target (Escape DC 8+Drive)." },
+  { id:"sabotage_spinner", name:"Sabotage Spinner", grade:3, loc:"Roof", wt:130, models:["Rocksteady"], desc:"Ranged (60/120): 1d10 dmg; vs another wagon deals double dmg & causes immediate Breakdown! 4 uses." },
+  { id:"soul_orb", name:"Soul Orb", grade:3, loc:"Interior", wt:25, models:["Windsprinter","Rocksteady","Ironaxle"], desc:"Spend 3 Ki: project golden astral copy up to 120 ft for 10 min (radiant dmg, ignores Enormity). 1 use." },
+  { id:"tach", name:"Twin Anchor Cable Harpoon (TACH)", grade:3, loc:"Body", wt:280, models:["Windsprinter","Rocksteady","Ironaxle"], desc:"Action: fires harpoons 300 ft fore & aft (+15, 10 piercing); bonus action winches wagon 30 ft/rd." },
+  { id:"wagon_spring", name:"Wagon Spring", grade:3, loc:"Body", wt:340, models:["Rocksteady","Ironaxle"], desc:"Action: launches wagon 120 ft backward! Path targets take 10d10 bludgeoning & prone (DC 18 Dex). 1 use." },
+  { id:"friendship_harness", name:"Friendship Harness", grade:4, loc:"Interior", wt:40, models:["Windsprinter","Rocksteady","Ironaxle"], desc:"5 belts with 60-ft safety tethers (300 lb limit). Wearers can deliver Touch spells to other wearers." },
+  { id:"astral_capture_cube", name:"Astral Capture Cube", grade:5, loc:"Body", wt:50, models:["Windsprinter","Rocksteady","Ironaxle"], desc:"Action: creature within 20 ft makes DC 17 Cha save or imprisoned in infinite Astral darkness (holds 1)." },
+  { id:"luck_obelisk", name:"Luck Obelisk", grade:5, loc:"Interior", wt:400, models:["Windsprinter","Rocksteady","Ironaxle"], desc:"3 charges: crew within 30 ft gain advantage on attack/check/save or impose disadvantage via reaction." },
+  { id:"speed_mirage", name:"Speed Mirage", grade:5, loc:"Body", wt:60, models:["Windsprinter"], desc:"When spending Maneuverability for speed, creates 3 illusory wagon duplicates for 1 min (d20 6+ redirects)." },
+  { id:"telepathic_timber", name:"Telepathic Timber", grade:5, loc:"Interior", wt:80, models:["Windsprinter","Rocksteady","Ironaxle"], desc:"Action: grants telepathic bond for 24 hrs among creatures on board or within 5 ft. 1 use." },
+  { id:"stop_body", name:"Stop Body (Windsprinter)", grade:6, loc:"Body", wt:100, models:["Windsprinter"], desc:"Action: stops time for everything outside wagon; wagon & occupants take 1d4+1 turns in a row. 1 use." },
+  { id:"self_repair", name:"Self-Repair (Rocksteady)", grade:6, loc:"Body", wt:150, models:["Rocksteady"], desc:"Auto-triggers below 1/2 Max HP: tiny constructs heal wagon 6d6 HP at start of user's turn for 2 min. 1 use." },
+  { id:"absolute_shell", name:"Absolute Shell (Ironaxle)", grade:6, loc:"Body", wt:800, models:["Ironaxle"], desc:"Action: seals wagon & draughts in impenetrable adamantine barrier for 8 hrs (Speed 0, immune to all)." }
+];
+
+// All 33 Fittings
+const FITTINGS_DATA = [
+  { id:"armored_storage", name:"Armored Storage", grade:1, loc:"Cabin", wt:250, desc:"2x2x2 ft iron strongbox (AC 19, 50 HP, DT 4, DC 17 Thieves' Tools; G3 DC 25 + Counterspell)." },
+  { id:"intruder_chime", name:"Intruder Chime", grade:1, loc:"Cabin", wt:10, desc:"Brass key ward 5 ft around wagon; sounds 30-sec alarm audible 120 ft (G3: mental alert 10 mi)." },
+  { id:"rain_wheels", name:"Rain Wheels", grade:1, loc:"Wheels", wt:160, desc:"Wide alchemical rubber treads: ignores difficult terrain from mud or water up to 1 ft deep." },
+  { id:"retrieval_band", name:"Retrieval Band", grade:1, loc:"Frame", wt:35, desc:"120-ft alchemical bungee: climb to roof from ground for 5 ft mvmt (G3: auto-catches falls >30 ft)." },
+  { id:"sled_treads", name:"Sled Treads", grade:1, loc:"Wheels", wt:180, desc:"Skis replace wheels: ignores difficult terrain in snow or sand (5 ft speed on other terrain)." },
+  { id:"towing_hitch", name:"Towing Hitch", grade:1, loc:"Frame", wt:85, desc:"Undercarriage hitch drags 1,000 lbs or tows a wheeled vehicle up to 4,000 lbs." },
+  { id:"wagon_armor_1", name:"Wagon Armor (+1 AC)", grade:1, loc:"Frame", wt:300, ac:1, desc:"Reinforced plating grants +1 bonus to Wagon AC." },
+  { id:"wagon_armor_3", name:"Wagon Armor (+2 AC, G3)", grade:3, loc:"Frame", wt:550, ac:2, desc:"Heavy reinforced plating grants +2 bonus to Wagon AC." },
+  { id:"wagon_armor_5", name:"Wagon Armor (+3 AC, G5)", grade:5, loc:"Frame", wt:850, ac:3, desc:"Masterwork reinforced plating grants +3 bonus to Wagon AC." },
+  { id:"disc_undercarriage", name:"Disc-Supported Undercarriage", grade:2, loc:"Frame", wt:220, desc:"White-metal disc allows rolling on 3 wheels; speed unaffected by wheel breakdown." },
+  { id:"kieli_boards", name:"Kieli Boards", grade:2, loc:"Cabin", wt:45, desc:"Oric arcane baseboards: listening 10 min in cabin grants comprehension of spoken languages inside." },
+  { id:"pilvikaasu_2", name:"Pilvikaasu (Cloud Gas -500 lbs)", grade:2, loc:"Frame", wt:40, lift:500, desc:"Alchemical cloud gas in copper pipes lightens wagon payload by 500 lbs (min 100 lbs)." },
+  { id:"pilvikaasu_4", name:"Pilvikaasu (Cloud Gas -1,500 lbs, G4)", grade:4, loc:"Frame", wt:60, lift:1500, desc:"High-pressure cloud gas lightens wagon payload by 1,500 lbs (min 100 lbs)." },
+  { id:"restful_interior", name:"Restful Interior", grade:2, loc:"Cabin", wt:20, desc:"Scented silks hang from ceiling: creatures spending Hit Dice inside add +1 to each die rolled." },
+  { id:"wall_reinforcement", name:"Wall Reinforcement", grade:2, loc:"Frame", wt:350, desc:"Steel beams prevent wall collapse on breakdown; includes steel door (DC 20 Str to breach)." },
+  { id:"animated_ladder", name:"Animated Ladder", grade:3, loc:"Frame", wt:50, desc:"Action: animated rope ladder extends from roof at 15 ft/rd up to 120 ft high." },
+  { id:"block_of_privacy", name:"Block of Privacy", grade:3, loc:"Cabin", wt:180, desc:"2x2 ft contoured chalk block absorbs all noise; sounds inside cannot be heard outside." },
+  { id:"breadcrumb_wheels", name:"Breadcrumb Wheels", grade:3, loc:"Wheels", wt:140, desc:"Bonus action: leaves invisible trail visible only to driver (glowing green) for last 10 miles." },
+  { id:"dragonbreath_interceptor", name:"Dragonbreath Interceptor", grade:3, loc:"Frame", wt:90, desc:"Corner orbs grant wagon resistance to chosen energy type (Acid, Cold, Fire, or Lightning)." },
+  { id:"draught_platform", name:"Draught Platform", grade:3, loc:"Frame", wt:240, desc:"Extendable undercarriage platforms give draughts footing when wagon floats, sleds, or launches." },
+  { id:"nightcloak_lacquer", name:"Nightcloak Lacquer", grade:3, loc:"Frame", wt:15, desc:"Light-absorbing finish makes wagon invisible in dim light/darkness if stationary for 1 minute." },
+  { id:"quick_switch_hatches", name:"Quick-Switch Hatches", grade:3, loc:"Frame", wt:40, desc:"Rapid hatches allow swapping spaces/seats with a willing ally within 5 ft for 5 ft movement." },
+  { id:"rat_skeleton", name:"Rat Skeleton", grade:3, loc:"Frame", wt:110, desc:"Broken World joints let wagon squeeze through a 5-ft gap (4 ft mvmt per 1 ft) without altering interior." },
+  { id:"auto_raft", name:"Auto-Raft", grade:4, loc:"Frame", wt:260, desc:"In water >5 ft deep, deploys puncture-resistant raft & telescoping sail (30 ft water speed)." },
+  { id:"climate_control", name:"Climate Control", grade:4, loc:"Cabin", wt:120, desc:"Shrink-wax panes, insulation & draught tent keep cabin dry & mild in blizzards, hurricanes, or heat." },
+  { id:"roll_without_trace", name:"Roll Without Trace", grade:4, loc:"Wheels", wt:120, desc:"Air-elemental skin tires/shoes create silent air cushion; leaves zero tracks." },
+  { id:"static_tile", name:"Static Tile", grade:4, loc:"Frame", wt:200, desc:"5x5 ft marble roof tile anchored to absolute space: treated as motionless for Glyph of Warding." },
+  { id:"tremor_caps", name:"Tremor Caps", grade:4, loc:"Wheels", wt:150, desc:"Earth-elemental wheel inlays grant crew 60-ft tremorsense while wheels touch ground." },
+  { id:"arcana_blinding", name:"Arcana Blinding", grade:5, loc:"Cabin", wt:10, desc:"Dungeon gear oil blocks all divination/scrying on wagon; interior occupants immune to psychic & charmed." },
+  { id:"diving_wainbody", name:"Diving Wainbody", grade:5, loc:"Frame", wt:900, desc:"Submersible conversion: 30 ft swim speed, 8 hrs air for 6 Medium creatures, safe to 900 ft depth." },
+  { id:"eighty_eights", name:"Eighty-Eights", grade:5, loc:"Wheels", wt:160, desc:"Reaction after 180+ ft straight move: teleport wagon to a previously visited location (1d10-2 mi off)." },
+  { id:"morph_wheels", name:"Morph Wheels", grade:5, loc:"Wheels", wt:130, desc:"Amorphous tires: ignore difficult terrain, immune to grappled/restrained, roll on water & lava unharmed." },
+  { id:"recall_canopy", name:"Recall Canopy", grade:6, loc:"Frame", wt:50, desc:"Deploy invisible veil anchor in 1 min; pull driver lever to teleport wagon & occupants back beneath it." }
+];
+
+// All 47 Furnishings & Utilities
+const FURNISHINGS_DATA = [
+  { id:"furnace_wood", name:"Furnace: Wood-Fired (Oven Base)", price:1500, wt:800, provides:["furnace"] },
+  { id:"furnace_boiler", name:"Furnace Add-on: Water Boiler", price:200, wt:400, req:["furnace"], provides:["boiler"] },
+  { id:"furnace_forge", name:"Furnace Add-on: Blacksmith Forge", price:500, wt:1200, req:["furnace"], provides:["forge"] },
+  { id:"furnace_hybrid", name:"Furnace Add-on: Hybrid (Oven+Boiler+Forge)", price:1000, wt:1400, req:["furnace"], provides:["boiler","forge"] },
+  { id:"water_tank", name:"Water Tank & Plumbing System", price:250, wt:500, provides:["plumbing"] },
+  { id:"filtering_distillery", name:"Filtering Distillery", price:100, wt:40, req:["plumbing"] },
+  { id:"flywheel_wagon", name:"Flywheel: Wagon-Powered Axle Shaft", price:150, wt:300, provides:["flywheel"] },
+  { id:"flywheel_transmute", name:"Flywheel: Transmutation-Powered", price:1500, wt:300, provides:["flywheel"] },
+  { id:"air_compressor", name:"Air Compressor Cylinder", price:100, wt:70, req:["flywheel"], provides:["air"] },
+  { id:"ws_alchemist", name:"Workstation: Alchemist & Brewer", price:1500, wt:400, req:["flywheel","plumbing","furnace"] },
+  { id:"ws_calligrapher", name:"Workstation: Calligrapher & Cartographer", price:200, wt:200 },
+  { id:"ws_carpenter", name:"Workstation: Carpenter & Woodcarver", price:450, wt:450, req:["flywheel"] },
+  { id:"ws_cobbler", name:"Workstation: Cobbler & Leatherworker", price:300, wt:200, req:["plumbing"] },
+  { id:"ws_potter", name:"Workstation: Potter & Mason", price:300, wt:200, req:["flywheel","plumbing"] },
+  { id:"ws_smith", name:"Workstation: Smith & Glassblower", price:1200, wt:1200, req:["flywheel","plumbing","furnace"] },
+  { id:"ws_tinker", name:"Workstation: Tinker & Jeweler", price:1200, wt:300, req:["flywheel","furnace"] },
+  { id:"ws_weaver", name:"Workstation: Weaver & Tailor", price:700, wt:300, req:["flywheel"] },
+  { id:"single_bed", name:"Single Bed", price:50, wt:70 },
+  { id:"triple_bunk", name:"Triple Bunk", price:120, wt:150 },
+  { id:"wall_cot_pair", name:"Wall-Shelf Cot, Pair", price:20, wt:30 },
+  { id:"dimension_dorm", name:"Dimension Dorm (4 Demiplanes)", price:500, wt:10 },
+  { id:"hammock", name:"Hammock", price:2, wt:0 },
+  { id:"gyrostable_lounge", name:"Gyrostable Lounge Sofa", price:200, wt:200 },
+  { id:"dinner_bench", name:"Dinner Bench (8-ft Timber)", price:15, wt:30 },
+  { id:"bookcase", name:"Braced Bookcase", price:30, wt:50 },
+  { id:"chest_drawers", name:"Chest of Drawers (6-Drawer)", price:50, wt:50 },
+  { id:"steel_footlocker", name:"Steel Footlocker", price:8, wt:60 },
+  { id:"crate", name:"Wooden Crate (5x5x5 ft)", price:0.03, wt:70 },
+  { id:"floor_safe", name:"Extraspatial Floor Safe", price:1500, wt:150 },
+  { id:"gyro_wine_rack", name:"Gyrostable Wine Rack", price:300, wt:100 },
+  { id:"notched_table", name:"Notched Insert Table & 4 Stools", price:400, wt:100 },
+  { id:"thespians_friend", name:"Thespian's Friend (100 Outfits)", price:3000, wt:150 },
+  { id:"bath", name:"Watertight Wooden Bath (50 gal)", price:70, wt:60 },
+  { id:"spring_portal", name:"Spring Portal Bath Stone", price:3000, wt:100 },
+  { id:"ice_chest", name:"Alchemical Ice Chest", price:3500, wt:200, req:["flywheel","air"] },
+  { id:"bellows_fan", name:"Bellows Fur-Dryer Fan", price:120, wt:40, req:["flywheel","air"] },
+  { id:"laundry_machine", name:"Flywheel Laundry Machine", price:500, wt:60, req:["flywheel","plumbing"] },
+  { id:"oil_lamp", name:"Oil Lamp", price:5, wt:0 },
+  { id:"cantrip_lantern", name:"Cantrip Lantern (Lv 5+)", price:500, wt:10 },
+  { id:"barn_door", name:"Renovation: Sliding Barn Doors", price:180, wt:0 },
+  { id:"cafe_service", name:"Renovation: Cafe Service Counter Wall", price:450, wt:50 },
+  { id:"fold_out_patio", name:"Renovation: Fold-Out Terrace Patio", price:1000, wt:250 },
+  { id:"false_stars", name:"Renovation: False Stars Ceiling", price:350, wt:0 },
+  { id:"capture_paint", name:"Renovation: Capture Paint Wall", price:5000, wt:0 },
+  { id:"gazebo", name:"Roof Renovation: Rooftop Gazebo", price:3000, wt:300 },
+  { id:"skylight", name:"Roof Renovation: Reinforced Skylight", price:430, wt:0 },
+  { id:"second_story", name:"Roof Renovation: Second Story Addition", price:2500, wt:1500 },
+  { id:"travailen_gaol", name:"Travailen Gaol (Bounty Cell)", price:600, wt:2500 }
+];
+
+// 16 Archetype Templates
+const DM_ROLE_TEMPLATES = {
+  civilian_settler: {
+    label: "Civilian: Settler / Peasant Cart", defaultModel: "Rocksteady",
+    names: ["The Turnip Hauler", "Old Barnaby's Wain", "The Dusty Axle", "Meadowlark Cart"],
+    factions: ["Homesteader Family", "Refugee Caravan", "Borderland Farmers", "Itinerant Tinkers"],
+    hooks: [
+      "A wheel rim is splintering and their feed barrels are nearly empty—they offer a local map shortcut in exchange for repairs.",
+      "Fleeing a monster incursion two grounds back; three frightened villagers are hiding under blankets in the sub-floor cellar.",
+      "Carrying a prized breeding sow to the seasonal harvest fair, unaware a pack of dire wolves has been shadowing their scent for miles.",
+      "A runaway noble's heir is disguised as a barefoot turnip-picker in the back of the cart, hoping the settlers will smuggle them across the border."
+    ],
+    compPool: ["quick_retract_winch", "smokescreen"], fitPool: ["rain_wheels", "towing_hitch", "pilvikaasu_2"],
+    furnPool: ["hammock", "crate", "oil_lamp", "water_tank"],
+    cargoPool: [
+      { name:"Sacks of Root Vegetables & Grain", cat:"Provisions", loc:"Main Cabin", qty:6, wt:50, val:2, notes:"Winter family food supply" },
+      { name:"Draydriver Hay Bales & Water Cask", cat:"Provisions", loc:"Roof Rack", qty:3, wt:60, val:1, notes:"4 days feed & water" },
+      { name:"Heirloom Patchwork Quilt & Copper Kettle", cat:"Treasure", loc:"Basement", qty:1, wt:25, val:35, notes:"Family keepsakes" }
+    ],
+    passengers: [{ name:"Grandma Hazel", type:"NPC Passenger", spot:"Interior Bunk", notes:"Knows local folklore" }, { name:"Muttley", type:"Pet / Mascot", spot:"Driver's Seat", notes:"Three-legged farm hound; barks at ambushes" }]
+  },
+  civilian_merchant: {
+    label: "Civilian: Travelling General Store", defaultModel: "Rocksteady",
+    names: ["The Brass Scale", "Penny-Pincher's Caravan", "The Gilded Mule", "Crossroads Emporium"],
+    factions: ["Vinyotian Trade Consortium", "Independent Peddler", "Louvain Spice Guild"],
+    hooks: [
+      "Parked at a crossroads with its Cafe Service wall folded out, hawking rations, lantern oil, and healing potions at a 20% markup.",
+      "Carrying a locked strongbox of guild payroll coin; nervous guards on the roof keep crossbows trained on approaching riders.",
+      "The merchant offers a 50% storewide discount if the party clears out a nest of giant spiders blocking the toll bridge ahead.",
+      "The shopkeeper secretly fences stolen dungeon relics out of a false floorboard and sizes up the party as potential suppliers."
+    ],
+    compPool: ["precision_railbow", "net_thrower", "quick_retract_winch", "tach"], fitPool: ["armored_storage", "intruder_chime", "wagon_armor_1", "wagon_armor_3", "pilvikaasu_2"],
+    furnPool: ["cafe_service", "notched_table", "crate", "chest_drawers", "water_tank", "cantrip_lantern"],
+    cargoPool: [
+      { name:"Bulk Spices, Salt & Dried Tea Crates", cat:"Trade Goods", loc:"Main Cabin", qty:5, wt:65, val:45, notes:"Bound for next market town" },
+      { name:"Standard Adventuring Gear Bundles", cat:"Arms & Gear", loc:"Basement", qty:4, wt:35, val:25, notes:"Rope, torches, crowbars & rations" },
+      { name:"Guild Payroll Strongbox (Silver & Gold)", cat:"Treasure", loc:"Locked Safe", qty:1, wt:80, val:450, notes:"DC 17 Thieves' Tools" }
+    ],
+    passengers: [{ name:"Pip", type:"Pet / Mascot", spot:"Cafe Counter", notes:"Trained capuchin monkey that collects coins" }]
+  },
+  civilian_royal: {
+    label: "Civilian: Royal / Aristocratic Carriage", defaultModel: "Rocksteady",
+    names: ["The Sovereign's Velvet", "Starlight Palanquin", "The Ivory Crown", "Margrave's Processional"],
+    factions: ["Royal House Escort", "High Magistracy", "Louvain Silk Aristocracy"],
+    hooks: [
+      "Traveling with a diplomatic envoy and a Block of Privacy activated inside—an assassin crew is shadowing them two grounds behind.",
+      "The noble inside refuses to step onto muddy roads and offers 500 gp to anyone who clears a fallen tree without scratching the Nightcloak Lacquer.",
+      "A body-double is riding inside this decoy carriage to draw out an assassination plot while the true heir travels incognito in a peasant cart.",
+      "Invites the party aboard the luxurious Second-Story Gazebo for fine Louvain wine while discreetly hiring them to recover a stolen family heirloom."
+    ],
+    compPool: ["precision_railbow", "dragon_launcher", "luck_obelisk", "telepathic_timber"], fitPool: ["block_of_privacy", "climate_control", "intruder_chime", "wagon_armor_3", "wagon_armor_5", "arcana_blinding", "roll_without_trace"],
+    furnPool: ["gyrostable_lounge", "false_stars", "gyro_wine_rack", "bath", "spring_portal", "gazebo", "second_story", "cantrip_lantern"],
+    cargoPool: [
+      { name:"Vintage Louvain Reserve Wine Cases", cat:"Provisions", loc:"Main Cabin", qty:3, wt:40, val:120, notes:"Stored in Gyrostable Wine Rack" },
+      { name:"Diplomatic Signet Chest & Bearer Bonds", cat:"Treasure", loc:"Locked Safe", qty:1, wt:45, val:1500, notes:"Sealed with royal wax" },
+      { name:"Silk Formalwear & Ceremonial Regalia", cat:"Trade Goods", loc:"Basement", qty:2, wt:30, val:300, notes:"Wardrobe trunks" }
+    ],
+    passengers: [{ name:"Lady Seraphina Vance", type:"NPC Passenger", spot:"Gyrostable Lounge", notes:"Haughty envoy; guarded by 2 retainers" }, { name:"Duchess", type:"Pet / Mascot", spot:"Interior Cushion", notes:"Pampered white Persian cat with sapphire collar" }]
+  },
+  art_tavern: {
+    label: "Artisan: Travelling Bar / Roadhouse Tavern", defaultModel: "Rocksteady",
+    names: ["The Frothing Tankard", "Wheels & Ales", "The Drunken Badger", "Hearth-on-Spokes"],
+    factions: ["Copper Kettle Brewers", "Free-Road Hospitality", "Grog-Wagon Guild"],
+    hooks: [
+      "Parked just outside a dungeon entrance with its Fold-Out Terrace Patio open, selling hot stew, ale, and dungeon rumors to weary delvers.",
+      "A bar brawl spills onto the roof while the wagon is rolling at 60 ft—the barkeep begs the party to keep the kegs from tipping!",
+      "Operating as a neutral 'parley ground' between two feuding mercenary bands—weapons must be checked at the Cafe Service counter.",
+      "The barkeep has an unpaid tab of 250 gp owed by a notorious bandit captain and offers the party half the debt if they collect it."
+    ],
+    compPool: ["net_thrower", "smokescreen", "quick_retract_winch", "friendship_harness"], fitPool: ["kieli_boards", "restful_interior", "intruder_chime", "pilvikaasu_2", "wagon_armor_1"],
+    furnPool: ["cafe_service", "fold_out_patio", "furnace_wood", "furnace_boiler", "water_tank", "filtering_distillery", "gyro_wine_rack", "notched_table", "dinner_bench", "cantrip_lantern"],
+    cargoPool: [
+      { name:"Kegs of Honey-Mead & Spiced Ale (15 gal)", cat:"Provisions", loc:"Basement", qty:4, wt:130, val:15, notes:"Tapped to bar counter" },
+      { name:"Smoked Meats, Cheeses & Stew Cauldrons", cat:"Provisions", loc:"Main Cabin", qty:3, wt:45, val:12, notes:"Freshly cooked over wood furnace" },
+      { name:"Taproom Till (Copper, Silver & Gold)", cat:"Treasure", loc:"Locked Safe", qty:1, wt:35, val:185, notes:"Tonight's bar receipts" }
+    ],
+    passengers: [{ name:"Barnaby & Three Off-Duty Delvers", type:"NPC Passenger", spot:"Fold-Out Patio", notes:"Drinking ale and trading dungeon maps" }]
+  },
+  art_blacksmith: {
+    label: "Artisan: Blacksmith & Glassblower Forge-Wagon", defaultModel: "Ironaxle",
+    names: ["The Rolling Anvil", "Cinder & Tongs", "Iron-Heart Mobile Forge", "The Slag-Runner"],
+    factions: ["Arnerian Smiths' Union", "Caravan Armorers", "Flame-Tongue Guild"],
+    hooks: [
+      "Thick black smoke pours from its chimney as the smith hammers red-hot steel on the move—willing to silver weapons or repair armor for a price.",
+      "Rust monsters attracted by their pig-iron cargo have latched onto the Ironaxle's rear wheels!",
+      "The smith offers to reinforce the party's wagon armor (+1 AC temporary plating) if they help test a prototype Cascade Anvil against a local brute.",
+      "Offering top coin for intact monster carapaces, dragon scales, or metallic ore salvaged from recent dungeon delves."
+    ],
+    compPool: ["absorbing_ram", "cascade_anvil", "barbed_wire", "cannon", "dragon_launcher"], fitPool: ["wall_reinforcement", "wagon_armor_3", "wagon_armor_5", "dragonbreath_interceptor", "towing_hitch"],
+    furnPool: ["furnace_wood", "furnace_forge", "water_tank", "flywheel_wagon", "ws_smith", "steel_footlocker", "oil_lamp"],
+    cargoPool: [
+      { name:"Pig Iron, Steel Ingots & Charcoal Sacks", cat:"Trade Goods", loc:"Basement", qty:8, wt:80, val:10, notes:"Raw forging stock" },
+      { name:"Masterwork Swords, Shields & Repair Plates", cat:"Arms & Gear", loc:"Main Cabin", qty:5, wt:25, val:50, notes:"Freshly tempered arms" },
+      { name:"Fire-Opal Tempering Gems", cat:"Treasure", loc:"Locked Safe", qty:2, wt:2, val:100, notes:"Used for rune-hardening" }
+    ],
+    passengers: [{ name:"Ember", type:"Familiar / Companion", spot:"Blacksmith Forge", notes:"Tiny soot-covered salamander stoking coals" }]
+  },
+  art_alchemist: {
+    label: "Artisan: Alchemist & Brewer Apothecary", defaultModel: "Rocksteady",
+    names: ["The Bubbling Alembic", "Soren's Mobile Tonic", "The Copper Coil", "Distillery on Wheels"],
+    factions: ["Laetine Alchemical Society", "Swamp-Root Apothecary", "Fizzy-Soda Peddlers"],
+    hooks: [
+      "A vibrant green trail from its Breadcrumb Wheels leads straight to this wagon, where the alchemist is brewing antidotes for a local plague.",
+      "A glowing cloud of Pilvikaasu gas is leaking from a cracked copper pipe, causing the rear half of the wagon to bob 5 feet off the ground!",
+      "Desperately needs fresh venom glands from a giant swamp serpent or wyvern to complete an urgent magistrate contract.",
+      "Hiring brave taste-testers at 25 gp per vial for a batch of 'nearly perfected' elemental resistance draughts."
+    ],
+    compPool: ["smokescreen", "proxy_lens", "metamagic_crystal", "dragon_launcher"], fitPool: ["pilvikaasu_2", "pilvikaasu_4", "breadcrumb_wheels", "armored_storage", "dragonbreath_interceptor"],
+    furnPool: ["furnace_wood", "furnace_boiler", "water_tank", "filtering_distillery", "flywheel_transmute", "ws_alchemist", "gyro_wine_rack", "cantrip_lantern"],
+    cargoPool: [
+      { name:"Potions of Healing & Antitoxins (Crated)", cat:"Potions & Alchemy", loc:"Main Cabin", qty:10, wt:2, val:50, notes:"Secured in Gyrostable Rack" },
+      { name:"Alchemist's Fire, Acid & Smokesticks", cat:"Potions & Alchemy", loc:"Basement", qty:8, wt:3, val:35, notes:"Padded in sawdust crates" },
+      { name:"Distilled Monster Venom & Swamp Herbs", cat:"Monster Salvage", loc:"Locked Safe", qty:4, wt:5, val:75, notes:"Raw reagent stock" }
+    ],
+    passengers: [{ name:"Gloop", type:"Pet / Mascot", spot:"Alchemist Bench", notes:"Jarred miniature green slime that eats corks" }]
+  },
+  art_tailor: {
+    label: "Artisan: Weaver & Tailor Fashion Coach", defaultModel: "Windsprinter",
+    names: ["The Velvet Spindle", "Louvain Haute-Wagon", "The Silver Loom", "Silk & Spokes"],
+    factions: ["Louvain Celerine Silk-Houses", "Alley Fashion Syndicate"],
+    hooks: [
+      "A flamboyant master tailor leans out the window, offering custom monster-hide cloaks or instant disguises via their Thespian's Friend closet.",
+      "Rival fashion spies are racing alongside to steal a bolt of enchanted spider-silk before the seasonal gala.",
+      "The flywheel loom is spinning golden thread harvested from giant phase spiders—attracting hungry phase spiders out of the Ethereal Plane.",
+      "Secretly stitching coded rebel messages into the linings of noble cloaks sold at market towns."
+    ],
+    compPool: ["net_thrower", "quick_retract_winch", "friendship_harness", "speed_mirage"], fitPool: ["kieli_boards", "restful_interior", "roll_without_trace", "nightcloak_lacquer"],
+    furnPool: ["flywheel_transmute", "water_tank", "ws_weaver", "thespians_friend", "laundry_machine", "air_compressor", "bellows_fan", "cantrip_lantern"],
+    cargoPool: [
+      { name:"Bolts of Celerine Silk & Brocade", cat:"Trade Goods", loc:"Main Cabin", qty:6, wt:20, val:85, notes:"Waterproof wrapped" },
+      { name:"Glamerweave & Formal Gala Costumes", cat:"Magic Items", loc:"Main Cabin", qty:4, wt:8, val:150, notes:"Stored in Thespian's Friend" }
+    ],
+    passengers: [{ name:"Mademoiselle Colette", type:"NPC Passenger", spot:"Fitting Mirror", notes:"Aristocratic client getting fitted on the move" }]
+  },
+  art_carpenter: {
+    label: "Artisan: Carpenter & Woodcarver Rig", defaultModel: "Rocksteady",
+    names: ["The Sawdust Wain", "Oak & Joinery", "The Whirring Lathe", "Timberwright's Express"],
+    factions: ["Vinyotian Wainwrights", "Bridge-Builders Guild"],
+    hooks: [
+      "The only crew nearby with seasoned hardwood planks and a flywheel saw capable of repairing a wrecked wagon or shattered bridge.",
+      "Hauling rare Bat'yan ironwood logs that territorial forest spirits want returned.",
+      "Testing a newly built Wagon Spring mechanism on a steep hill—and asking the party to stand by with healing potions just in case."
+    ],
+    compPool: ["ballista", "quick_retract_winch", "tach", "wagon_spring"], fitPool: ["wall_reinforcement", "towing_hitch", "animated_ladder", "retrieval_band"],
+    furnPool: ["flywheel_wagon", "ws_carpenter", "crate", "notched_table", "dinner_bench", "oil_lamp"],
+    cargoPool: [
+      { name:"Seasoned Birch & Ironwood Lumber Planks", cat:"Trade Goods", loc:"Roof Rack", qty:10, wt:60, val:8, notes:"Structural repair timber" },
+      { name:"Wainwright Patch Kits & Wood Glue Kegs", cat:"Arms & Gear", loc:"Basement", qty:4, wt:70, val:100, notes:"Full maintenance supplies" }
+    ],
+    passengers: []
+  },
+  art_cobbler: {
+    label: "Artisan: Cobbler & Leatherworker Wagon", defaultModel: "Rocksteady",
+    names: ["The Tanned Hide", "Stitch & Awl", "Bootmaker's Caravan", "The Saddle-Wain"],
+    factions: ["Beylik Harness-Makers", "Monster-Hide Tanners"],
+    hooks: [
+      "Specializes in crafting draught harnesses, monster-scale barding, and Boots of Striding—eager to buy fresh monster hides from the party.",
+      "Offering custom reinforced leather barding for the party's draught animals (+2 AC to draughts) in exchange for a basilisk or wyvern hide.",
+      "A pair of half-finished Boots of Elvenkind went missing from their humidity cabinet during last night's camp."
+    ],
+    compPool: ["net_thrower", "quick_retract_winch", "barbed_wire"], fitPool: ["rain_wheels", "draught_platform", "towing_hitch"],
+    furnPool: ["water_tank", "ws_cobbler", "crate", "steel_footlocker", "oil_lamp"],
+    cargoPool: [
+      { name:"Cured Wyvern & Dire-Beast Hides", cat:"Monster Salvage", loc:"Basement", qty:6, wt:35, val:65, notes:"Ready for armor crafting" },
+      { name:"Custom Draught Harnesses & Riding Boots", cat:"Arms & Gear", loc:"Main Cabin", qty:5, wt:18, val:30, notes:"Finished leatherwork" }
+    ],
+    passengers: []
+  },
+  art_potter: {
+    label: "Artisan: Potter & Mason Kiln-Wagon", defaultModel: "Ironaxle",
+    names: ["The Rolling Kiln", "Clay & Stone", "The Glazed Amphora", "Bey's Ceramicist"],
+    factions: ["Royal Porcelain Guild", "Runestone Masons"],
+    hooks: [
+      "Transporting fragile, rune-inscribed amphorae that will shatter if the wagon suffers a skid or crash!",
+      "Carrying a newly carved limestone gargoyle statue that appears to change poses whenever nobody is looking directly at it.",
+      "Selling ceramic 'Thunder-Pots' (deal 2d6 thunder damage when thrown) to passing monster hunters."
+    ],
+    compPool: ["hand_cannonball", "blast_spike", "cascade_anvil"], fitPool: ["disc_undercarriage", "wall_reinforcement", "wagon_armor_1"],
+    furnPool: ["furnace_wood", "water_tank", "flywheel_wagon", "ws_potter", "crate", "oil_lamp"],
+    cargoPool: [
+      { name:"Glazed Porcelain Amphorae (Straw-Packed)", cat:"Trade Goods", loc:"Main Cabin", qty:8, wt:30, val:40, notes:"Fragile luxury wares" },
+      { name:"Raw River Clay & Rune-Chalk Blocks", cat:"Monster Salvage", loc:"Basement", qty:6, wt:75, val:5, notes:"Crafting materials" }
+    ],
+    passengers: []
+  },
+  art_scribe: {
+    label: "Artisan: Cartographer, Scribe & Painter Studio", defaultModel: "Windsprinter",
+    names: ["The Inkwell Runner", "Atlas on Wheels", "The Star-Chart Wain", "Chronicle Coach"],
+    factions: ["Dungeon Survey Society", "Royal Cartographers"],
+    hooks: [
+      "A fast scouting wagon mapping shifting dungeon entrances; willing to trade accurate regional hex-maps for stories of recent encounters.",
+      "Their Capture Paint wall holds a visual snapshot of the villain's secret lair!",
+      "The cartographer has noticed a town on their official royal atlas that completely vanished from the landscape overnight."
+    ],
+    compPool: ["proxy_lens", "smokescreen", "quick_retract_winch", "telepathic_timber"], fitPool: ["breadcrumb_wheels", "roll_without_trace", "kieli_boards", "intruder_chime"],
+    furnPool: ["ws_calligrapher", "bookcase", "skylight", "capture_paint", "cantrip_lantern"],
+    cargoPool: [
+      { name:"Bound Dungeon Survey Maps & Atlases", cat:"Trade Goods", loc:"Main Cabin", qty:12, wt:4, val:50, notes:"Strapped in bookcases" },
+      { name:"Spell Scrolls & Rare Illuminated Vellum", cat:"Magic Items", loc:"Locked Safe", qty:4, wt:1, val:150, notes:"Protected from moisture" }
+    ],
+    passengers: [{ name:"Archimedes", type:"Familiar / Companion", spot:"Skylight Perch", notes:"Clockwork owl courier" }]
+  },
+  spec_magic_shop: {
+    label: "Specialist: Travelling Magic Shop & Reliquary", defaultModel: "Rocksteady",
+    names: ["The Astral Curio", "Morgaine's Oddities", "The Wandering Reliquary", "Hex & Axle"],
+    factions: ["Broken World Scavengers", "Arcane Antiquarians", "Planar Brokers"],
+    hooks: [
+      "Larger on the inside by half a dozen Extraspatial Cubes—its shelves are packed with minor magic items, spell scrolls, and an Astral Capture Cube.",
+      "A Bag of Holding inside one of the Extraspatial Cubes nearly ruptured—the shopkeeper needs help stabilizing the spatial distortion!",
+      "Hosting a midnight 'Blind Auction' of three mystery crates recovered from a sunken planar barge."
+    ],
+    compPool: ["metamagic_crystal", "proxy_lens", "soul_orb", "astral_capture_cube", "luck_obelisk"], fitPool: ["arcana_blinding", "intruder_chime", "armored_storage", "nightcloak_lacquer", "static_tile"],
+    furnPool: ["cafe_service", "floor_safe", "bookcase", "false_stars", "dimension_dorm", "cantrip_lantern"],
+    cargoPool: [
+      { name:"Uncommon & Rare Spell Scrolls (Assorted)", cat:"Magic Items", loc:"Locked Safe", qty:5, wt:1, val:250, notes:"Warded against scrying" },
+      { name:"Potions of Greater Healing & Spell-Oil", cat:"Potions & Alchemy", loc:"Main Cabin", qty:6, wt:2, val:150, notes:"For sale to adventurers" },
+      { name:"Broken World Void-Crystals & Focus Rods", cat:"Treasure", loc:"Basement", qty:3, wt:15, val:400, notes:"Arcane crafting components" }
+    ],
+    passengers: [{ name:"Zix", type:"Familiar / Companion", spot:"Shop Counter", notes:"Spectacled imp appraiser who detects counterfeit gold" }]
+  },
+  spec_bounty: {
+    label: "Specialist: Bounty Hunter / Prisoner Transport", defaultModel: "Ironaxle",
+    names: ["The Iron Manacle", "Grim-Pursuit", "The Bloodhound Wain", "Mercy's End"],
+    factions: ["Vinyotian Bounty Syndicate", "Magistrate Bailiffs", "Monster-Slayer Guild"],
+    hooks: [
+      "Hauling a high-profile mage-fugitive locked inside a stone-and-steel Travailen Gaol—the captive offers double the bounty if the party breaks them out!",
+      "A gang of outlaws is riding hard behind the Ironaxle to liberate their boss before the transport reaches the magistrate's fortress.",
+      "Carrying an Astral Capture Cube containing a dangerous planar beast—and the cube's containment runes are flickering."
+    ],
+    compPool: ["absorbing_ram", "net_thrower", "pull_hook_launcher", "lever_5", "tach", "astral_capture_cube"], fitPool: ["wall_reinforcement", "wagon_armor_3", "wagon_armor_5", "intruder_chime", "breadcrumb_wheels", "tremor_caps"],
+    furnPool: ["travailen_gaol", "steel_footlocker", "single_bed", "water_tank", "oil_lamp"],
+    cargoPool: [
+      { name:"Manacles, Dimensional Shackles & Rope Coils", cat:"Arms & Gear", loc:"Main Cabin", qty:4, wt:25, val:40, notes:"Restraint & capture kit" },
+      { name:"Bounty Writs & Wanted Poster Portfolio", cat:"Treasure", loc:"Locked Safe", qty:1, wt:5, val:500, notes:"Redeemable at any Magistrate office" },
+      { name:"Silvered Bolts & Monster-Bane Netting", cat:"Arms & Gear", loc:"Roof Rack", qty:3, wt:20, val:65, notes:"Anti-monster loadout" }
+    ],
+    passengers: [{ name:"Varek 'The Whisper' (Captive)", type:"Prisoner / Ward", spot:"Travailen Gaol", notes:"Gagged & shackled in corner stone cell (DC 15 Thieves' Tools)" }]
+  },
+  spec_racer: {
+    label: "Specialist: Street Racer / Bandit Interceptor", defaultModel: "Windsprinter",
+    names: ["The Gale-Splitter", "Fia's Folly", "Redline Express", "The Dust-Devil"],
+    factions: ["Fia's Underground Racing League", "Beylik Outriders", "Red-Sash Highwaymen"],
+    hooks: [
+      "Pulls alongside at 100+ ft per round, challenging the party's driver to a high-stakes Sprint to the next canyon bridge!",
+      "Stripped down to bare birchwood for maximum speed, fleeing a horde of undead with a stolen relic in the driver's footwell.",
+      "Offering a 350 gp winner-take-all purse for an impromptu 3-round time trial across the salt flats."
+    ],
+    compPool: ["smokescreen", "net_thrower", "grounding_bola", "speed_mirage", "stop_body"], fitPool: ["pilvikaasu_2", "pilvikaasu_4", "roll_without_trace", "rain_wheels", "retrieval_band"],
+    furnPool: ["hammock", "oil_lamp"],
+    cargoPool: [
+      { name:"High-Octane Draught Stamina Tonics", cat:"Potions & Alchemy", loc:"Main Cabin", qty:4, wt:4, val:45, notes:"Grants adv on Draught Con saves" },
+      { name:"Racing League Trophy Purse (Gold Crowns)", cat:"Treasure", loc:"Main Cabin", qty:1, wt:20, val:350, notes:"Winner-take-all wager pouch" }
+    ],
+    passengers: []
+  },
+  spec_war_rig: {
+    label: "Specialist: Armored War-Rig / Siege Hauler", defaultModel: "Ironaxle",
+    names: ["The Bastion", "Ironclad Juggernaut", "Tarrasque-Bane", "The Dreadnought"],
+    factions: ["Littfeld Heavy Vanguard", "Dungeon-Breacher Company", "Mercenary Siege-Train"],
+    hooks: [
+      "Bristling with cannons, barbed wire, and plated armor—rolling straight toward a Gargantuan monster to test its Enormity-ignoring ordnance.",
+      "Pinned down in a rocky gorge by a horde; the gunner on the roof waves a signal flare for reinforcements.",
+      "Returning from a brutal monster hunt with the colossal skull of a Gargantuan beast chained to their Towing Hitch."
+    ],
+    compPool: ["absorbing_ram", "barbed_wire", "cannon", "dragon_launcher", "blast_spike", "absolute_shell"], fitPool: ["wagon_armor_3", "wagon_armor_5", "wall_reinforcement", "dragonbreath_interceptor", "disc_undercarriage"],
+    furnPool: ["furnace_wood", "furnace_forge", "water_tank", "flywheel_wagon", "triple_bunk", "steel_footlocker", "cantrip_lantern"],
+    cargoPool: [
+      { name:"Cast-Iron Cannonballs & Powder Kegs", cat:"Arms & Gear", loc:"Basement", qty:8, wt:55, val:25, notes:"Volatile siege ammunition" },
+      { name:"Heavy Repair Timber & Rivet Crates", cat:"Arms & Gear", loc:"Main Cabin", qty:3, wt:70, val:300, notes:"Full Maintenance Kit refills" },
+      { name:"War-Chest Payroll & Siege Marks", cat:"Treasure", loc:"Locked Safe", qty:1, wt:60, val:800, notes:"Heavy iron lockbox" }
+    ],
+    passengers: []
+  },
+  portal_runner: {
+    label: "Portal-Bound: Regional Rift-Runner / Leyline Ferry", defaultModel: "Windsprinter",
+    names: ["The Meridian Ferry", "Veil-Skipper", "Rift-Gate Courier", "The Spatial Shuttle"],
+    factions: ["School of Space Wizards", "Broken World Gate-Keepers", "Concordat Rift-Post"],
+    hooks: [
+      "A specialized spatial-transit coach inscribed with quarter-teleportation circles on its Eighty-Eights wheels—licensed ONLY to jump between portals in its bound region!",
+      "Its Recall Canopy anchor was accidentally left behind inside a collapsing dungeon pocket, and the crew needs help retrieving it before dawn.",
+      "A spatial hiccup during their last Eighty-Eights jump deposited the wagon 1d10 miles off-course in the middle of a monster nesting ground."
+    ],
+    compPool: ["proxy_lens", "metamagic_crystal", "astral_capture_cube", "telepathic_timber", "stop_body"], fitPool: ["eighty_eights", "recall_canopy", "static_tile", "rat_skeleton", "arcana_blinding", "quick_switch_hatches"],
+    furnPool: ["dimension_dorm", "floor_safe", "false_stars", "gyrostable_lounge", "cantrip_lantern"],
+    cargoPool: [
+      { name:"Sealed Diplomatic & Planar Rift Pouches", cat:"Trade Goods", loc:"Locked Safe", qty:4, wt:10, val:250, notes:"Bound to regional gate schedule" },
+      { name:"Empty Extraspatial Containment Crates", cat:"Magic Items", loc:"Basement", qty:2, wt:45, val:800, notes:"Stamped with impossible cube sigil" },
+      { name:"Leyline Tuning Resonators & Chalk", cat:"Potions & Alchemy", loc:"Main Cabin", qty:5, wt:4, val:50, notes:"Required for portal recalibration" }
+    ],
+    passengers: [{ name:"Magister Vaelen (Gate-Pilot)", type:"NPC Passenger", spot:"Static Tile / Interior", notes:"Holds regional portal transit clearance seal" }]
+  }
+};
+
+const WORLD_GUILDS = {
+  adventurer: {
+    name: "Adventurer Guild", crewRoles: ["Navigator / Outrider", "Roof Gunner"],
+    hooks: [
+      "Dispatched by the Adventurer Guild hall to post fresh dungeon-delve bounties and rescue stranded bronze-rank rookies.",
+      "Scouting a newly risen Broken World ruin before the Guild opens a general expedition charter.",
+      "Racing another Guild squad to claim first-discovery rights on a rumored monster lair."
+    ],
+    passenger: { name:"Guild Scout-Adept", type:"NPC Passenger", spot:"Roof", notes:"Carries brass Guild Charter & monster-sighting dispatches" }
+  },
+  bounty: {
+    name: "Bounty Hunter Guild", crewRoles: ["Roof Gunner", "Beast-Handler"],
+    hooks: [
+      "Tracking an apex monster or high-value outlaw across three territories under an exclusive Guild warrant.",
+      "Transporting a live, sedated monster specimen in a reinforced hold for a magistrate's arena or alchemical guild.",
+      "Enforcing a Guild black-mark contract against a rogue wagon crew that defaulted on a massive debt."
+    ],
+    passenger: { name:"Shackled Fugitive", type:"Prisoner / Ward", spot:"Travailen Gaol / Rear Bench", notes:"Bound in cold-iron manacles (DC 18 Thieves' Tools)" }
+  },
+  merchant: {
+    name: "Merchant Guild", crewRoles: ["Quartermaster (Cargo)", "Shopkeeper / Barkeep"],
+    hooks: [
+      "Securing a lucrative trade monopoly route; their factor offers letters of credit and tariff waivers to helpful escorts.",
+      "Hauling high-value luxury goods under strict Guild insurance—any delay costs the crew a hefty penalty.",
+      "Eager to buy bulk dungeon salvage, rare monster pelts, and exotic spices at fair Guild exchange rates."
+    ],
+    passenger: { name:"Guild Factor & Ledger-Clerk", type:"NPC Passenger", spot:"Interior", notes:"Carries stamped letters of credit and tariff waivers" }
+  },
+  artisans: {
+    name: "Artisans Guild", crewRoles: ["Wainwright (Mechanic)", "Shopkeeper / Barkeep"],
+    hooks: [
+      "Touring frontier settlements to certify masterwork workshops, inspect wagon safety, and sell Guild-stamped parts.",
+      "On a field commission to harvest rare raw materials—such as ironwood, fire-opals, or wyvern hides—for a masterwork project.",
+      "Offering professional wagon tuning, armor repairs, and custom crafting in exchange for rare monster materials."
+    ],
+    passenger: { name:"Journeyman Apprentice", type:"NPC Passenger", spot:"Workstation", notes:"Polishes tools and takes custom commission measurements" }
+  },
+  magicians: {
+    name: "Magicians Guild", crewRoles: ["Navigator / Outrider", "Medic / Support"],
+    hooks: [
+      "Monitoring regional leyline fluctuations and recalibrating enchanted milestones along the highway.",
+      "Cataloging and confiscating unstable Broken World artifacts before they trigger wild-magic surges.",
+      "Investigating reports of unauthorized portal tampering or unlicensed planar smuggling in the region."
+    ],
+    passenger: { name:"Arcane Ward-Keeper", type:"NPC Passenger", spot:"Interior", notes:"Maintains anti-scrying sigils and identifies enchanted relics" }
+  },
+  researcher_paired: {
+    name: "Researcher Guild", crewRoles: ["Navigator / Outrider", "Medic / Support"],
+    hooks: [
+      "Field scholars escorted by armed Guild guards to document rare monster ecology without slaying the specimens.",
+      "Taking soil, water, and arcane resonance readings near a newly formed anomaly or ancient monolith.",
+      "Escorting a fragile containment tank holding a rare bioluminescent creature back to the main university."
+    ],
+    passenger: { name:"Lead Field Scholar & Archivist", type:"NPC Passenger", spot:"Interior Desk", notes:"Researcher Guild envoy recording leyline anomalies & monster anatomy" }
+  }
+};
+
+const UNIVERSAL_SCENE_HOOKS = [
+  "A wheel rim has snapped over a hidden root; the crew offers a rare regional map or free repairs if the party stands guard while they work.",
+  "The wagon is racing at full tilt with smoke pouring from its rear axle, pursued by a pack of territorial monsters they accidentally provoked.",
+  "Parked at a lonely crossroads with lanterns lit, the crew flags down the party to warn of a collapsed bridge two grounds ahead—and asks to travel in convoy.",
+  "Fresh scorch marks and crossbow bolts stud the side paneling—they just escaped a bandit ambush and are willing to pay handsomely for healing or spare ammo.",
+  "The wagon is stuck axle-deep in a flash-flooded wash; helping haul them out earns the party a permanent discount and favor with their Guild."
+];
+
+const UNIQUE_CARGO_POOL = [
+  { minTier:1, name:"Sealed Bounty Writ: 'Red-Eye' Vane (Alive Only, 350 gp)", cat:"Treasure", loc:"Locked Safe", qty:1, wt:2, val:350, notes:"Guild-stamped warrant + last known hideout" },
+  { minTier:2, name:"Iron-Bound Sedative Cage: Live Basilisk Hatchling", cat:"Monster Salvage", loc:"Basement", qty:1, wt:180, val:650, notes:"Heavy canvas hood prevents petrifying gaze" },
+  { minTier:2, name:"Cloak of Elvenkind & Boots of Striding (Matched Pair)", cat:"Magic Items", loc:"Locked Safe", qty:1, wt:6, val:750, notes:"Woven from Bat'yan shadow-silk" },
+  { minTier:3, name:"Stasis-Shackled Arcane Fugitive (1,200 gp Bounty)", cat:"Treasure", loc:"Main Cabin", qty:1, wt:165, val:1200, notes:"Antimagic collar (DC 20 Thieves' Tools)" },
+  { minTier:3, name:"Vortex-Forged Flame Tongue Longsword (+1)", cat:"Magic Items", loc:"Locked Safe", qty:1, wt:4, val:1800, notes:"Ignites 40-ft bright light & +2d6 fire" },
+  { minTier:3, name:"Portable Hole (Velvet-Lined Ivory Case)", cat:"Magic Items", loc:"Locked Safe", qty:1, wt:2, val:2500, notes:"6-ft wide, 10-ft deep extradimensional space" },
+  { minTier:4, name:"Cryo-Preserved Young Remorhaz Head & Thrym Gland", cat:"Monster Salvage", loc:"Basement", qty:1, wt:320, val:2400, notes:"Master-tier trophy; radiates intense heat" },
+  { minTier:4, name:"Staff of Thunder and Lightning (Guild Reliquary)", cat:"Magic Items", loc:"Locked Safe", qty:1, wt:5, val:6500, notes:"Carved from lightning-struck ironwood" },
+  { minTier:5, name:"Astral-Caged Planar Warlord (5,000 gp Warrant)", cat:"Treasure", loc:"Locked Safe", qty:1, wt:50, val:5000, notes:"Micro-stasis cube; planar hounds tracking aura" },
+  { minTier:5, name:"Broken World Chronometer (Amulet of the Planes)", cat:"Magic Items", loc:"Locked Safe", qty:1, wt:3, val:15000, notes:"DC 15 Int check to open stable planar rift" }
+];
+
+const NPC_FIRST = ["Fia","Torin","Pippa","Garrick","Lyra","Soren","Bram","Mirelle","Kaelen","Orin","Talia","Vesper","Durnan","Yimon","Corvus","Zephyr","Maren","Thaddeus","Isolde","Riven","Calista","Fenwick","Sable","Jorah"];
+const NPC_LAST = ["Kading","Flint","Bramble","Stout","Starling","Ronninson","Coppervein","Ashwood","Quickwheel","Ironfoot","Vance","Gale","Blackwater","Thornfield","Silverhand","Duskwalker","Hallowell","Grimshaw","Brightspark","Stonebridge"];
+const NPC_ANCESTRY = ["Celerine","Oric","Badgerfolk","Foxfolk","Jackal","Bat'yan","Human","Dwarf","Half-Elf","Gnome"];
+const NPC_CLASS = ["Veteran","Artificer","Scout","Guard","Merchant","Mage","Scholar","Hunter"];
+
+// 10 Canonical Pre-made Wagons
+const PREMADE_WAGONS = [
+  { pmId:"pm_1", guildTag:"Adventurer Guild", lore:"Stripped down to light Vinyotian birch and mithril-alloy crossbars, Fia Kading's notorious racing coach outruns canyon bandits across the Broken Reach.", state:{ id:"pm_1", wagonName:"Fia's Folly", crewName:"Adventurer Guild — Redline Outriders", roleKey:"spec_racer", roleLabel:"Specialist: Street Racer / Bandit Interceptor", guildKey:"adventurer", tier:3, model:"Windsprinter", level:8, currentHp:104, drive:7, wain:5, con:4, draughtId:"draydrivers", draughtCount:2, kit:"Greater", crew:[{name:"Fia Kading",classRace:"Celerine Rogue 8",role:"Driver (Reins)",station:"Driver's Seat",bonus:"+7"},{name:"Bram Quickwheel",classRace:"Oric Artificer 7",role:"Wainwright (Mechanic)",station:"Interior",bonus:"+5"},{name:"Talia Gale",classRace:"Foxfolk Ranger 7",role:"Roof Gunner",station:"Roof",bonus:"+6"}], passengers:[], components:[{id:"smokescreen",station:1},{id:"grounding_bola",station:2}], fittings:[{id:"pilvikaasu_2"},{id:"roll_without_trace"}], custom:[], furnishings:[{id:"hammock",qty:3},{id:"cantrip_lantern",qty:1}], cargo:[{name:"High-Octane Draught Stamina Tonics",cat:"Potions & Alchemy",loc:"Main Cabin",qty:4,wt:4,val:45,notes:"Adv on Draught CON saves"},{name:"Racing League Trophy Purse",cat:"Treasure",loc:"Main Cabin",qty:1,wt:20,val:500,notes:"Winner-take-all wager"}], hasBasement:false, extraCubes:0, baseCubes:0, encounterHook:"Fia pulls alongside at 240 ft racing speed, challenging the party's driver to a high-stakes sprint to the next canyon bridge!", guildDirective:"Adventurer Guild: Scouting a newly risen Broken World ruin before the Guild opens a general expedition charter." } },
+  { pmId:"pm_2", guildTag:"Bounty Hunter Guild", lore:"Reinforced with Arnerian lignum vitae and steel crossbars, this heavy Ironaxle transport hauls high-value fugitives locked inside a stone-and-steel Travailen Gaol.", state:{ id:"pm_2", wagonName:"The Iron Manacle", crewName:"Bounty Hunter Guild — Vinyotian Syndicate", roleKey:"spec_bounty", roleLabel:"Specialist: Bounty Hunter / Prisoner Transport", guildKey:"bounty", tier:3, model:"Ironaxle", level:9, currentHp:189, drive:6, wain:6, con:5, draughtId:"draydrivers", draughtCount:4, kit:"Greater", crew:[{name:"Garrick Grimshaw",classRace:"Badgerfolk Fighter 9",role:"Driver (Reins)",station:"Driver's Seat",bonus:"+6"},{name:"Vesper Thorne",classRace:"Jackal Ranger 8",role:"Roof Gunner",station:"Roof",bonus:"+7"},{name:"Durnan Ironfoot",classRace:"Dwarf Artificer 8",role:"Wainwright (Mechanic)",station:"Interior",bonus:"+6"}], passengers:[{name:"Varek 'The Whisper' (Captive)",type:"Prisoner / Ward",spot:"Travailen Gaol",notes:"Gagged & shackled in stone cell (DC 15 Lock)"}], components:[{id:"absorbing_ram",station:1},{id:"net_thrower",station:2},{id:"lever_5",station:3}], fittings:[{id:"wall_reinforcement"},{id:"wagon_armor_3"},{id:"tremor_caps"}], custom:[], furnishings:[{id:"travailen_gaol",qty:1},{id:"steel_footlocker",qty:2},{id:"water_tank",qty:1}], cargo:[{name:"Dimensional Shackles & Manacles",cat:"Arms & Gear",loc:"Main Cabin",qty:4,wt:25,val:40,notes:"Anti-teleport restraints"},{name:"Guild Bounty Writs & Bailiff Seals",cat:"Treasure",loc:"Locked Safe",qty:1,wt:5,val:750,notes:"Redeemable at Magistrate office"}], hasBasement:false, extraCubes:0, baseCubes:0, encounterHook:"A gang of outlaws is riding hard behind the Ironaxle to liberate their boss before the transport reaches the magistrate's fortress.", guildDirective:"Bounty Hunter Guild: Transporting a high-profile mage-fugitive under an exclusive Guild warrant." } },
+  { pmId:"pm_3", guildTag:"Artisans Guild", lore:"A beloved Rocksteady tavern-on-wheels that unfolds its 20-ft terrace patio and cafe service counter at crossroads, serving hot stew and rumors to weary delvers.", state:{ id:"pm_3", wagonName:"The Frothing Tankard", crewName:"Artisans Guild — Copper Kettle Brewers", roleKey:"art_tavern", roleLabel:"Artisan: Travelling Bar / Roadhouse Tavern", guildKey:"artisans", tier:2, model:"Rocksteady", level:5, currentHp:92, drive:4, wain:4, con:3, draughtId:"draydrivers", draughtCount:2, kit:"Moderate", crew:[{name:"Maren Coppervein",classRace:"Halfling Bard 5",role:"Shopkeeper / Barkeep",station:"Interior",bonus:"+6"},{name:"Torin Flint",classRace:"Oric Artificer 5",role:"Driver (Reins)",station:"Driver's Seat",bonus:"+4"},{name:"Garrick Stout",classRace:"Badgerfolk Fighter 5",role:"Roof Gunner",station:"Roof",bonus:"+5"}], passengers:[{name:"Three Off-Duty Delvers",type:"NPC Passenger",spot:"Fold-Out Patio",notes:"Trading dungeon maps over spiced ale"}], components:[{id:"net_thrower",station:1},{id:"smokescreen",station:2}], fittings:[{id:"kieli_boards"},{id:"restful_interior"}], custom:[], furnishings:[{id:"cafe_service",qty:1},{id:"fold_out_patio",qty:1},{id:"furnace_wood",qty:1},{id:"water_tank",qty:1},{id:"filtering_distillery",qty:1},{id:"gyro_wine_rack",qty:1},{id:"notched_table",qty:1},{id:"cantrip_lantern",qty:1}], cargo:[{name:"Kegs of Honey-Mead & Spiced Ale",cat:"Provisions",loc:"Basement",qty:4,wt:130,val:15,notes:"Tapped to cafe service counter"},{name:"Taproom Till & Silver Crowns",cat:"Treasure",loc:"Locked Safe",qty:1,wt:35,val:220,notes:"Tonight's receipts"}], hasBasement:true, extraCubes:2, baseCubes:0, encounterHook:"Parked just outside a dungeon entrance with its Fold-Out Terrace Patio open, selling hot stew, ale, and dungeon rumors to weary delvers.", guildDirective:"Artisans Guild: Touring frontier settlements to serve certified Guild brews and gather road reports." } },
+  { pmId:"pm_4", guildTag:"Artisans Guild", lore:"A sleek Windsprinter fashion coach outfitted with a flywheel loom, Bellows Fur-Dryer Fan, and a walk-in Thespian's Friend wardrobe holding 100 enchanted outfits.", state:{ id:"pm_4", wagonName:"The Velvet Spindle", crewName:"Artisans Guild — Louvain Silk-Houses", roleKey:"art_tailor", roleLabel:"Artisan: Weaver & Tailor Fashion Coach", guildKey:"artisans", tier:3, model:"Windsprinter", level:9, currentHp:115, drive:6, wain:6, con:4, draughtId:"draydrivers", draughtCount:2, kit:"Greater", crew:[{name:"Mademoiselle Colette",classRace:"Celerine Bard 9",role:"Shopkeeper / Barkeep",station:"Interior",bonus:"+8"},{name:"Pippa Bramble",classRace:"Celerine Rogue 8",role:"Driver (Reins)",station:"Driver's Seat",bonus:"+6"}], passengers:[], components:[{id:"friendship_harness",station:1},{id:"net_thrower",station:2}], fittings:[{id:"roll_without_trace"},{id:"nightcloak_lacquer"}], custom:[], furnishings:[{id:"flywheel_transmute",qty:1},{id:"water_tank",qty:1},{id:"ws_weaver",qty:1},{id:"thespians_friend",qty:1},{id:"air_compressor",qty:1},{id:"bellows_fan",qty:1}], cargo:[{name:"Bolts of Celerine Silk & Glamerweave",cat:"Trade Goods",loc:"Main Cabin",qty:6,wt:20,val:120,notes:"Stored in Thespian's Friend"}], hasBasement:false, extraCubes:2, baseCubes:0, encounterHook:"A flamboyant master tailor leans out the window, offering custom monster-hide cloaks or instant disguises via their Thespian's Friend closet.", guildDirective:"Artisans Guild: Harvesting rare monster-silks and selling enchanted formalwear." } },
+  { pmId:"pm_5", guildTag:"Artisans Guild", lore:"An armored Ironaxle foundry-on-wheels belching coal smoke as master smiths hammer red-hot steel and silvered blades on the move.", state:{ id:"pm_5", wagonName:"The Rolling Anvil", crewName:"Artisans Guild — Arnerian Smiths' Union", roleKey:"art_blacksmith", roleLabel:"Artisan: Blacksmith & Glassblower Forge-Wagon", guildKey:"artisans", tier:3, model:"Ironaxle", level:10, currentHp:207, drive:5, wain:8, con:5, draughtId:"draydrivers", draughtCount:4, kit:"Greater", crew:[{name:"Thaddeus Slag",classRace:"Oric Artificer 10",role:"Wainwright (Mechanic)",station:"Interior",bonus:"+8"},{name:"Soren Ashwood",classRace:"Dwarf Fighter 9",role:"Driver (Reins)",station:"Driver's Seat",bonus:"+5"},{name:"Kaelen Ember",classRace:"Badgerfolk Fighter 9",role:"Roof Gunner",station:"Roof",bonus:"+7"}], passengers:[{name:"Ember",type:"Familiar / Companion",spot:"Blacksmith Forge",notes:"Tiny soot-covered salamander stoking coals"}], components:[{id:"absorbing_ram",station:1},{id:"cascade_anvil",station:2},{id:"barbed_wire",station:3}], fittings:[{id:"wall_reinforcement"},{id:"wagon_armor_3"},{id:"dragonbreath_interceptor"}], custom:[], furnishings:[{id:"furnace_wood",qty:1},{id:"furnace_forge",qty:1},{id:"water_tank",qty:1},{id:"flywheel_wagon",qty:1},{id:"ws_smith",qty:1}], cargo:[{name:"Pig Iron, Steel Ingots & Silver Bars",cat:"Trade Goods",loc:"Basement",qty:8,wt:80,val:25,notes:"Raw forging stock"},{name:"Masterwork Silvered Weapons",cat:"Arms & Gear",loc:"Main Cabin",qty:4,wt:15,val:120,notes:"Ready for sale"}], hasBasement:true, extraCubes:0, baseCubes:0, encounterHook:"Thick black smoke pours from its chimney as the smith hammers red-hot steel on the move—willing to silver weapons or repair armor for a price.", guildDirective:"Artisans Guild: Touring frontier settlements to repair wagon armor and forge monster-bane weapons." } },
+  { pmId:"pm_6", guildTag:"Magicians Guild", lore:"Expanded inside with six Extraspatial Cubes and shielded by Arcana Blinding oil, this travelling magic shop sells spell scrolls, potions, and Broken World curiosities.", state:{ id:"pm_6", wagonName:"The Astral Curio", crewName:"Magicians Guild — Planar Brokers", roleKey:"spec_magic_shop", roleLabel:"Specialist: Travelling Magic Shop & Reliquary", guildKey:"magicians", tier:4, model:"Rocksteady", level:13, currentHp:204, drive:7, wain:8, con:5, draughtId:"autotrotters", draughtCount:2, kit:"Superior", crew:[{name:"Morgaine Vesperis",classRace:"Elf Wizard 13",role:"Shopkeeper / Barkeep",station:"Interior",bonus:"+10"},{name:"Orin Starling",classRace:"Gnome Artificer 12",role:"Driver (Reins)",station:"Driver's Seat",bonus:"+7"}], passengers:[{name:"Zix",type:"Familiar / Companion",spot:"Shop Counter",notes:"Spectacled imp appraiser who detects counterfeit gold"}], components:[{id:"metamagic_crystal",station:1},{id:"proxy_lens",station:2},{id:"astral_capture_cube",station:3},{id:"luck_obelisk",station:4}], fittings:[{id:"arcana_blinding"},{id:"armored_storage"},{id:"nightcloak_lacquer"},{id:"static_tile"}], custom:[], furnishings:[{id:"cafe_service",qty:1},{id:"floor_safe",qty:1},{id:"bookcase",qty:2},{id:"false_stars",qty:1},{id:"dimension_dorm",qty:1},{id:"cantrip_lantern",qty:2}], cargo:[{name:"Uncommon & Rare Spell Scrolls (Assorted)",cat:"Magic Items",loc:"Locked Safe",qty:6,wt:1,val:300,notes:"Warded against scrying"},{name:"Potions of Superior Healing & Spell-Oil",cat:"Potions & Alchemy",loc:"Main Cabin",qty:6,wt:2,val:250,notes:"Available for purchase"}], hasBasement:true, extraCubes:4, baseCubes:2, encounterHook:"Larger on the inside by six Extraspatial Cubes—its shelves are packed with minor magic items, spell scrolls, and an Astral Capture Cube.", guildDirective:"Magicians Guild: Cataloging and securing Broken World artifacts across the frontier." } },
+  { pmId:"pm_7", guildTag:"Merchant Guild", lore:"An opulent aristocratic coach fitted with a Gyrostable Lounge, False Stars ceiling, Spring Portal Bath Stone, and a Second-Story Rooftop Gazebo.", state:{ id:"pm_7", wagonName:"The Sovereign's Velvet", crewName:"Merchant Guild — High Magistracy Envoy", roleKey:"civilian_royal", roleLabel:"Civilian: Royal / Aristocratic Carriage", guildKey:"merchant", tier:5, model:"Rocksteady", level:17, currentHp:260, drive:10, wain:9, con:6, draughtId:"draydrivers", draughtCount:6, kit:"Supreme", crew:[{name:"Corvus Hallowell",classRace:"Human Fighter 16",role:"Driver (Reins)",station:"Driver's Seat",bonus:"+10"},{name:"Isolde Brightspark",classRace:"Gnome Artificer 16",role:"Wainwright (Mechanic)",station:"Interior",bonus:"+9"},{name:"Riven Blackwater",classRace:"Elf Ranger 15",role:"Roof Gunner",station:"Roof",bonus:"+11"}], passengers:[{name:"Lady Seraphina Vance",type:"NPC Passenger",spot:"Gyrostable Lounge",notes:"Haughty diplomatic envoy"},{name:"Duchess",type:"Pet / Mascot",spot:"Interior Cushion",notes:"Pampered Persian cat with sapphire collar"}], components:[{id:"dragon_launcher",station:1},{id:"luck_obelisk",station:2},{id:"self_repair",station:3}], fittings:[{id:"block_of_privacy"},{id:"climate_control"},{id:"wagon_armor_5"},{id:"arcana_blinding"},{id:"recall_canopy"}], custom:[], furnishings:[{id:"gyrostable_lounge",qty:1},{id:"false_stars",qty:1},{id:"gyro_wine_rack",qty:1},{id:"bath",qty:1},{id:"spring_portal",qty:1},{id:"gazebo",qty:1},{id:"second_story",qty:1}], cargo:[{name:"Diplomatic Signet Chest & Bearer Bonds",cat:"Treasure",loc:"Locked Safe",qty:1,wt:45,val:5000,notes:"Sealed with royal wax"},{name:"Vintage Louvain Reserve Wine Cases",cat:"Provisions",loc:"Main Cabin",qty:4,wt:40,val:150,notes:"Stored in Gyrostable Wine Rack"}], hasBasement:true, extraCubes:4, baseCubes:2, encounterHook:"Traveling with a diplomatic envoy and a Block of Privacy activated inside—an assassin crew is shadowing them two grounds behind.", guildDirective:"Merchant Guild: Escorting a high-ranking envoy and treasury bonds under Guild diplomatic charter." } },
+  { pmId:"pm_8", guildTag:"Researcher Guild", lore:"A fast Windsprinter cartography studio paired with an Adventurer Guild escort, outfitted with a Capture Paint wall, Skylight, and Breadcrumb Wheels.", state:{ id:"pm_8", wagonName:"The Star-Chart Wain", crewName:"Researcher Guild (Joint Expedition w/ Adventurer Guild)", roleKey:"art_scribe", roleLabel:"Artisan: Cartographer, Scribe & Painter Studio", guildKey:"researcher_paired", tier:3, model:"Windsprinter", level:9, currentHp:115, drive:6, wain:6, con:4, draughtId:"draydrivers", draughtCount:2, kit:"Greater", crew:[{name:"Fenwick Moorland",classRace:"Celerine Wizard 9",role:"Navigator / Outrider",station:"Interior",bonus:"+8"},{name:"Lyra Starling",classRace:"Foxfolk Ranger 8",role:"Driver (Reins)",station:"Driver's Seat",bonus:"+6"},{name:"Jorah Stonebridge",classRace:"Human Fighter 8",role:"Roof Gunner",station:"Roof",bonus:"+7"}], passengers:[{name:"Archimedes",type:"Familiar / Companion",spot:"Skylight Perch",notes:"Clockwork owl courier"},{name:"Dr. Calista Vance (Archivist)",type:"NPC Passenger",spot:"Interior Desk",notes:"Researcher Guild field scholar"}], components:[{id:"proxy_lens",station:1},{id:"smokescreen",station:2}], fittings:[{id:"breadcrumb_wheels"},{id:"kieli_boards"},{id:"intruder_chime"}], custom:[], furnishings:[{id:"ws_calligrapher",qty:1},{id:"bookcase",qty:1},{id:"skylight",qty:1},{id:"capture_paint",qty:1},{id:"cantrip_lantern",qty:1}], cargo:[{name:"Bound Dungeon Survey Maps & Atlases",cat:"Trade Goods",loc:"Main Cabin",qty:10,wt:4,val:50,notes:"Accurate regional hex-maps"},{name:"Cryo-Preserved Monster Specimen Jars",cat:"Monster Salvage",loc:"Basement",qty:3,wt:25,val:180,notes:"For university study"}], hasBasement:true, extraCubes:0, baseCubes:0, encounterHook:"A fast scouting wagon mapping shifting dungeon entrances; willing to trade accurate regional hex-maps for stories of recent encounters.", guildDirective:"Researcher Guild: Field scholars escorted by armed Guild guards to document rare monster ecology." } },
+  { pmId:"pm_9", guildTag:"Magicians Guild", lore:"Inscribed with quarter-teleportation circles on its Eighty-Eights wheels and pulled by Jackal-Reared Axe Beaks, this regional rift-runner shuttles couriers between bound portals.", state:{ id:"pm_9", wagonName:"The Meridian Ferry", crewName:"Magicians Guild — School of Space Wizards", roleKey:"portal_runner", roleLabel:"Portal-Bound: Regional Rift-Runner / Leyline Ferry", guildKey:"magicians", tier:4, portalRegion:"The Shattered Meridian Gate-Network", model:"Windsprinter", level:14, currentHp:170, drive:9, wain:8, con:5, draughtId:"axebeaks", draughtCount:2, kit:"Superior", crew:[{name:"Magister Vaelen",classRace:"Elf Wizard 14",role:"Navigator / Outrider",station:"Interior",bonus:"+11"},{name:"Zephyr Gale",classRace:"Celerine Rogue 13",role:"Driver (Reins)",station:"Driver's Seat",bonus:"+9"}], passengers:[], components:[{id:"proxy_lens",station:1},{id:"astral_capture_cube",station:2},{id:"telepathic_timber",station:3}], fittings:[{id:"eighty_eights"},{id:"recall_canopy"},{id:"static_tile"},{id:"rat_skeleton"}], custom:[], furnishings:[{id:"dimension_dorm",qty:1},{id:"floor_safe",qty:1},{id:"false_stars",qty:1},{id:"gyrostable_lounge",qty:1}], cargo:[{name:"Sealed Diplomatic & Planar Rift Pouches",cat:"Trade Goods",loc:"Locked Safe",qty:4,wt:10,val:400,notes:"Licensed for regional gate transit"}], hasBasement:false, extraCubes:2, baseCubes:0, encounterHook:"Its Recall Canopy anchor was accidentally left behind inside a collapsing dungeon pocket, and the crew needs help retrieving it before dawn.", guildDirective:"Magicians Guild: Operating regional portal transit under the Rule of Mundaneness." } },
+  { pmId:"pm_10", guildTag:"Adventurer Guild", lore:"Powered by a coal-fired Ligonine-Laetine Steam Engine and bristling with roof cannons and barbed wire, this Ironaxle juggernaut hunts Gargantuan behemoths.", state:{ id:"pm_10", wagonName:"Tarrasque-Bane", crewName:"Adventurer Guild — Littfeld Heavy Vanguard", roleKey:"spec_war_rig", roleLabel:"Specialist: Armored War-Rig / Siege Hauler", guildKey:"adventurer", tier:4, model:"Ironaxle", level:15, currentHp:327, drive:8, wain:9, con:6, draughtId:"steam_engine", draughtCount:1, kit:"Superior", crew:[{name:"Commander Sable",classRace:"Badgerfolk Fighter 15",role:"Driver (Reins)",station:"Driver's Seat",bonus:"+8"},{name:"Torin Ironfoot",classRace:"Oric Artificer 15",role:"Wainwright (Mechanic)",station:"Interior",bonus:"+9"},{name:"Garrick Stout",classRace:"Dwarf Fighter 14",role:"Roof Gunner",station:"Roof",bonus:"+10"},{name:"Lyra Starling",classRace:"Foxfolk Ranger 14",role:"Roof Gunner",station:"Roof",bonus:"+10"}], passengers:[], components:[{id:"absorbing_ram",station:1},{id:"barbed_wire",station:2},{id:"cannon",station:3},{id:"dragon_launcher",station:4}], fittings:[{id:"wagon_armor_5"},{id:"wall_reinforcement"},{id:"dragonbreath_interceptor"},{id:"disc_undercarriage"}], custom:[], furnishings:[{id:"furnace_wood",qty:1},{id:"furnace_forge",qty:1},{id:"water_tank",qty:1},{id:"flywheel_wagon",qty:1},{id:"triple_bunk",qty:1},{id:"steel_footlocker",qty:2}], cargo:[{name:"Cast-Iron Cannonballs & Powder Kegs",cat:"Arms & Gear",loc:"Basement",qty:12,wt:55,val:25,notes:"Heavy siege ordnance"},{name:"Coal Fuel Sacks for Steam Engine",cat:"Trade Goods",loc:"Main Cabin",qty:10,wt:40,val:5,notes:"10 days steam fuel"}], hasBasement:true, extraCubes:0, baseCubes:0, encounterHook:"Bristling with cannons, barbed wire, and plated armor—rolling straight toward a Gargantuan monster to test its Enormity-ignoring ordnance.", guildDirective:"Adventurer Guild: Spearheading a Guild-sanctioned siege hunt against a territorial behemoth." } }
+];
+
+// =========================================================================
+// STATE & HELPERS
+// =========================================================================
+const randInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const randPick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+let fleet = loadFleet();
+let activeWagon = null;
+
+function loadFleet() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; }
+  } catch (e) {}
+  return [
+    JSON.parse(JSON.stringify(PREMADE_WAGONS[0].state)),
+    JSON.parse(JSON.stringify(PREMADE_WAGONS[2].state))
+  ];
+}
+function persistFleet() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(fleet)); } catch (e) {} }
+function showToast(msg) {
+  const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(window._t); window._t = setTimeout(() => el.classList.remove('show'), 2300);
+}
+
+// =========================================================================
+// BAY NAVIGATION
+// =========================================================================
+function switchBay(bay) {
+  document.querySelectorAll('.workspace-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(`panel-${bay}`)?.classList.add('active');
+  document.querySelectorAll('[data-bay-card]').forEach(c => c.classList.toggle('is-selected', c.dataset.bayCard === bay));
+  document.querySelectorAll('[data-nav-bay]').forEach(b => b.classList.toggle('active', b.dataset.navBay === bay));
+  if (bay === 'fleet') renderFleetGrid();
+  if (bay === 'premade') renderPremadeGrid();
+}
+
+function onRoleDialChange() {
+  const isPortal = document.getElementById('dial-role').value === 'portal_runner';
+  document.getElementById('portal-tether-bar').classList.toggle('hidden', !isPortal);
+}
+
+function updatePortalRegion() {
+  if (activeWagon && activeWagon.roleKey === 'portal_runner') {
+    activeWagon.portalRegion = document.getElementById('dial-portal-region').value.trim() || 'Regional Gate Network';
+    renderEncounterCard();
+  }
+}
+
+function quickPreset(role, guild, model, tier, cond) {
+  document.getElementById('dial-role').value = role;
+  document.getElementById('dial-guild').value = guild;
+  document.getElementById('dial-model').value = model;
+  document.getElementById('dial-tier').value = tier;
+  document.getElementById('dial-condition').value = cond;
+  onRoleDialChange();
+  generateEncounterWagon();
+}
+
+// =========================================================================
+// METRICS & 1-CLICK GENERATOR ENGINE
+// =========================================================================
+function calcCubesCost(n) {
+  let total = 0;
+  for (let i = 0; i < n; i++) total += i <= 2 ? 200 : i <= 8 ? 800 : i <= 20 ? 3200 : 12800;
+  return total;
+}
+
+function computeMetrics(w = activeWagon) {
+  const m = WAGON_MODELS[w.model] || WAGON_MODELS.Rocksteady;
+  const lvl = Math.max(1, Math.min(20, parseInt(w.level) || 1));
+  const [rawMan, adp, maxComp, maxFit] = m.table[lvl];
+  const maxGrade = Math.max(maxComp, maxFit);
+  const draught = DRAUGHT_OPTIONS.find(d => d.id === w.draughtId) || DRAUGHT_OPTIONS[0];
+  const dCount = draught.isMachine ? 1 : Math.max(1, Math.min(12, parseInt(w.draughtCount) || 2));
+  const pairs = draught.isMachine ? 1 : Math.ceil(dCount / 2);
+  const extraAnimals = draught.isMachine ? 0 : Math.max(0, dCount - 2);
+  const extraPairs = Math.max(0, pairs - 1);
+  const manPenalty = Math.floor(extraPairs / 2);
+  const man = Math.max(1, rawMan - manPenalty);
+  const cap = (draught.capOverride || m.cap) + extraAnimals * (draught.extraCap || 0);
+  const maxHp = m.hpBase + (lvl - 1) * m.hpPer + (draught.hpBonus || 0);
+  const brkHp = Math.floor(maxHp * m.brk);
+  const dailyWater = draught.isMachine ? draught.water : dCount * draught.water;
+  const dailyFeed = draught.isMachine ? draught.feed : dCount * draught.feed;
+  const hitchMin = draught.isMachine ? 5 : 10 + extraPairs * 5;
+  const kit = MAINTENANCE_KITS[w.kit] || MAINTENANCE_KITS.Lesser;
+
+  let acBonus = 0, lift = 0, wt = 70, cost = 1000 + kit.cost;
+  for (let l = 2; l <= lvl; l++) cost += LEVEL_UP_COSTS[l];
+  cost += draught.isMachine ? draught.costPerPair : (draught.costPerPair / 2) * dCount;
+  if (w.hasBasement) cost += 1500;
+  const totalCubes = (w.extraCubes || 0) + (w.hasBasement ? (w.baseCubes || 0) : 0);
+  cost += calcCubesCost(totalCubes);
+
+  (w.components || []).forEach(c => { const d = COMPONENTS_DATA.find(x => x.id === c.id); if (d) { wt += d.wt; cost += GRADE_PRICES[d.grade] || 360; } });
+  (w.fittings || []).forEach(f => { const d = FITTINGS_DATA.find(x => x.id === f.id); if (d) { wt += d.wt; cost += GRADE_PRICES[d.grade] || 360; if (d.ac) acBonus += d.ac; if (d.lift) lift += d.lift; } });
+  (w.custom || []).forEach(c => { wt += parseFloat(c.wt) || 0; cost += parseFloat(c.cost) || 0; if (c.ac) acBonus += parseInt(c.ac) || 0; });
+  (w.furnishings || []).forEach(f => { const d = FURNISHINGS_DATA.find(x => x.id === f.id); if (d) { wt += d.wt * f.qty; cost += d.price * f.qty; } });
+  let cargoWt = 0, cargoVal = 0;
+  (w.cargo || []).forEach(cg => { cargoWt += cg.qty * cg.wt; cargoVal += cg.qty * cg.val; });
+  wt += cargoWt;
+
+  const effWt = Math.max(100, wt - lift);
+  const ac = 10 + (parseInt(w.drive) || 0) + acBonus;
+  const totalSq = 8 + (w.extraCubes || 0) + (w.hasBasement ? 4 + (w.baseCubes || 0) : 0);
+  const floorSqFt = totalSq * 25;
+  const raceSpeed = draught.speed >= 60 ? draught.speed * 4 : 0;
+
+  return { m, lvl, man, adp, maxComp, maxFit, maxGrade, draught, dCount, pairs, cap, maxHp, brkHp, dailyWater, dailyFeed, hitchMin, kit, ac, effWt, cost: Math.round(cost), cargoWt, cargoVal, floorSqFt, totalCubes, raceSpeed };
+}
+
+function generateEncounterWagon() {
+  const roleSel = document.getElementById('dial-role').value;
+  const guildSel = document.getElementById('dial-guild').value;
+  const modelSel = document.getElementById('dial-model').value;
+  const tierSel = document.getElementById('dial-tier').value;
+  const condSel = document.getElementById('dial-condition').value;
+  const portalRegion = document.getElementById('dial-portal-region').value.trim() || 'The Shattered Meridian Gate-Network';
+
+  const roleKey = roleSel === 'RANDOM' ? randPick(Object.keys(DM_ROLE_TEMPLATES)) : roleSel;
+  const tpl = DM_ROLE_TEMPLATES[roleKey];
+  const tier = tierSel === 'RANDOM' ? randInt(1, 5) : parseInt(tierSel, 10);
+
+  let resolvedGuild = guildSel;
+  if (guildSel === 'AUTO') {
+    if (roleKey.startsWith('art_')) resolvedGuild = 'artisans';
+    else if (roleKey === 'spec_bounty') resolvedGuild = 'bounty';
+    else if (roleKey === 'spec_magic_shop' || roleKey === 'portal_runner') resolvedGuild = 'magicians';
+    else if (roleKey === 'civilian_merchant') resolvedGuild = 'merchant';
+    else if (roleKey === 'spec_war_rig' || roleKey === 'spec_racer') resolvedGuild = randPick(['adventurer','bounty','none']);
+    else resolvedGuild = randPick(['none','merchant','adventurer','researcher_paired']);
+  }
+
+  let guildObj = null, factionName = randPick(tpl.factions), partnerKey = null;
+  if (resolvedGuild !== 'none' && WORLD_GUILDS[resolvedGuild]) {
+    guildObj = WORLD_GUILDS[resolvedGuild];
+    if (resolvedGuild === 'researcher_paired') {
+      partnerKey = randPick(['adventurer','bounty']);
+      factionName = `Researcher Guild (Paired w/ ${WORLD_GUILDS[partnerKey].name})`;
+    } else {
+      factionName = guildObj.name;
+    }
+  }
+
+  const tierCfg = {
+    1: { min:1, max:3, kit:'Lesser', cubes:[0,0], drive:2, wain:2, con:2 },
+    2: { min:4, max:7, kit:'Moderate', cubes:[1,2], drive:4, wain:4, con:3 },
+    3: { min:8, max:11, kit:'Greater', cubes:[2,4], drive:6, wain:6, con:4 },
+    4: { min:12, max:16, kit:'Superior', cubes:[4,7], drive:8, wain:8, con:5 },
+    5: { min:17, max:20, kit:'Supreme', cubes:[6,10], drive:11, wain:10, con:6 }
+  }[tier];
+
+  const level = randInt(tierCfg.min, tierCfg.max);
+  const model = modelSel === 'AUTO' ? tpl.defaultModel : modelSel;
+  const mObj = WAGON_MODELS[model];
+  const [,, maxComp, maxFit] = mObj.table[level];
+  const maxGrade = Math.max(maxComp, maxFit);
+
+  // Draught selection (respecting model & level rules)
+  let draughtId = 'draydrivers', draughtCount = 2;
+  if ((roleKey === 'spec_war_rig' || roleKey === 'art_blacksmith') && model === 'Ironaxle' && level >= 12 && tier >= 4) {
+    draughtId = 'steam_engine'; draughtCount = 1;
+  } else if ((roleKey === 'spec_racer' || roleKey === 'portal_runner') && model === 'Windsprinter' && level >= 12 && tier >= 4) {
+    draughtId = 'axebeaks'; draughtCount = 2;
+  } else if ((roleKey === 'civilian_royal' || roleKey === 'spec_magic_shop') && model === 'Rocksteady' && level >= 12 && tier >= 4) {
+    draughtId = 'autotrotters'; draughtCount = 2;
+  } else if (tier >= 3 && ['civilian_merchant','civilian_royal','spec_war_rig','art_blacksmith'].includes(roleKey)) {
+    draughtCount = 4;
+  }
+
+  // Components (strictly following model, grade & slot limits)
+  const components = [];
+  let st = 1, roofC = 0, intC = 0;
+  const validComps = COMPONENTS_DATA.filter(c => c.models.includes(model) && c.grade <= maxGrade);
+  const orderedComps = [...tpl.compPool.map(id => validComps.find(c => c.id === id)).filter(Boolean), ...validComps.filter(c => !tpl.compPool.includes(c.id))];
+  const targetComps = tier === 1 ? Math.min(1, maxComp) : maxComp;
+  for (const c of orderedComps) {
+    if (components.length >= targetComps) break;
+    if (components.some(x => x.id === c.id)) continue;
+    if (c.loc === 'Roof' && roofC >= 2) continue;
+    if (c.loc === 'Interior' && intC >= 2) continue;
+    components.push({ id: c.id, station: st++ });
+    if (c.loc === 'Roof') roofC++;
+    if (c.loc === 'Interior') intC++;
+  }
+
+  // Fittings (strictly following grade & slot limits)
+  const fittings = [];
+  let wheelC = 0, cabinC = 0;
+  const validFits = FITTINGS_DATA.filter(f => f.grade <= maxGrade);
+  const orderedFits = [...tpl.fitPool.map(id => validFits.find(f => f.id === id)).filter(Boolean), ...validFits.filter(f => !tpl.fitPool.includes(f.id))];
+  const targetFits = tier === 1 ? Math.min(1, maxFit) : maxFit;
+  for (const f of orderedFits) {
+    if (fittings.length >= targetFits) break;
+    if (fittings.some(x => x.id === f.id)) continue;
+    if (f.loc === 'Wheels' && wheelC >= 1) continue;
+    if (f.loc === 'Cabin' && cabinC >= 2) continue;
+    fittings.push({ id: f.id });
+    if (f.loc === 'Wheels') wheelC++;
+    if (f.loc === 'Cabin') cabinC++;
+  }
+
+  // Furnishings + Auto-Resolve Utility Dependencies
+  const furnishings = [];
+  const addFurn = (id, qty = 1) => {
+    if (!FURNISHINGS_DATA.some(x => x.id === id)) return;
+    const ex = furnishings.find(x => x.id === id);
+    if (ex) ex.qty += qty; else furnishings.push({ id, qty });
+  };
+  tpl.furnPool.slice(0, Math.min(tpl.furnPool.length, tier + 2)).forEach(fid => addFurn(fid, 1));
+  let changed = true;
+  while (changed) {
+    changed = false;
+    const prov = new Set();
+    furnishings.forEach(item => { const d = FURNISHINGS_DATA.find(x => x.id === item.id); if (d?.provides) d.provides.forEach(p => prov.add(p)); });
+    furnishings.forEach(item => {
+      const d = FURNISHINGS_DATA.find(x => x.id === item.id);
+      if (d?.req) d.req.forEach(r => {
+        if (!prov.has(r)) {
+          if (r === 'furnace') { addFurn('furnace_wood', 1); changed = true; }
+          if (r === 'plumbing') { addFurn('water_tank', 1); changed = true; }
+          if (r === 'flywheel') { addFurn('flywheel_wagon', 1); changed = true; }
+          if (r === 'air') { addFurn('air_compressor', 1); changed = true; }
+        }
+      });
+    });
+  }
+
+  // Custom Mods
+  const custom = [];
+  if (tier <= 2 && ['civilian_merchant','art_tavern','civilian_settler'].includes(roleKey)) {
+    custom.push({ name:"Pintle-Mounted Heavy Crossbow", type:"Improvised", loc:"Roof", wt:25, cost:75, ac:0, desc:"Ranged (100/400 ft), Loading: 1d10 piercing. Swivels 180 deg." });
+  }
+  if (roleKey === 'portal_runner') {
+    custom.push({ name:"Leyline Gate-Resonator Manifold", type:"Portal Tech", loc:"Frame", wt:55, cost:500, ac:0, desc:`Tethered to [${portalRegion}]. Protected by Rule of Mundaneness in rifts.` });
+  }
+
+  // Crew & Passengers
+  const mkName = () => Math.random() < 0.3 ? randPick(NPC_FIRST) : `${randPick(NPC_FIRST)} ${randPick(NPC_LAST)}`;
+  const mkRace = () => `${randPick(NPC_ANCESTRY)} ${randPick(NPC_CLASS)}`;
+  const crew = [
+    { name: mkName(), classRace: mkRace(), role: "Driver (Reins)", station: "Driver's Seat", bonus: `+${tierCfg.drive}` },
+    { name: mkName(), classRace: mkRace(), role: "Wainwright (Mechanic)", station: "Interior", bonus: `+${tierCfg.wain}` }
+  ];
+  if (tier >= 2) {
+    const r = guildObj ? randPick(guildObj.crewRoles) : (components.length ? "Roof Gunner" : "Look-Out / Scout");
+    crew.push({ name: mkName(), classRace: mkRace(), role: r, station: r === 'Roof Gunner' ? 'Roof' : 'Interior', bonus: `+${tierCfg.drive + 1}` });
+  }
+  if (tier >= 3) {
+    const r = partnerKey === 'bounty' ? 'Roof Gunner' : 'Shopkeeper / Barkeep';
+    crew.push({ name: mkName(), classRace: mkRace(), role: r, station: r === 'Roof Gunner' ? 'Roof' : 'Interior', bonus: `+${tierCfg.wain}` });
+  }
+
+  const passengers = JSON.parse(JSON.stringify(tpl.passengers));
+  if (guildObj?.passenger) passengers.push({ ...guildObj.passenger, name: `${mkName()} (${guildObj.passenger.name})` });
+  if (partnerKey && WORLD_GUILDS[partnerKey]?.passenger) {
+    passengers.push({ ...WORLD_GUILDS[partnerKey].passenger, name: `${mkName()} (${WORLD_GUILDS[partnerKey].name} Escort)` });
+  }
+
+  // Cargo & Unique High-Value Loot
+  const cargo = tpl.cargoPool.map(ci => ({ ...ci, qty: Math.max(1, Math.round(ci.qty * (0.7 + tier * 0.3))) }));
+  let uniqueRumor = '';
+  if (Math.random() < (guildObj || tier >= 3 ? 0.85 : 0.6)) {
+    const eligible = UNIQUE_CARGO_POOL.filter(u => u.minTier <= tier + 1);
+    if (eligible.length) {
+      const pick = randPick(eligible);
+      cargo.unshift({ ...pick });
+      uniqueRumor = ` Manifest Rumor: Carrying "${pick.name}" (${pick.notes}).`;
+    }
+  }
+
+  // Space & HP
+  const cubeTotal = randInt(tierCfg.cubes[0], tierCfg.cubes[1]);
+  const hasBasement = tier >= 3 || roleKey === 'art_tavern' || roleKey === 'spec_magic_shop';
+  const extraCubes = hasBasement ? Math.ceil(cubeTotal * 0.65) : cubeTotal;
+  const baseCubes = hasBasement ? Math.floor(cubeTotal * 0.35) : 0;
+
+  const draughtObj = DRAUGHT_OPTIONS.find(d => d.id === draughtId);
+  const maxHp = mObj.hpBase + (level - 1) * mObj.hpPer + (draughtObj.hpBonus || 0);
+  let currentHp = maxHp, activeBreakdown = null;
+  if (condSel === 'weary') currentHp = Math.max(1, Math.floor(maxHp * 0.75));
+  else if (condSel === 'damaged') { currentHp = Math.max(1, Math.floor(maxHp * 0.45)); activeBreakdown = randPick(BREAKDOWN_TABLE); }
+
+  const hook = randPick([...tpl.hooks, ...UNIVERSAL_SCENE_HOOKS]) + uniqueRumor;
+  let guildDirective = "Independent Operator: Driven by profit, survival, and free-road autonomy.";
+  if (guildObj) guildDirective = partnerKey ? `[Researcher Guild + ${WORLD_GUILDS[partnerKey].name}] ${randPick(guildObj.hooks)}` : randPick(guildObj.hooks);
+
+  activeWagon = {
+    id: 'dmw-' + Date.now(),
+    wagonName: randPick(tpl.names),
+    crewName: factionName,
+    roleKey, roleLabel: tpl.label, guildKey: resolvedGuild, tier, portalRegion,
+    model, level, currentHp, activeBreakdown,
+    drive: tierCfg.drive, wain: tierCfg.wain, con: tierCfg.con,
+    draughtId, draughtCount, kit: tierCfg.kit,
+    crew, passengers, components, fittings, custom, furnishings, cargo,
+    hasBasement, extraCubes, baseCubes,
+    encounterHook: hook, guildDirective
+  };
+
+  renderEncounterCard();
+}
+
+function rerollHookOnly() {
+  if (!activeWagon) return;
+  const tpl = DM_ROLE_TEMPLATES[activeWagon.roleKey] || DM_ROLE_TEMPLATES.art_tavern;
+  const gObj = activeWagon.guildKey && WORLD_GUILDS[activeWagon.guildKey];
+  activeWagon.encounterHook = randPick([...tpl.hooks, ...UNIVERSAL_SCENE_HOOKS]);
+  if (gObj) activeWagon.guildDirective = randPick(gObj.hooks);
+  renderEncounterCard();
+  showToast('Rolled fresh Scene Hook & Guild Agenda');
+}
+
+function adjustActiveHp(delta) {
+  const met = computeMetrics();
+  activeWagon.currentHp = Math.max(0, Math.min(met.maxHp, activeWagon.currentHp + delta));
+  renderEncounterCard();
+}
+function repairActiveHp() {
+  activeWagon.currentHp = computeMetrics().maxHp;
+  activeWagon.activeBreakdown = null;
+  renderEncounterCard();
+}
+
+// =========================================================================
+// RENDER LIVE DM ENCOUNTER CARD
+// =========================================================================
+function renderEncounterCard() {
+  if (!activeWagon) return;
+  const w = activeWagon;
+  const met = computeMetrics(w);
+  const roman = ['', 'Tier I', 'Tier II', 'Tier III', 'Tier IV', 'Tier V'];
+  const hpPct = Math.max(0, Math.min(100, Math.round((w.currentHp / met.maxHp) * 100)));
+
+  const unlockedFeatures = met.m.features.filter(f => met.lvl >= f.lvl);
+  const compRows = (w.components || []).map(c => {
+    const d = COMPONENTS_DATA.find(x => x.id === c.id);
+    return d ? `<div class="action-item"><strong>${d.name} (${d.loc} #${c.station || 1}, G${d.grade}):</strong> ${d.desc}</div>` : '';
+  }).join('');
+  const fitRows = (w.fittings || []).map(f => {
+    const d = FITTINGS_DATA.find(x => x.id === f.id);
+    return d ? `<div class="action-item"><strong style="color:#f0bf6c;">${d.name} (${d.loc}, G${d.grade}):</strong> ${d.desc}</div>` : '';
+  }).join('');
+  const custRows = (w.custom || []).map(c => `<div class="action-item"><strong style="color:#67d4c0;">${esc(c.name)} [${esc(c.type)} · ${esc(c.loc)}]:</strong> ${esc(c.desc)}</div>`).join('');
+  const furnText = (w.furnishings || []).map(f => {
+    const d = FURNISHINGS_DATA.find(x => x.id === f.id);
+    return d ? `${f.qty > 1 ? f.qty + '× ' : ''}${d.name}` : '';
+  }).filter(Boolean).join(', ');
+
+  document.getElementById('encounter-output').innerHTML = `
+    <div class="enc-header">
+      <div>
+        <h2 class="enc-title">${esc(w.wagonName)}</h2>
+        <div class="enc-sub">Huge Object (${met.m.name}) &middot; ${esc(w.roleLabel)} &middot; <strong style="color:#f0d8a4;">${esc(w.crewName)}</strong></div>
+        <div class="enc-badges">
+          <span class="pill rose">${roman[w.tier || 2]} &middot; Level ${met.lvl}</span>
+          <span class="pill">${met.m.name}</span>
+          <span class="pill teal">${met.floorSqFt} sq ft${met.totalCubes ? ` (+${met.totalCubes} Cubes)` : ''}${w.hasBasement ? ' + Basement' : ''}</span>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div class="mono" style="font-size:12px;color:#e4b96f;font-weight:700;">Total Value: ${met.cost.toLocaleString()} gp</div>
+        <div class="mono" style="font-size:11px;color:#b9aa98;margin-top:3px;">Loot / Stock: ${met.cargoVal.toLocaleString()} gp</div>
+      </div>
+    </div>
+
+    ${w.roleKey === 'portal_runner' ? `<div class="alert-strip portal"><strong>&#10023; Portal-Bound Restriction:</strong> Tethered exclusively to <strong>${esc(w.portalRegion)}</strong>. Protected by <em>Rule of Mundaneness</em> inside rifts, but suffers a d4 Breakdown if driven outside its bound network.</div>` : ''}
+    ${w.activeBreakdown ? `<div class="alert-strip"><strong>&#9888; Active Combat Breakdown:</strong> ${esc(w.activeBreakdown)}</div>` : ''}
+
+    <!-- Live Stat Strip -->
+    <div class="stat-strip">
+      <div class="stat-box"><div class="stat-lbl">Wagon AC</div><div class="stat-val">${met.ac}</div></div>
+      <div class="stat-box"><div class="stat-lbl">HP / Brk</div><div class="stat-val rose">${w.currentHp}/${met.maxHp} (${met.brkHp})</div></div>
+      <div class="stat-box"><div class="stat-lbl">Speed / Race</div><div class="stat-val ok">${met.raceSpeed ? `${met.draught.speed} / ${met.raceSpeed}` : `${met.draught.speed} ft`}</div></div>
+      <div class="stat-box"><div class="stat-lbl">Man / Adp</div><div class="stat-val">${met.man} / ${met.adp}</div></div>
+      <div class="stat-box"><div class="stat-lbl">Drive / Wain</div><div class="stat-val">+${w.drive} / +${w.wain}</div></div>
+      <div class="stat-box"><div class="stat-lbl">Payload / Cap</div><div class="stat-val ${met.effWt > met.cap ? 'warn' : ''}">${met.effWt.toLocaleString()} / ${met.cap.toLocaleString()}</div></div>
+      <div class="stat-box"><div class="stat-lbl">Floor Area</div><div class="stat-val">${met.floorSqFt} sq ft</div></div>
+    </div>
+
+    <!-- Combat HP Tracker -->
+    <div class="hp-tracker">
+      <div class="hp-bar-outer">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#d6c5b3;">
+          <span>Live Combat Hull Integrity (Breakdown at ${met.brkHp} HP)</span>
+          <span class="mono">${w.currentHp} / ${met.maxHp} HP (${hpPct}%)</span>
+        </div>
+        <div class="hp-track"><div class="hp-fill" style="width:${hpPct}%;"></div></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn sm" onclick="adjustActiveHp(-10)">-10 DMG</button>
+        <button type="button" class="btn sm" onclick="adjustActiveHp(10)">+10 HP</button>
+        <button type="button" class="btn sm primary" onclick="repairActiveHp()">Full Repair</button>
+      </div>
+    </div>
+
+    <!-- Narrative & Motivation Boxes -->
+    <div class="hooks-grid">
+      <div class="hook-box">
+        <h4>Guild Directive &amp; Faction Agenda</h4>
+        <p>${esc(w.guildDirective)}</p>
+      </div>
+      <div class="hook-box scene">
+        <h4>Scene Hook &amp; Crew Motivation</h4>
+        <p>${esc(w.encounterHook)}</p>
+      </div>
+    </div>
+
+    <!-- 2-Column Details Grid -->
+    <div class="details-grid">
+      <div>
+        <div class="detail-block">
+          <h4>Attuned Crew Roster (${(w.crew || []).length} / 8)</h4>
+          ${(w.crew || []).map(c => `<div class="crew-row"><span><strong>${esc(c.name)}</strong> <span style="color:#a99987;">(${esc(c.classRace)})</span></span><span class="mono" style="color:#f0bf6c;">${esc(c.role)} · ${esc(c.bonus)}</span></div>`).join('')}
+        </div>
+
+        <div class="detail-block">
+          <h4>NPCs, Pets &amp; Passengers On Board</h4>
+          ${(w.passengers || []).length ? w.passengers.map(p => `<div class="crew-row"><span><strong>${esc(p.name)}</strong> <span style="color:#67d4c0;">[${esc(p.type)}]</span></span><span style="color:#b9aa98;">${esc(p.spot)}</span></div><div style="font-size:10.5px;color:#a99987;margin-bottom:4px;">${esc(p.notes)}</div>`).join('') : '<div style="font-size:11.5px;color:#8e7e70;">None on board.</div>'}
+        </div>
+
+        <div class="detail-block">
+          <h4>Draught Team, Upkeep &amp; Maintenance Kit</h4>
+          <div class="action-item"><strong>Draught Team:</strong> ${met.draught.isMachine ? met.draught.name : `${met.dCount}× ${met.draught.name} (${met.pairs} Pair${met.pairs > 1 ? 's' : ''})`} · AC ${met.draught.ac}, ${met.draught.hp} HP each</div>
+          <div class="action-item"><strong>Daily Upkeep:</strong> ${met.dailyWater} gal Water &amp; ${met.dailyFeed} lbs ${met.draught.isMachine ? 'Coal' : 'Feed'} / day · Hitch: ${met.hitchMin} min</div>
+          <div class="action-item"><strong>Maintenance Kit:</strong> ${w.kit} Kit (${met.kit.uses} uses)</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="detail-block">
+          <h4>Wagon Combat Actions &amp; Mounted Weapons</h4>
+          <div class="action-item"><strong>Driver Orders (1/2 Mvmt):</strong> Dash, Disengage, or Dodge. Str/Dex saves use Drive (+${w.drive}).</div>
+          ${unlockedFeatures.map(f => `<div class="action-item"><strong style="color:#e4b96f;">[${met.m.name} Lv.${f.lvl} ${f.name}]:</strong> ${f.desc}</div>`).join('')}
+          ${compRows || '<div class="action-item" style="color:#8e7e70;">No mounted components.</div>'}
+          ${custRows}
+        </div>
+
+        <div class="detail-block">
+          <h4>Installed Fittings &amp; Cabin Furnishings</h4>
+          ${fitRows || '<div class="action-item" style="color:#8e7e70;">No structural fittings.</div>'}
+          <div class="action-item" style="margin-top:6px;"><strong style="color:#e4b96f;">Furnishings &amp; Utilities:</strong> ${furnText ? esc(furnText) : 'Bare cabin'}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full-Width Cargo, Shop Stock & Encounter Loot Table -->
+    <div class="detail-block">
+      <h4>Cargo, Shop Stock &amp; Encounter Loot Manifest (${met.cargoWt.toLocaleString()} lbs · ${met.cargoVal.toLocaleString()} gp)</h4>
+      <div class="cargo-wrap">
+        <table class="cargo-table">
+          <thead>
+            <tr><th>Item / Loot</th><th>Category</th><th>Stowed In</th><th>Qty</th><th>Total Wt</th><th>Value</th><th>DM Notes</th></tr>
+          </thead>
+          <tbody>
+            ${(w.cargo || []).map(c => `
+              <tr>
+                <td><strong>${esc(c.name)}</strong></td>
+                <td>${esc(c.cat)}</td>
+                <td style="color:#67d4c0;">${esc(c.loc)}</td>
+                <td class="mono">${c.qty}</td>
+                <td class="mono">${(c.qty * c.wt).toLocaleString()} lb</td>
+                <td class="mono" style="color:#e4b96f;">${(c.qty * c.val).toLocaleString()} gp</td>
+                <td style="color:#b9aa98;">${esc(c.notes)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// =========================================================================
+// FLEET, PRE-MADE & COPY SUMMARY
+// =========================================================================
+function saveActiveToFleet() {
+  if (!activeWagon) return;
+  const copy = JSON.parse(JSON.stringify(activeWagon));
+  const idx = fleet.findIndex(x => x.id === copy.id);
+  if (idx >= 0) fleet[idx] = copy; else fleet.unshift(copy);
+  persistFleet();
+  renderFleetGrid();
+  showToast(`Saved "${copy.wagonName}" to Encounter Fleet`);
+}
+
+function rollAndSaveToFleet() {
+  generateEncounterWagon();
+  saveActiveToFleet();
+}
+
+function loadFromFleet(id) {
+  const found = fleet.find(x => x.id === id);
+  if (!found) return;
+  activeWagon = JSON.parse(JSON.stringify(found));
+  renderEncounterCard();
+  switchBay('randomizer');
+  showToast(`Loaded "${activeWagon.wagonName}"`);
+}
+
+function duplicateInFleet(id) {
+  const found = fleet.find(x => x.id === id);
+  if (!found) return;
+  const copy = JSON.parse(JSON.stringify(found));
+  copy.id = 'dmw-' + Date.now();
+  copy.wagonName += ' (Copy)';
+  fleet.unshift(copy);
+  persistFleet();
+  renderFleetGrid();
+  showToast(`Duplicated "${copy.wagonName}"`);
+}
+
+function deleteFromFleet(id) {
+  fleet = fleet.filter(x => x.id !== id);
+  persistFleet();
+  renderFleetGrid();
+  showToast('Removed wagon from Encounter Fleet');
+}
+
+function renderFleetGrid() {
+  document.getElementById('card-fleet-badge').textContent = `Bay 02 · ${fleet.length} Saved`;
+  const grid = document.getElementById('fleet-grid');
+  if (!fleet.length) {
+    grid.innerHTML = '<div style="font-size:12px;color:#b9aa98;">No encounter wagons saved yet. Click "+ Roll & Save New" or save from Bay 01.</div>';
+    return;
+  }
+  grid.innerHTML = fleet.map(w => {
+    const met = computeMetrics(w);
+    return `
+      <div class="rig-card">
+        <div class="rig-meta">Level ${met.lvl} ${met.m.name} · AC ${met.ac} · HP ${w.currentHp}/${met.maxHp}</div>
+        <h4>${esc(w.wagonName)}</h4>
+        <div class="rig-body">
+          <strong>Faction:</strong> ${esc(w.crewName)}<br>
+          <span style="font-style:italic;color:#b9aa98;">${esc(w.encounterHook || w.roleLabel)}</span>
+        </div>
+        <div class="rig-actions">
+          <button type="button" class="btn primary sm" onclick="loadFromFleet('${w.id}')">Load Encounter</button>
+          <button type="button" class="btn sm" onclick="duplicateInFleet('${w.id}')">Duplicate</button>
+          <button type="button" class="btn danger sm" onclick="deleteFromFleet('${w.id}')">Delete</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function loadPremade(pmId, saveOnly = false) {
+  const found = PREMADE_WAGONS.find(p => p.pmId === pmId);
+  if (!found) return;
+  const clone = JSON.parse(JSON.stringify(found.state));
+  clone.id = 'dmw-' + Date.now();
+  if (saveOnly) {
+    fleet.unshift(clone);
+    persistFleet();
+    renderFleetGrid();
+    showToast(`Saved "${clone.wagonName}" to Encounter Fleet`);
+  } else {
+    activeWagon = clone;
+    renderEncounterCard();
+    switchBay('randomizer');
+    showToast(`Opened "${clone.wagonName}" in Generator View`);
+  }
+}
+
+function renderPremadeGrid() {
+  const q = (document.getElementById('premade-search')?.value || '').trim().toLowerCase();
+  const g = document.getElementById('premade-guild')?.value || 'ALL';
+  const list = PREMADE_WAGONS.filter(pm => {
+    if (g !== 'ALL' && pm.guildTag !== g) return false;
+    if (q && !`${pm.state.wagonName} ${pm.state.crewName} ${pm.state.model} ${pm.lore} ${pm.guildTag}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById('premade-grid').innerHTML = list.map(pm => {
+    const s = pm.state, met = computeMetrics(s);
+    const gear = [...s.components.map(c => COMPONENTS_DATA.find(x => x.id === c.id)?.name), ...s.fittings.map(f => FITTINGS_DATA.find(x => x.id === f.id)?.name)].filter(Boolean).slice(0, 4).join(', ');
+    return `
+      <div class="rig-card premade">
+        <div class="rig-meta">Level ${s.level} ${s.model} · ${pm.guildTag}</div>
+        <h4>${esc(s.wagonName)}</h4>
+        <div class="mono" style="font-size:10.5px;color:#9ce3d6;">AC ${met.ac} · HP ${s.currentHp}/${met.maxHp} · ${met.dCount}× ${met.draught.unit}</div>
+        <div class="rig-body">${esc(pm.lore)}<div style="margin-top:6px;color:#e4b96f;font-size:10.5px;"><strong>Key Gear:</strong> ${esc(gear)}</div></div>
+        <div class="rig-actions">
+          <button type="button" class="btn primary sm" onclick="loadPremade('${pm.pmId}', false)">Open in Generator</button>
+          <button type="button" class="btn sm" onclick="loadPremade('${pm.pmId}', true)">+ Save to Fleet</button>
+        </div>
+      </div>`;
+  }).join('') || '<div style="font-size:12px;color:#9ce3d6;">No pre-made wagons match your filter.</div>';
+}
+
+function copyDmSummary() {
+  if (!activeWagon) return;
+  const w = activeWagon, met = computeMetrics(w);
+  const txt = [
+    `${w.wagonName} — Level ${met.lvl} ${met.m.name} (${w.roleLabel})`,
+    `Faction: ${w.crewName}`,
+    `AC ${met.ac} | HP ${w.currentHp}/${met.maxHp} (Brk ${met.brkHp}) | Speed ${met.draught.speed} ft | Man/Adp ${met.man}/${met.adp}`,
+    `Guild Directive: ${w.guildDirective}`,
+    `Scene Hook: ${w.encounterHook}`,
+    `Crew: ${w.crew.map(c => `${c.name} (${c.role} ${c.bonus})`).join(', ')}`,
+    `Cargo Value: ${met.cargoVal} gp (${met.effWt}/${met.cap} lbs)`
+  ].join('\n');
+  const ta = document.createElement('textarea');
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  document.execCommand('copy'); document.body.removeChild(ta);
+  showToast('Copied DM Encounter Summary to clipboard');
+}
+
+// JSON Modal
+function openJsonModal() {
+  document.getElementById('json-text').value = JSON.stringify(activeWagon, null, 2);
+  document.getElementById('json-modal').classList.remove('hidden');
+}
+function closeJsonModal() { document.getElementById('json-modal').classList.add('hidden'); }
+function copyJsonText() {
+  const t = document.getElementById('json-text'); t.select(); document.execCommand('copy');
+  showToast('Copied JSON to clipboard');
+}
+function importJsonText() {
+  try {
+    const parsed = JSON.parse(document.getElementById('json-text').value);
+    if (!parsed.wagonName || !WAGON_MODELS[parsed.model]) throw new Error('Invalid');
+    activeWagon = parsed;
+    renderEncounterCard();
+    closeJsonModal();
+    switchBay('randomizer');
+    showToast(`Loaded "${parsed.wagonName}" from JSON`);
+  } catch (e) {
+    showToast('Invalid Wagon JSON');
+  }
+}
+
+// Boot with an immediately generated encounter wagon
+window.onload = function () {
+  generateEncounterWagon();
+  renderFleetGrid();
+  renderPremadeGrid();
+};
+</script>
+
+<script>
+(() => {
+  const nav = document.querySelector('nav.top-nav, header.top-nav');
+  if (!nav) return;
+  const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 12);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+</script>
+
+</body>
+</html>

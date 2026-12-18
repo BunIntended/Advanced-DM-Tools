@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#17120f" />
+<title>DM's Ship Forge — Nexus Chronicles</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Manrope:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: #17120f;
+  --ink: #f4eee3;
+  --muted: #b9aa98;
+  --gold: #e4b96f;
+  --sky: #5cc4e8;
+  --teal: #67d4c0;
+  --amber: #f0bf6c;
+  --rose: #e593b0;
+  --danger: #f07b8a;
+  --ok: #6ee7b7;
+  --line: rgba(226, 177, 112, .22);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Manrope, Arial, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body:before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 24%, rgba(22, 86, 118, .24), transparent 48%),
+    radial-gradient(ellipse at 14% 82%, rgba(132, 78, 42, .15), transparent 38%),
+    linear-gradient(180deg, #1b1815 0%, #17120f 62%, #100e0d 100%);
+}
+
+#starfield {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .84;
+}
+
+.hidden { display: none !important; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+.cinzel { font-family: Cinzel, serif; }
+
+nav, main, footer { position: relative; z-index: 1; }
+
+/* Persistent Top Navigation */
+.top-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(23, 18, 15, .93);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(226, 177, 112, .16);
+}
+
+.top-nav-inner {
+  height: 74px;
+  max-width: 1260px;
+  margin: auto;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  font-family: Cinzel, serif;
+  letter-spacing: .16em;
+  font-size: 13.5px;
+  color: #f0d8a4;
+  text-decoration: none;
+  font-weight: 600;
+}
+.brand:hover { color: #fff1d0; }
+
+.nav-right { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+
+.nav-btn {
+  background: none;
+  border: none;
+  padding: 6px 0;
+  font-family: inherit;
+  color: #bba994;
+  text-decoration: none;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  position: relative;
+  transition: color .2s;
+}
+.nav-btn:hover, .nav-btn.active { color: #f2cf97; }
+.nav-btn.active:after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -2px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, #e4b96f, transparent);
+}
+
+/* Hero Section */
+.hero {
+  max-width: 1100px;
+  margin: auto;
+  padding: 50px 28px 28px;
+  text-align: center;
+}
+
+.forge-mark {
+  width: 78px;
+  height: 78px;
+  border: 1px solid rgba(92, 196, 232, .45);
+  border-radius: 50%;
+  margin: 0 auto 20px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, rgba(92, 196, 232, .18), rgba(228, 185, 111, .08) 65%, transparent 76%);
+  box-shadow: 0 0 46px rgba(92, 196, 232, .16), inset 0 0 18px rgba(103, 212, 192, .14);
+}
+.forge-mark svg {
+  width: 40px; height: 40px; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+}
+
+.eyebrow {
+  font-size: 10px; letter-spacing: .3em; text-transform: uppercase;
+  color: var(--sky); margin-bottom: 12px; font-weight: 600;
+}
+
+.hero h1 {
+  font: 500 clamp(32px, 5.4vw, 56px) Cinzel, serif;
+  letter-spacing: .08em; margin: 0; color: #f6eee1;
+}
+
+.hero .tagline {
+  font: 400 13px Cinzel, serif; letter-spacing: .2em;
+  color: #e4b978; text-transform: uppercase; margin: 14px 0 0;
+}
+
+.intro {
+  max-width: 680px; margin: 16px auto 0;
+  color: #bcae9e; font-size: 13px; line-height: 1.85;
+}
+
+.fire-divider {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  margin: 22px auto 0; color: #d79a5c; font-size: 10px;
+  letter-spacing: .2em; text-transform: uppercase;
+}
+.fire-divider:before, .fire-divider:after {
+  content: ""; width: 65px; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(224, 169, 105, .6));
+}
+.fire-divider:after { transform: scaleX(-1); }
+
+/* 3-Station Hub */
+.hub-wrap { max-width: 1220px; margin: auto; padding: 18px 28px 64px; }
+
+.options-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 18px; margin-bottom: 28px;
+}
+
+.option-card {
+  min-height: 218px; position: relative; padding: 22px 20px 18px;
+  overflow: hidden; color: inherit; border-radius: 6px;
+  border: 1px solid var(--card-border); background: var(--card-bg);
+  display: flex; flex-direction: column;
+  transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+  cursor: pointer; text-align: left;
+}
+.option-card:before {
+  content: ""; position: absolute; width: 170px; height: 170px;
+  border: 1px solid var(--card-line); border-radius: 50%;
+  right: -72px; top: -74px;
+  box-shadow: 0 0 0 16px var(--card-soft), 0 0 0 34px var(--card-glow);
+  pointer-events: none;
+}
+.option-card:hover {
+  transform: translateY(-4px); border-color: var(--card-accent);
+  box-shadow: 0 14px 36px rgba(0,0,0,.35), 0 0 26px var(--card-glow);
+}
+.option-card.is-selected {
+  border-width: 2px; border-color: var(--card-accent);
+  box-shadow: 0 14px 38px rgba(0,0,0,.4), 0 0 30px var(--card-glow);
+}
+
+.option-card.bay-generator {
+  --card-accent:#5cc4e8; --card-soft:rgba(92,196,232,.14); --card-line:rgba(92,196,232,.44);
+  --card-glow:rgba(36,144,186,.2); --card-border:rgba(92,196,232,.34);
+  --card-bg:linear-gradient(145deg,rgba(18,50,74,.96),rgba(14,24,34,.99));
+}
+.option-card.bay-fleet {
+  --card-accent:#f0bf6c; --card-soft:rgba(240,191,108,.13); --card-line:rgba(240,191,108,.42);
+  --card-glow:rgba(212,148,58,.17); --card-border:rgba(240,191,108,.30);
+  --card-bg:linear-gradient(145deg,rgba(72,49,27,.96),rgba(32,24,18,.99));
+}
+.option-card.bay-premade {
+  --card-accent:#e593b0; --card-soft:rgba(190,104,135,.14); --card-line:rgba(213,139,165,.44);
+  --card-glow:rgba(168,68,104,.18); --card-border:rgba(213,139,165,.32);
+  --card-bg:linear-gradient(145deg,rgba(70,31,48,.96),rgba(30,20,28,.99));
+}
+
+.card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.icon-wrap {
+  width: 44px; height: 44px; border: 1px solid var(--card-line);
+  background: var(--card-soft); display: grid; place-items: center;
+  color: var(--card-accent); border-radius: 4px;
+}
+.icon-wrap svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+.badge-tag {
+  font: 600 9.5px Cinzel, serif; color: var(--card-accent);
+  letter-spacing: .15em; text-transform: uppercase;
+  padding: 4px 8px; border: 1px solid var(--card-line); background: rgba(16,14,13,.45); border-radius: 4px;
+}
+.option-card h3 { font: 600 17px Cinzel, serif; margin: 0 0 8px; color: #f7efe2; }
+.option-card p { font-size: 11.5px; line-height: 1.7; color: #c2b4a3; margin: 0 0 16px; }
+.card-foot {
+  margin-top: auto; display: flex; align-items: center; justify-content: space-between;
+  border-top: 1px solid var(--card-line); padding-top: 11px;
+}
+.card-foot span:first-child { font-size: 9.5px; letter-spacing: .17em; text-transform: uppercase; color: var(--card-accent); font-weight: 600; }
+.arrow { font-size: 17px; color: var(--card-accent); transition: transform .2s ease; }
+.option-card:hover .arrow { transform: translateX(4px); }
+
+/* Workspace Panels */
+.workspace-panel {
+  display: none;
+  border: 1px solid var(--ws-line, rgba(92,196,232,.35));
+  background: var(--ws-bg, linear-gradient(145deg, rgba(18,38,54,.96), rgba(14,20,28,.99)));
+  padding: 26px; border-radius: 8px;
+  box-shadow: 0 18px 46px rgba(0,0,0,.4);
+}
+.workspace-panel.active { display: block; animation: fadeIn .22s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.ws-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 14px; border-bottom: 1px solid var(--ws-line); padding-bottom: 15px; margin-bottom: 20px;
+}
+.ws-title { font: 600 20px Cinzel, serif; color: var(--ws-accent); margin: 0; letter-spacing: .05em; }
+.ws-sub { font-size: 11.5px; color: #bfb09e; margin: 4px 0 0; }
+
+.btn {
+  font-family: Manrope, sans-serif; font-size: 10.5px; font-weight: 600;
+  letter-spacing: .11em; text-transform: uppercase; border-radius: 4px;
+  padding: 9px 14px; border: 1px solid var(--ws-line, rgba(226,177,112,.35));
+  background: rgba(16,14,13,.8); color: var(--ws-accent, #f0bf6c);
+  cursor: pointer; transition: background .18s, filter .15s, border-color .18s;
+}
+.btn:hover { background: rgba(255,255,255,.08); }
+.btn.primary { background: var(--ws-accent, #5cc4e8); color: #0e141a; border-color: var(--ws-accent, #5cc4e8); font-weight: 700; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.danger { color: var(--danger); border-color: rgba(240,123,138,.45); }
+.btn.sm { padding: 6px 10px; font-size: 9.5px; }
+
+/* Generator Dials & Presets */
+.dials-box {
+  border: 1px solid rgba(92,196,232,.26);
+  background: rgba(11,18,26,.85);
+  border-radius: 6px; padding: 16px; margin-bottom: 14px;
+}
+.dials-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+.field label {
+  display: block; font: 600 9px Cinzel, serif; text-transform: uppercase;
+  letter-spacing: .11em; color: #e4b96f; margin-bottom: 5px;
+}
+.field select, .field input {
+  width: 100%; padding: 8px 10px; background: #0d141c;
+  border: 1px solid rgba(92,196,232,.28); border-radius: 4px; color: var(--ink);
+  font-family: inherit; font-size: 11.5px;
+}
+.field select:focus, .field input:focus { outline: none; border-color: var(--sky); }
+
+.presets-row {
+  display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 20px; align-items: center;
+}
+.preset-pill {
+  padding: 6px 11px; font-size: 10.5px; font-weight: 600; border-radius: 4px;
+  background: rgba(18,34,48,.92); border: 1px solid rgba(92,196,232,.3);
+  color: #d4eef9; cursor: pointer; transition: border-color .18s, background .18s;
+}
+.preset-pill:hover { border-color: var(--teal); background: rgba(24,60,78,.85); }
+
+/* Live Encounter Statblock Card */
+.encounter-card {
+  border: 1.5px solid rgba(92,196,232,.42);
+  background: linear-gradient(160deg, rgba(16,28,40,.97), rgba(12,17,24,.99));
+  border-radius: 8px; padding: 22px;
+}
+.enc-header {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
+  gap: 14px; border-bottom: 1px solid rgba(92,196,232,.25); padding-bottom: 14px; margin-bottom: 16px;
+}
+.enc-title { font: 700 25px Cinzel, serif; color: #f7efe2; margin: 0; letter-spacing: .04em; }
+.enc-sub { font-size: 12px; color: #b8cedd; margin: 4px 0 0; }
+.enc-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pill {
+  display: inline-block; padding: 3px 8px; font: 600 9.5px 'JetBrains Mono', monospace;
+  border: 1px solid rgba(228,185,111,.35); background: rgba(20,16,14,.85); color: #f0d8a4; border-radius: 4px;
+}
+.pill.sky { border-color: rgba(92,196,232,.45); color: #bae6fd; background: rgba(16,48,74,.6); }
+.pill.teal { border-color: rgba(103,212,192,.45); color: #9ce3d6; background: rgba(18,52,50,.6); }
+.pill.rose { border-color: rgba(229,147,176,.45); color: #f4c6d5; background: rgba(74,31,49,.55); }
+
+.alert-strip {
+  padding: 10px 14px; margin-bottom: 14px; font-size: 11.5px; line-height: 1.55; border-radius: 5px;
+  border: 1px solid rgba(240,123,138,.55); background: rgba(92,22,40,.75); color: #fde8be;
+}
+
+/* 8-Metric Stat Strip */
+.stat-strip {
+  display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin-bottom: 12px;
+}
+.stat-box {
+  background: rgba(10,16,23,.9); border: 1px solid rgba(92,196,232,.24);
+  border-radius: 5px; padding: 9px 6px; text-align: center;
+}
+.stat-lbl { font: 600 8px Cinzel, serif; text-transform: uppercase; letter-spacing: .09em; color: #e4b96f; }
+.stat-val { font: 700 12.5px 'JetBrains Mono', monospace; color: #f7efe2; margin-top: 3px; }
+.stat-val.sky { color: var(--sky); }
+.stat-val.ok { color: var(--ok); }
+.stat-val.rose { color: var(--rose); }
+.stat-val.warn { color: var(--danger); }
+
+/* Ability Strip */
+.ability-strip {
+  display: flex; flex-wrap: wrap; justify-content: space-around; gap: 10px;
+  padding: 8px 12px; margin-bottom: 12px; border-radius: 5px;
+  background: rgba(10,16,23,.82); border: 1px solid rgba(226,177,112,.2);
+  font: 600 11px 'JetBrains Mono', monospace; color: #d5e5f2;
+}
+.ability-strip strong { color: #e4b96f; font-family: Cinzel, serif; }
+
+/* Live HP Tracker */
+.hp-tracker {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 11px 14px; margin-bottom: 16px; border-radius: 6px;
+  background: rgba(10,16,23,.88); border: 1px solid rgba(92,196,232,.28);
+}
+.hp-bar-outer { flex: 1; min-width: 190px; }
+.hp-track { height: 10px; background: rgba(255,255,255,.08); border: 1px solid rgba(92,196,232,.3); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+.hp-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #67d4c0); transition: width .22s ease; }
+
+/* Narrative Boxes */
+.hooks-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.hook-box {
+  padding: 13px 15px; background: rgba(11,17,24,.85); border-radius: 6px;
+  border: 1px solid rgba(228,185,111,.28);
+}
+.hook-box.scene { border-color: rgba(92,196,232,.35); }
+.hook-box h4 { font: 600 10px Cinzel, serif; text-transform: uppercase; letter-spacing: .14em; color: #e4b96f; margin: 0 0 6px; }
+.hook-box.scene h4 { color: var(--sky); }
+.hook-box p { margin: 0; font-size: 12px; line-height: 1.65; color: #e5dacd; }
+
+/* 2-Column Details Grid */
+.details-grid { display: grid; grid-template-columns: 1.05fr 1.15fr; gap: 14px; }
+.detail-block {
+  background: rgba(10,16,23,.82); border: 1px solid rgba(92,196,232,.22);
+  border-radius: 6px; padding: 14px; margin-bottom: 12px;
+}
+.detail-block:last-child { margin-bottom: 0; }
+.detail-block h4 {
+  font: 600 11.5px Cinzel, serif; text-transform: uppercase; letter-spacing: .1em;
+  color: #e4b96f; margin: 0 0 10px; border-bottom: 1px solid rgba(226,177,112,.18); padding-bottom: 6px;
+}
+.item-row {
+  padding: 6px 0; border-bottom: 1px dashed rgba(92,196,232,.16); font-size: 11.5px; line-height: 1.55; color: #d5e2ec;
+}
+.item-row:last-child { border-bottom: none; }
+.item-row strong { color: #bae6fd; }
+.crew-row {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+  padding: 5px 0; font-size: 11.5px;
+}
+.crew-act { font-size: 10.5px; color: #a9bac8; padding-bottom: 6px; border-bottom: 1px dashed rgba(92,196,232,.16); margin-bottom: 4px; }
+
+.cargo-wrap { overflow-x: auto; }
+.cargo-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.cargo-table th {
+  text-align: left; font: 600 9px Cinzel, serif; text-transform: uppercase; letter-spacing: .08em;
+  color: #e4b96f; background: rgba(16,24,34,.95); padding: 7px 8px;
+  border-bottom: 1px solid rgba(92,196,232,.3);
+}
+.cargo-table td {
+  padding: 7px 8px; border-bottom: 1px solid rgba(92,196,232,.12); color: #dfd3c4; vertical-align: top;
+}
+
+/* Fleet & Pre-made Cards */
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
+.rig-card {
+  border: 1px solid var(--rc-line, rgba(240,191,108,.28)); border-radius: 6px;
+  background: rgba(20,15,13,.88); padding: 18px;
+  display: flex; flex-direction: column; gap: 9px;
+}
+.rig-card.premade { --rc-line: rgba(229,147,176,.3); background: rgba(26,15,21,.86); }
+.rig-card h4 { font: 600 16px Cinzel, serif; color: #f7efe2; margin: 0; }
+.rig-meta { font-size: 10px; color: var(--ws-accent, #f0bf6c); letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+.rig-body { font-size: 11.5px; color: #c8b8a6; line-height: 1.65; }
+.rig-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.1); }
+
+/* Sub-tabs in Bay 03 */
+.sub-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.sub-tab {
+  padding: 8px 14px; font-size: 10px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase;
+  border: 1px solid rgba(229,147,176,.35); background: rgba(24,14,19,.8); color: #f4c6d5; border-radius: 4px; cursor: pointer;
+}
+.sub-tab.active { background: #e593b0; color: #17120f; border-color: #e593b0; }
+
+.rules-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.rule-card { border: 1px solid rgba(229,147,176,.26); background: rgba(22,14,18,.86); border-radius: 6px; padding: 16px; }
+.rule-card h5 { font: 600 13px Cinzel, serif; color: #f0bf6c; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .08em; }
+.rule-card ul { margin: 0; padding-left: 16px; font-size: 11.5px; line-height: 1.75; color: #dfd0d6; }
+
+/* Printable Encounter Sheet Modal */
+.sheet-modal-backdrop { position: fixed; inset: 0; z-index: 85; background: rgba(6,10,16,.94); overflow-y: auto; padding: 24px 16px 60px; }
+.sheet-modal-bar { max-width: 210mm; margin: 0 auto 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.a4-sheet {
+  width: 210mm; min-height: 297mm; margin: 0 auto; padding: 9mm 10mm;
+  background-color: #f4f8fb;
+  background-image: linear-gradient(to right, rgba(2,132,199,.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(2,132,199,.05) 1px, transparent 1px);
+  background-size: 14px 14px; border: 2px solid #0c2340; color: #0c2340;
+  box-shadow: 0 22px 60px rgba(0,0,0,.78); display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+}
+.a4-box { border: 1.5px solid #0c2340; background: rgba(255,255,255,.92); border-radius: 3px; }
+.a4-bar { background: #0c2340; color: #f0f9ff; font: 700 9px Cinzel, serif; letter-spacing: .08em; text-transform: uppercase; padding: 3px 7px; display: flex; justify-content: space-between; }
+.a4-lbl { font: 700 7px Cinzel, serif; text-transform: uppercase; color: #3b586e; letter-spacing: .05em; }
+.a4-table { width: 100%; border-collapse: collapse; font-size: 8px; }
+.a4-table th { background: #d7ebf7; border-bottom: 1px solid #0c2340; font: 700 7px Cinzel, serif; text-transform: uppercase; padding: 3px 5px; text-align: left; }
+.a4-table td { border-bottom: 1px solid #b8d4e8; padding: 3px 5px; vertical-align: top; }
+
+/* JSON Modal & Toast */
+.modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.78); display: grid; place-items: center; padding: 16px; }
+.modal-box { width: 100%; max-width: 560px; background: #141c24; border: 1px solid rgba(92,196,232,.45); border-radius: 6px; padding: 20px; }
+.modal-box textarea { width: 100%; height: 220px; background: #0b1118; color: #f4eee3; border: 1px solid rgba(92,196,232,.28); border-radius: 4px; padding: 10px; font: 11.5px 'JetBrains Mono', monospace; margin: 12px 0; }
+.toast {
+  position: fixed; bottom: 20px; left: 20px; z-index: 95; padding: 10px 16px;
+  background: #102030; border: 1px solid var(--sky); border-radius: 4px; color: #e0f2fe;
+  font: 600 11.5px Cinzel, serif; letter-spacing: .06em;
+  opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity .2s, transform .2s;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+footer {
+  border-top: 1px solid rgba(226,177,112,.12);
+  padding: 24px; text-align: center; color: #867565; font-size: 9px; letter-spacing: .14em;
+}
+footer strong { font: 500 10px Cinzel, serif; color: #c49b6b; }
+
+@media (max-width: 1080px) {
+  .dials-grid { grid-template-columns: repeat(2, 1fr); }
+  .stat-strip { grid-template-columns: repeat(4, 1fr); }
+  .details-grid, .hooks-grid, .rules-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 820px) {
+  .options-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .dials-grid, .stat-strip { grid-template-columns: 1fr 1fr; }
+  .top-nav-inner { height: auto; padding: 12px 16px; flex-wrap: wrap; }
+  .hub-wrap { padding: 16px 16px 48px; }
+}
+@media print {
+  @page { size: A4 portrait; margin: 4mm; }
+  body { background: #fff !important; background-image: none !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  .top-nav, main, footer, #starfield, .sheet-modal-bar, #json-modal, #toast { display: none !important; }
+  .sheet-modal-backdrop { position: static !important; background: transparent !important; padding: 0 !important; overflow: visible !important; }
+  .a4-sheet { width: 100% !important; min-height: 284mm !important; box-shadow: none !important; margin: 0 !important; }
+}
+
+/* === NEXUS CHRONICLES UNIFIED TOP-NAV & CONTINUITY OVERRIDE === */
+nav.top-nav, header.top-nav {
+  min-height: 76px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+nav.top-nav .top-nav-inner {
+  height: 76px !important;
+}
+.brand, .nav-brand {
+  font-family: 'Cinzel', Georgia, serif !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.16em !important;
+  color: #f0d8a4 !important;
+  text-decoration: none !important;
+  text-transform: uppercase !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+.brand:hover, .nav-brand:hover {
+  color: #fff3d6 !important;
+}
+.nav-brand-dot {
+  display: none !important;
+}
+header.top-nav .nav-link,
+nav.top-nav .nav-btn,
+nav .nav-right a,
+nav .nav-links a {
+  font-family: 'Manrope', system-ui, sans-serif !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+}
+/* === NEXUS CHRONICLES COMING-SOON TOAST === */
+#nc-coming-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translate(-50%, 18px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 13px 18px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(217, 185, 120, 0.42);
+  background: rgba(18, 22, 34, 0.94);
+  color: #f2eee4;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+#nc-coming-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+#nc-coming-toast strong {
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 600;
+  color: #f0d8a4;
+  letter-spacing: 0.04em;
+}
+
+
+/* === SUB-PAGE STICKY DARKENED TOP-NAV === */
+nav.top-nav, header.top-nav {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 50 !important;
+  background: rgba(16, 13, 12, 0.90) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border-bottom: 1px solid rgba(226, 177, 112, 0.16) !important;
+  transition: background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease !important;
+}
+nav.top-nav.is-scrolled, header.top-nav.is-scrolled {
+  background: rgba(11, 9, 8, 0.97) !important;
+  border-bottom-color: rgba(226, 177, 112, 0.28) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55) !important;
+}
+
+</style>
+</head>
+<body>
+<canvas id="starfield" aria-hidden="true"></canvas>
+
+<!-- PERSISTENT TOP NAVIGATION -->
+<nav class="top-nav">
+  <div class="top-nav-inner">
+    <a class="brand" href="index.html">NEXUS CHRONICLES</a>
+    <div class="nav-right">
+      <a class="nav-btn" href="dm-lair.html">Dungeon Master's Lair</a>
+      <button type="button" class="nav-btn active" onclick="switchBay('generator'); window.scrollTo({ top: 0, behavior: 'smooth' });">DM's Ship Forge</button>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <!-- HERO HEADER -->
+  <section class="hero">
+    <div class="forge-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.5" stroke="#5cc4e8" />
+        <circle cx="12" cy="12" r="2.5" stroke="#e4b96f" />
+        <line x1="12" y1="2" x2="12" y2="9.5" stroke="#e4b96f" />
+        <line x1="12" y1="14.5" x2="12" y2="22" stroke="#e4b96f" />
+        <line x1="2" y1="12" x2="9.5" y2="12" stroke="#67d4c0" />
+        <line x1="14.5" y1="12" x2="22" y2="12" stroke="#67d4c0" />
+        <line x1="5" y1="5" x2="10.2" y2="10.2" stroke="#5cc4e8" />
+        <line x1="13.8" y1="13.8" x2="19" y2="19" stroke="#5cc4e8" />
+        <line x1="19" y1="5" x2="13.8" y2="10.2" stroke="#5cc4e8" />
+        <line x1="10.2" y1="13.8" x2="5" y2="19" stroke="#5cc4e8" />
+      </svg>
+    </div>
+    <div class="eyebrow">Admiralty Encounter Forge &amp; Maritime Randomizer</div>
+    <h1>DM'S SHIP FORGE</h1>
+    <div class="tagline">Roll vessels, crews, broadsides &amp; high-seas hooks in a single click.</div>
+    <p class="intro">Generate rules-legal naval encounters across all 17 ship classes, 9 Admiralty officer roles, 7 weapon batteries, 8 fittings, and 30 shipyard upgrades—complete with live combat HP tracking, fleet storage, and printable A4 encounter sheets.</p>
+    <div class="fire-divider">Command the high seas at the speed of play</div>
+  </section>
+
+  <!-- 3-STATION CARD HUB -->
+  <section class="hub-wrap">
+    <div class="options-grid">
+      <button type="button" class="option-card bay-generator is-selected" data-bay-card="generator" onclick="switchBay('generator')">
+        <div class="card-top">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.3"/><circle cx="15.5" cy="8.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="8.5" cy="15.5" r="1.3"/><circle cx="15.5" cy="15.5" r="1.3"/></svg>
+          </div>
+          <span class="badge-tag">Bay 01 · Randomizer</span>
+        </div>
+        <h3>1-CLICK GENERATOR</h3>
+        <p>Roll complete encounter ships with 5 filter dials, 8 instant presets, named officers, mounted broadsides, upgrades, and high-seas plunder.</p>
+        <div class="card-foot"><span>Open Ship Generator</span><span class="arrow">&rarr;</span></div>
+      </button>
+
+      <button type="button" class="option-card bay-fleet" data-bay-card="fleet" onclick="switchBay('fleet')">
+        <div class="card-top">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+          </div>
+          <span class="badge-tag" id="fleet-badge">Bay 02 · 0 Saved</span>
+        </div>
+        <h3>ENCOUNTER FLEET</h3>
+        <p>Manage your saved DM encounter ships in browser storage. Load any vessel back into the live combat card, export JSON, or delete old rigs.</p>
+        <div class="card-foot"><span>Open Encounter Fleet</span><span class="arrow">&rarr;</span></div>
+      </button>
+
+      <button type="button" class="option-card bay-premade" data-bay-card="premade" onclick="switchBay('premade')">
+        <div class="card-top">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          </div>
+          <span class="badge-tag">Bay 03 · 8 Ships &amp; Rules</span>
+        </div>
+        <h3>PRE-MADE SHIPS &amp; NAVAL RULES</h3>
+        <p>Deploy 8 iconic pre-made NPC vessels in one click, or consult the concise Admiralty Naval Rules cheat sheet for ship actions and repairs.</p>
+        <div class="card-foot"><span>Browse Ships &amp; Rules</span><span class="arrow">&rarr;</span></div>
+      </button>
+    </div>
+
+    <!-- =======================================================================
+         BAY 01: 1-CLICK GENERATOR
+         ======================================================================= -->
+    <div class="workspace-panel active" id="panel-generator" style="--ws-accent:#5cc4e8;--ws-line:rgba(92,196,232,.35);--ws-bg:linear-gradient(145deg,rgba(16,38,54,.96),rgba(13,20,28,.99));">
+      <div class="ws-head">
+        <div>
+          <h3 class="ws-title">1-Click Ship Encounter Generator</h3>
+          <p class="ws-sub">Configure any of the 5 dials or leave on Auto/Random, then roll a complete maritime encounter.</p>
+        </div>
+        <button type="button" class="btn primary" onclick="generateEncounterShip()">&#127922; Generate Encounter Ship</button>
+      </div>
+
+      <!-- 5 Filter Dials -->
+      <div class="dials-box">
+        <div class="dials-grid">
+          <div class="field">
+            <label for="dial-archetype">1. Archetype</label>
+            <select id="dial-archetype">
+              <option value="RANDOM" selected>Random (Any Archetype)</option>
+              <option value="pirate">Pirate Raider</option>
+              <option value="naval">Naval Patrol / Warship</option>
+              <option value="merchant">Merchant Convoy</option>
+              <option value="smuggler">Smuggler / Blockade Runner</option>
+              <option value="arcane">Arcane / Planar Explorer</option>
+              <option value="ghost">Ghost / Cursed Vessel</option>
+              <option value="privateer">Privateer / Bounty Hunter</option>
+              <option value="whaler">Monster-Hunting Whaler</option>
+              <option value="yacht">Noble Pleasure Yacht</option>
+              <option value="coastal">Coastal Raiders / Skiffs</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="dial-faction">2. Faction / Flag</label>
+            <select id="dial-faction">
+              <option value="AUTO" selected>Auto-Match Archetype</option>
+              <option value="corsairs">Free-Coast Corsairs</option>
+              <option value="admiralty">Grand Admiralty Navy</option>
+              <option value="merchants">Merchant Consortium</option>
+              <option value="magicians">Magicians Guild</option>
+              <option value="bounty">Bounty Syndicate</option>
+              <option value="cursed">Cursed Armada</option>
+              <option value="independent">Independent</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="dial-hull">3. Hull Class</label>
+            <select id="dial-hull">
+              <option value="AUTO" selected>Auto-Match Role</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="dial-tier">4. Threat / Wealth Tier</label>
+            <select id="dial-tier">
+              <option value="RANDOM" selected>Random Tier (I–V)</option>
+              <option value="1">Tier I — Coastal</option>
+              <option value="2">Tier II — Trade-Lane</option>
+              <option value="3">Tier III — Seasoned Privateer</option>
+              <option value="4">Tier IV — Dreadnought</option>
+              <option value="5">Tier V — Legendary Flagship</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="dial-condition">5. Condition</label>
+            <select id="dial-condition">
+              <option value="fresh" selected>Fresh (100% HP)</option>
+              <option value="worn">Battle-Worn (75% HP)</option>
+              <option value="damaged">Heavily Damaged (45% HP)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8 Instant 1-Click Preset Pills -->
+      <div class="presets-row">
+        <span style="font:600 9.5px Cinzel,serif;letter-spacing:.12em;color:#b9aa98;text-transform:uppercase;">Quick Presets:</span>
+        <button type="button" class="preset-pill" onclick="quickPreset('pirate','corsairs','brig','3','fresh')">&#9760; Pirate Brig</button>
+        <button type="button" class="preset-pill" onclick="quickPreset('naval','admiralty','warship','4','fresh')">&#9875; Royal Warship</button>
+        <button type="button" class="preset-pill" onclick="quickPreset('merchant','merchants','caravel','2','fresh')">&#128176; Merchant Caravel</button>
+        <button type="button" class="preset-pill" onclick="quickPreset('smuggler','independent','schooner','2','worn')">&#127769; Smuggler Schooner</button>
+        <button type="button" class="preset-pill" onclick="quickPreset('smuggler','bounty','ironclad','4','fresh')">&#128737; Ironclad Blockade Runner</button>
+        <button type="button" class="preset-pill" onclick="quickPreset('arcane','magicians','airship','5','fresh')">&#10024; Elemental Airship</button>
+        <button type="button" class="preset-pill" onclick="quickPreset('ghost','cursed','frigate','4','damaged')">&#128123; Cursed Frigate</button>
+        <button type="button" class="preset-pill" onclick="quickPreset('whaler','independent','hammerhead','3','worn')">&#128011; Monster Whaler</button>
+      </div>
+
+      <!-- LIVE DM ENCOUNTER STATBLOCK CARD -->
+      <div class="encounter-card" id="encounter-output"></div>
+    </div>
+
+    <!-- =======================================================================
+         BAY 02: ENCOUNTER FLEET
+         ======================================================================= -->
+    <div class="workspace-panel" id="panel-fleet" style="--ws-accent:#f0bf6c;--ws-line:rgba(240,191,108,.35);--ws-bg:linear-gradient(145deg,rgba(48,35,21,.96),rgba(22,17,13,.99));">
+      <div class="ws-head">
+        <div>
+          <h3 class="ws-title">Encounter Fleet &middot; Saved DM Vessels</h3>
+          <p class="ws-sub">Saved ships persist in browser storage. Load any vessel into Bay 01 or export its JSON for player-ship.html Formations.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn primary" onclick="rollAndSaveFleet()">+ Roll &amp; Save New</button>
+          <button type="button" class="btn" onclick="openJsonModal()">JSON Import / Export</button>
+        </div>
+      </div>
+      <div class="cards-grid" id="fleet-grid"></div>
+    </div>
+
+    <!-- =======================================================================
+         BAY 03: PRE-MADE SHIPS & NAVAL RULES
+         ======================================================================= -->
+    <div class="workspace-panel" id="panel-premade" style="--ws-accent:#e593b0;--ws-line:rgba(213,139,165,.35);--ws-bg:linear-gradient(145deg,rgba(46,24,35,.96),rgba(20,15,18,.99));">
+      <div class="ws-head">
+        <div>
+          <h3 class="ws-title">Pre-made Ships &amp; Admiralty Naval Rules</h3>
+          <p class="ws-sub">Deploy 8 iconic NPC vessels straight to the table or review core naval combat mechanics.</p>
+        </div>
+        <div class="sub-tabs">
+          <button type="button" class="sub-tab active" id="subtab-ships" onclick="switchBay3Sub('ships')">8 Pre-made Ships</button>
+          <button type="button" class="sub-tab" id="subtab-rules" onclick="switchBay3Sub('rules')">Quick Naval Rules</button>
+        </div>
+      </div>
+
+      <div id="bay3-ships" class="cards-grid"></div>
+
+      <div id="bay3-rules" class="rules-grid hidden">
+        <div class="rule-card">
+          <h5>Ship Initiative &amp; Actions</h5>
+          <ul>
+            <li><strong>Ship Initiative:</strong> Roll <code>1d20 + DEX mod + Morale</code>.</li>
+            <li><strong>Actions by Size:</strong> Large (1 Action), Huge (2 Actions), Gargantuan (3 Actions).</li>
+            <li><strong>Core Actions:</strong> Move, Fire Ship Weaponry (1 action per battery; +1 action with disadvantage to snipe a creature/component), or Ram.</li>
+            <li><strong>Damaged Speed:</strong> Speed is halved at &le;50% Max HP, or quartered (1/4) if undercrewed.</li>
+          </ul>
+        </div>
+        <div class="rule-card">
+          <h5>Ramming &amp; Collisions</h5>
+          <ul>
+            <li><strong>Base Ram Damage:</strong> <code>2d10</code> (Gargantuan) or <code>3d10</code> (Huge) bludgeoning.</li>
+            <li><strong>Iron Naval Ram:</strong> +5 to hit, <code>4d10</code> bludgeoning; absorbs crash damage to own hull.</li>
+            <li><strong>Shatterhorn Ram:</strong> +1 Ram check, DC 14 Con save or target Hull AC -6 &amp; loses Damage Threshold.</li>
+            <li><strong>Knockdown:</strong> Exceeding target AC by 5+ knocks enemy deck crew prone.</li>
+          </ul>
+        </div>
+        <div class="rule-card">
+          <h5>Officer Actions &amp; Morale / Mutiny</h5>
+          <ul>
+            <li><strong>Officer Actions:</strong> Captain, First Mate, Bosun, Quartermaster, Powder Monkey, Surgeon, and Cook act simultaneously with the ship.</li>
+            <li><strong>Morale Bonus:</strong> Half Morale (rounded down) adds to Officer checks &amp; weapon attacks.</li>
+            <li><strong>Missing Surgeon or Cook:</strong> Imposes a -2 baseline Morale penalty.</li>
+            <li><strong>Mutiny Check:</strong> If Crew Quality drops below 0, the Captain makes a daily Charisma check or faces mutiny.</li>
+          </ul>
+        </div>
+        <div class="rule-card">
+          <h5>Repairs &amp; Weekly Payroll</h5>
+          <ul>
+            <li><strong>Repair Timber (10 lbs = 1 gp):</strong> At sea, Bosun repairs up to half Max HP (DC 15 = 1 HP/10 lb; DC 20 = 2 HP/10 lb; +2 HP with <em>Mending</em>).</li>
+            <li><strong>Harbor Drydock:</strong> Restores full Max HP at 3 HP per 10 lb timber (up to 30 HP/hr); shore leave restores +1 Quality/day (up to 3).</li>
+            <li><strong>Weekly Payroll:</strong> Small Crew (5) = 3 gp/wk · Medium (10) = 5 gp/wk · Large (20+) = 10 gp/wk · +5 gp/wk per NPC Officer.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <strong>NEXUS CHRONICLES</strong> &nbsp;&middot;&nbsp; DM'S SHIP FORGE &nbsp;&middot;&nbsp; Grand Admiralty Maritime Encounter Randomizer.
+</footer>
+
+<!-- PRINTABLE A4 ENCOUNTER SHEET MODAL -->
+<div id="print-modal" class="sheet-modal-backdrop hidden">
+  <div class="sheet-modal-bar">
+    <div class="cinzel" style="color:#f0d8a4;font-size:15px;font-weight:700;letter-spacing:.1em;">PRINTABLE DM SHIP ENCOUNTER SHEET (A4)</div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn primary" style="--ws-accent:#f0bf6c;" onclick="window.print()">Print / Save PDF</button>
+      <button type="button" class="btn" style="--ws-accent:#5cc4e8;" onclick="closePrintModal()">Close</button>
+    </div>
+  </div>
+  <div id="print-sheet-content"></div>
+</div>
+
+<!-- JSON EXPORT / IMPORT MODAL -->
+<div id="json-modal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 class="cinzel" style="margin:0;color:#e4b96f;font-size:16px;">Export / Import Encounter Ship JSON</h3>
+      <button type="button" class="btn sm" onclick="closeJsonModal()">Close</button>
+    </div>
+    <p style="font-size:11px;color:#b8cedd;margin:8px 0 0;">Compatible with <strong>player-ship.html</strong> Formations Enemy Ship Import.</p>
+    <textarea id="json-text"></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" class="btn" onclick="copyJson()">Copy JSON</button>
+      <button type="button" class="btn primary" style="--ws-accent:#5cc4e8;" onclick="importJson()">Load into Generator</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// =========================================================================
+// CONSTELLATION STARFIELD CANVAS
+// =========================================================================
+(() => {
+  const canvas = document.getElementById('starfield');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pointer = { x: -1000, y: -1000, active: false };
+  let w = 0, h = 0, dpr = 1, stars = [];
+  const rand = (a, b) => Math.random() * (b - a) + a;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth; h = window.innerHeight;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.max(40, Math.min(96, Math.round(w * h / 13200)));
+    stars = Array.from({ length: count }, () => ({ x: rand(0, w), y: rand(0, h), vx: rand(-0.11, 0.11), vy: rand(-0.09, 0.09), r: rand(0.65, 1.55), phase: rand(0, Math.PI * 2) }));
+    draw();
+  }
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const t = performance.now() * 0.001, link = w < 700 ? 105 : 145;
+    for (const s of stars) {
+      if (!reduceMotion) { s.x += s.vx; s.y += s.vy; if (s.x < -8) s.x = w + 8; if (s.x > w + 8) s.x = -8; if (s.y < -8) s.y = h + 8; if (s.y > h + 8) s.y = -8; }
+      s.alpha = 0.58 + 0.42 * Math.sin(t * 1.2 + s.phase);
+    }
+    for (let i = 0; i < stars.length; i++) for (let j = i + 1; j < stars.length; j++) {
+      const d = Math.hypot(stars[i].x - stars[j].x, stars[i].y - stars[j].y);
+      if (d < link) { ctx.strokeStyle = `rgba(175,216,244,${(1 - d / link) * 0.14})`; ctx.lineWidth = 0.65; ctx.beginPath(); ctx.moveTo(stars[i].x, stars[i].y); ctx.lineTo(stars[j].x, stars[j].y); ctx.stroke(); }
+    }
+    if (pointer.active && w >= 700) for (const s of stars) {
+      const d = Math.hypot(s.x - pointer.x, s.y - pointer.y);
+      if (d < 185) { ctx.strokeStyle = `rgba(216,238,255,${(1 - d / 185) * 0.36})`; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(pointer.x, pointer.y); ctx.lineTo(s.x, s.y); ctx.stroke(); }
+    }
+    for (const s of stars) { ctx.beginPath(); ctx.fillStyle = `rgba(236,246,255,${0.48 + s.alpha * 0.48})`; ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill(); }
+    if (!reduceMotion) requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('pointermove', e => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true; }, { passive: true });
+  window.addEventListener('pointerleave', () => { pointer.active = false; });
+  resize();
+})();
+
+// =========================================================================
+// COMPLETE NAVAL DATABASE (17 CLASSES, 9 OFFICERS, 7 WEAPONS, 8 FITTINGS, 30 UPGRADES)
+// =========================================================================
+const STORAGE_KEY = 'nexus_dm_ship_fleet_v1';
+
+const SHIP_CLASSES = {
+  rowboat:      { name:"Rowboat", size:"Large", actions:1, dims:"10×5 ft", lengthFt:10, widthFt:5, ac:11, hp:50, dt:0, speed:15, mph:3, minCrew:2, cargoTons:0.25, sails:0, cost:50, str:11, dex:8, con:11 },
+  lobster:      { name:"Lobster", size:"Large", actions:1, dims:"25×10 ft", lengthFt:25, widthFt:10, ac:13, hp:180, dt:13, speed:40, mph:4, minCrew:0, cargoTons:7, sails:1, cost:3000, str:14, dex:10, con:14 },
+  keelboat:     { name:"Keelboat", size:"Gargantuan", actions:2, dims:"60×20 ft", lengthFt:60, widthFt:20, ac:15, hp:100, dt:10, speed:25, mph:3, minCrew:3, cargoTons:0.5, sails:1, cost:3000, str:16, dex:7, con:13 },
+  junker:       { name:"Junker", size:"Huge", actions:2, dims:"50×15 ft", lengthFt:50, widthFt:15, ac:14, hp:230, dt:18, speed:20, mph:2, minCrew:0, cargoTons:12, sails:1, cost:4500, str:18, dex:6, con:16 },
+  schooner:     { name:"Schooner", size:"Huge", actions:2, dims:"60×15 ft", lengthFt:60, widthFt:15, ac:14, hp:250, dt:20, speed:45, mph:4.5, minCrew:0, cargoTons:10, sails:1, cost:8000, str:16, dex:10, con:15 },
+  hammerhead:   { name:"Hammerhead", size:"Huge", actions:2, dims:"55×15 ft", lengthFt:55, widthFt:15, ac:15, hp:300, dt:20, speed:40, mph:4, minCrew:0, cargoTons:15, sails:1, cost:8000, str:19, dex:7, con:17 },
+  frigate:      { name:"Frigate", size:"Gargantuan", actions:3, dims:"75×20 ft", lengthFt:75, widthFt:20, ac:14, hp:250, dt:20, speed:30, mph:3, minCrew:5, cargoTons:15, sails:2, cost:8000, str:18, dex:8, con:16 },
+  longship:     { name:"Longship", size:"Gargantuan", actions:1, dims:"70×20 ft", lengthFt:70, widthFt:20, ac:15, hp:300, dt:15, speed:45, mph:5, minCrew:40, cargoTons:10, sails:1, cost:10000, str:20, dex:6, con:17 },
+  caravel:      { name:"Caravel", size:"Gargantuan", actions:3, dims:"80×20 ft", lengthFt:80, widthFt:20, ac:15, hp:300, dt:15, speed:45, mph:5, minCrew:25, cargoTons:100, sails:3, cost:10000, str:20, dex:7, con:17 },
+  sailing_ship: { name:"Sailing Ship", size:"Gargantuan", actions:3, dims:"100×20 ft", lengthFt:100, widthFt:20, ac:15, hp:300, dt:15, speed:45, mph:5, minCrew:30, cargoTons:100, sails:2, cost:10000, str:20, dex:7, con:17 },
+  ironclad:     { name:"Ironclad", size:"Huge", actions:2, dims:"65×20 ft", lengthFt:65, widthFt:20, ac:15, hp:600, dt:40, speed:25, mph:2.5, minCrew:0, cargoTons:40, sails:1, cost:20000, str:22, dex:4, con:20 },
+  mantaray:     { name:"Mantaray", size:"Gargantuan", actions:3, dims:"85×25 ft", lengthFt:85, widthFt:25, ac:14, hp:320, dt:2, speed:60, mph:6, minCrew:5, cargoTons:20, sails:3, cost:20000, str:18, dex:11, con:16 },
+  brig:         { name:"Brig", size:"Gargantuan", actions:3, dims:"80×20 ft", lengthFt:80, widthFt:20, ac:15, hp:400, dt:25, speed:40, mph:4, minCrew:10, cargoTons:25, sails:2, cost:25000, str:20, dex:6, con:17 },
+  warship:      { name:"Warship", size:"Gargantuan", actions:3, dims:"100×20 ft", lengthFt:100, widthFt:20, ac:15, hp:500, dt:20, speed:35, mph:4, minCrew:40, cargoTons:200, sails:2, cost:25000, str:20, dex:4, con:20 },
+  galley:       { name:"Galley", size:"Gargantuan", actions:3, dims:"130×20 ft", lengthFt:130, widthFt:20, ac:15, hp:500, dt:20, speed:35, mph:4, minCrew:80, cargoTons:150, sails:1, cost:30000, str:24, dex:4, con:20 },
+  sloop_of_war: { name:"Sloop-of-War", size:"Gargantuan", actions:3, dims:"90×20 ft", lengthFt:90, widthFt:20, ac:15, hp:450, dt:20, speed:40, mph:4, minCrew:35, cargoTons:100, sails:3, cost:40000, str:20, dex:7, con:18 },
+  airship:      { name:"Elemental Airship", size:"Gargantuan", actions:3, dims:"80×20 ft", lengthFt:80, widthFt:20, ac:13, hp:300, dt:10, speed:80, mph:9, minCrew:20, cargoTons:1, sails:0, cost:50000, str:14, dex:14, con:12 }
+};
+
+const OFFICER_DEFINITIONS = [
+  { key:"captain", title:"Captain", actions:"Double Time (DC 15 Cha: +1 Ship Action), Full Steam Ahead (Move 2x), Daring Maneuver (DC 15 Water Vehicles), Unruly Inspiration (DC 12)." },
+  { key:"first_mate", title:"First Mate", actions:"Chin Up! (DC 16 Cha: +1 Morale), Double Time (DC 15 Cha: +1 Ship Action), Unruly Inspiration (DC 12 Cha: extra Officer Action)." },
+  { key:"bosun", title:"Bosun", actions:"Fortify Ram (DC 13 Str Carpenter: ignore DT +2d10 dmg & prone), Prepare for Impact (DC 13: 1/2 ram dmg), Quick Repair (DC 10/15/20: 10/15/20 temp HP)." },
+  { key:"quartermaster", title:"Quartermaster", actions:"Angle Trajectory (DC 15 Int Nav: -2 instead of disadv at long range), Predict Wind Change (DC 20 Int Nav: ignore headwind penalty)." },
+  { key:"powder_monkey", title:"Powder Monkey", actions:"Fire at Will! (adv on weapon within 10 ft), Pack the Good Powder (+2d10 bludgeoning), Rapid Bombardment (DC 16), Steady... (+2 hit)." },
+  { key:"surgeon", title:"Surgeon", actions:"Anatomical Knowhow (DC 16 Int: adv vs Large+ creature), Dress Wounds (DC 14+ Med: stabilize dying crew & +1 Morale)." },
+  { key:"cook", title:"Cook", actions:"Maintains baseline crew Morale (+0 instead of -2); DC 15 Brewer's/Cook's check to save stores from infestation." },
+  { key:"helmsman", title:"Helmsman / Coxswain", actions:"Guides steering & tight turns at the wheel or tiller; pairs with Captain or Quartermaster in coastal and battle maneuvers." },
+  { key:"marine", title:"Marine / Boarding Guard", actions:"Defends deck rails, repels boarders, and leads grappling or boarding assaults onto rival vessels." }
+];
+
+const SHIP_WEAPONS_DATA = [
+  { id:"cannon", name:"Naval Cannon", location:"Gun Deck", minSize:"Huge", weight:2000, cost:2000, summary:"AC 19, 80 HP: +5 to hit, 600/2400 ft, 4d10 bludgeoning (8d10 vs structures). Requires Huge+ hull." },
+  { id:"amplified_cannon", name:"Amplified Arcane Cannon", location:"Gun Deck", minSize:"Huge", weight:2200, cost:4000, summary:"Auto-aims for spellcasters (+spell mod, expend slot for +1d10 force/level). Requires Huge+ hull." },
+  { id:"ballista", name:"Heavy Deck Ballista", location:"Main Deck", minSize:"Large", weight:1000, cost:750, summary:"AC 15, 50 HP: +5/+6 to hit, 120/480 ft, 2d10 (3d10 UA) piercing." },
+  { id:"mangonel", name:"Deck Mangonel", location:"Main Deck", minSize:"Huge", weight:6000, cost:600, summary:"AC 15, 40/100 HP: +5 to hit, 200/800 ft (min 60 ft), 2d10 (5d10 UA) bludgeoning. Requires Huge+ hull." },
+  { id:"harpoon_launcher", name:"Harpoon Launcher", location:"Main Deck", minSize:"Large", weight:800, cost:600, summary:"AC 14, 40 HP: +5 to hit, 100/200 ft, 2d10 piercing & tethers target (30–120 ft)." },
+  { id:"naval_ram", name:"Iron Naval Ram", location:"Bow", minSize:"Large", weight:6000, cost:500, summary:"AC 18/20, 80/100 HP: +5 to hit, 4d10 bludgeoning; absorbs crash damage." },
+  { id:"shatterhorn_ram", name:"Shatterhorn Adamantine Ram", location:"Bow", minSize:"Huge", weight:7000, cost:15000, summary:"+1 Ram check, d6 dice, DC 14 Con save or target Hull AC -6 & loses DT. Requires Huge+ hull." }
+];
+
+const SHIP_FITTINGS_DATA = [
+  { id:"officers_quarters", name:"Officers' Quarters & Footlockers", category:"Cabin & Quarters", minSize:"Huge", weight:800, cost:600, summary:"Berths & iron footlockers (AC 19, 18 HP) for rotating officer watch shifts." },
+  { id:"captains_cabin", name:"Captain's Cabin & Chart Study", category:"Cabin & Quarters", minSize:"Huge", weight:600, cost:750, summary:"Private cabin with bunk, navigation desk, and locked sea-chest." },
+  { id:"medical_bay", name:"Ship's Surgeon & Apothecary Bay", category:"Cabin & Quarters", minSize:"Huge", weight:500, cost:550, summary:"Swing-braced surgical table, bandages, tonics & herbalism rack." },
+  { id:"galley_mess", name:"Galley Stove & Mess Hall", category:"Cabin & Rigging", minSize:"Huge", weight:900, cost:500, summary:"Gimbaled hearth, larder & benches supporting crew morale and cooking." },
+  { id:"deck_armory", name:"Locked Weapons & Armor Armory", category:"Cabin & Rigging", minSize:"Large", weight:400, cost:450, summary:"Reinforced racks securing boarding pikes, cutlasses, shields & armor." },
+  { id:"crows_nest_rig", name:"Rigged Crow's Nest & Signal Gaff", category:"Cabin & Rigging", minSize:"Large", weight:250, cost:350, summary:"Elevated mast lookout & halyard rigging for spotting distant sails/reefs." },
+  { id:"rowboat_davits", name:"Stern Rowboat Davits & Skiff", category:"Cabin & Rigging", minSize:"Huge", weight:700, cost:650, summary:"Swinging davits lower or hoist a shore skiff in 1 minute." },
+  { id:"diving_bell_rig", name:"Diving Bell & Winch Rig", category:"Cabin & Rigging", minSize:"Gargantuan", weight:1800, cost:1200, summary:"Lowers up to 4 Medium creatures to salvage wrecks or reef treasures." }
+];
+
+const SHIP_UPGRADES_DATA = [
+  { id:"silk_sails", name:"Silk Sails", category:"Sails", cost:300, speedBonus:5, mphBonus:0.5, summary:"+5 ft combat speed and +0.5 mph travel pace." },
+  { id:"spidersilk_sails", name:"Spidersilk Sails", category:"Sails", cost:15000, speedBonus:10, mphBonus:1, summary:"+10 ft movement speed into and with the wind." },
+  { id:"dragon_sails", name:"Dragon Sails", category:"Sails", cost:15000, summary:"+3 Sail AC and damage resistance matching chosen dragon scale color." },
+  { id:"clockwork_oars", name:"Clockwork Oars", category:"Sails", cost:15000, summary:"Oars require only 1 crew member per lever/button to operate." },
+  { id:"scything_oars", name:"Scything Oars", category:"Sails", cost:15000, summary:"Oar movement forces DC 10 Dex save or 2d6 slashing dmg to creatures/objects within 10 ft." },
+  { id:"everfull_sails", name:"Everfull Cloud-Sails", category:"Sails", cost:5000, speedBonus:20, mphBonus:2, summary:"+20 ft combat speed, +2 mph travel pace, ignores headwind." },
+  { id:"defiant_sails", name:"Defiant Mithral Sails", category:"Sails", cost:14000, summary:"Ranged weapon attacks against the ship and crew aboard have disadvantage." },
+  { id:"expanded_hull", name:"Expanded Hull", category:"Hull", cost:150, hpBonus:10, dtBonus:1, capMult:1.25, summary:"+25% cargo capacity, +1 Damage Threshold, +10 Max HP." },
+  { id:"armor_plating", name:"Iron Armor Plating", category:"Hull", cost:1500, acBonus:2, summary:"+2 Ship AC without reducing speed." },
+  { id:"laetium_plating", name:"Laetium Buoyancy Plating", category:"Hull", cost:2500, acBonus:3, capMult:1.25, summary:"+3 Ship AC and +25% cargo capacity." },
+  { id:"dragonscale_plating", name:"Dragonscale Plating", category:"Hull", cost:5000, acBonus:3, dtBonus:3, hpMult:1.25, summary:"+3 AC, +25% HP, +3 DT & energy resistance (DT 30 vs type)." },
+  { id:"churning_hull", name:"Churning Hull", category:"Hull", cost:15000, summary:"Rune-etched iron chains make water within 210 ft difficult terrain for other vessels." },
+  { id:"death_vessel", name:"Death Vessel", category:"Hull", cost:15000, summary:"Action (recharge 1d4 hrs): hostile creatures aboard or within 210 ft make DC 14 Wis save or frightened 1 min." },
+  { id:"frost_locked_hull", name:"Frost-Locked Hull", category:"Hull", cost:15000, summary:"Immune to cold, vulnerable to fire; floats and moves at normal speed over ice." },
+  { id:"living_vessel", name:"Living Vessel", category:"Hull", cost:15000, summary:"+2 bonus to CON checks/saves; regains 10 HP/min while at 1+ HP." },
+  { id:"reinforced_hull", name:"Masterwork Reinforced Hull", category:"Hull", cost:9000, hpMult:2, summary:"Doubles the ship's maximum hit points." },
+  { id:"ironclad_hull", name:"Ironclad Battleship Plating", category:"Hull", cost:15000, dtOverride:40, summary:"Increases hull Damage Threshold to 40 and resists Shatterhorn Rams." },
+  { id:"improved_rudder", name:"Improved Rudder", category:"Helm", cost:400, summary:"Advantage on Daring Maneuver checks (+1 Sailing checks)." },
+  { id:"blinkgem", name:"Cerulean Blinkgem", category:"Helm", cost:4500, summary:"1/dawn: teleport ship & crew up to 100 ft." },
+  { id:"raven_queens_embrace", name:"Raven Queen's Embrace", category:"Helm", cost:12000, summary:"1/midnight: turns entire ship & crew invisible for 10 min." },
+  { id:"phoenix_figurehead", name:"Phoenix Figurehead", category:"Figurehead", cost:15000, summary:"1/day: action restores a destroyed ship section to full HP." },
+  { id:"dragon_figurehead", name:"Dragon Figurehead", category:"Figurehead", cost:4000, summary:"Action: 60-ft elemental breath cone (6d6 dmg, DC 12 Dex half)." },
+  { id:"storm_giant_figurehead", name:"Storm Giant Figurehead", category:"Figurehead", cost:15000, summary:"Action (recharge 1 min): 60-ft cone deals 4d6 thunder dmg (DC 12 Con half) & pushes 10 ft." },
+  { id:"guardian_figurehead", name:"Guardian Figurehead", category:"Figurehead", cost:15000, summary:"Action (1/day): animates as an iron golem for 1 min acting on ship actions." },
+  { id:"spellbane_brig", name:"Spellbane Brig", category:"Brig", cost:4000, summary:"DC 19 spellcasting check to cast inside brig or lose spellcasting for 1 hr." },
+  { id:"smuggling_compartments", name:"Smuggling Compartments (x4)", category:"Deck", cost:400, capBonusTons:2, summary:"Four hidden 5-ft bulkhead compartments (DC 20 Perception / DC 16 Inv)." },
+  { id:"bones_endless_toil", name:"Bones of Endless Toil", category:"Deck", cost:15000, summary:"Humanoids dying aboard risk rising (DC 12 Wis) as obedient zombie crew up to creature capacity." },
+  { id:"smugglers_banner", name:"Smuggler's Banner", category:"Deck", cost:15000, summary:"Action (recharge 2d6 days): teleports ship & friendly crew up to 3 miles; hostiles left in water." },
+  { id:"taskmasters_drums", name:"Taskmaster's Drums", category:"Deck", cost:15000, summary:"Action (recharge 2d10 hrs): grants +1 Ship Action for 1 min (if ship has at least 1 action)." },
+  { id:"extradimensional_hold", name:"Extradimensional Hold", category:"Deck", cost:15000, capBonusTons:30, summary:"+30 tons / 5,000 cu. ft. astral cargo mat in lower hold." }
+];
+
+// =========================================================================
+// ARCHETYPES, FACTIONS, COMPLICATIONS & PLUNDER POOLS
+// =========================================================================
+const DAMAGE_COMPLICATIONS = [
+  "Shattered Mainmast: Sailing speed is halved until rigged with 50 lbs of timber (DC 15 Carpenter's Tools).",
+  "Flooding Bilge: Vessel takes on water; requires 1 crew action per round pumping or loses 5 ft speed each round.",
+  "Jammed Rudder Chain: Ship cannot make sharp turns without a DC 14 Strength (Water Vehicles) check.",
+  "Smoldering Powder Locker: Any fire damage to the hull forces a DC 12 Con save or a powder keg detonates (4d6 fire)."
+];
+
+const FACTIONS = {
+  corsairs:    { name:"Free-Coast Corsairs", agenda:"Preying on unescorted trade lanes and demanding 'passage tribute' before opening broadsides." },
+  admiralty:   { name:"Grand Admiralty Navy", agenda:"Enforcing maritime tariffs, inspecting cargo manifests for contraband, and hunting flagged pirates." },
+  merchants:   { name:"Merchant Consortium", agenda:"Delivering insured luxury cargo on a tight port schedule; willing to hire armed escorts." },
+  magicians:   { name:"Magicians Guild", agenda:"Charting arcane ley-currents, harvesting planar anomalies, and securing unstable sea relics." },
+  bounty:      { name:"Bounty Syndicate", agenda:"Tracking a high-value fugitive or sea monster across open waters under a Magistrate writ." },
+  cursed:      { name:"Cursed Armada", agenda:"Bound by an ancient oath to drag living vessels into the fog-shrouded shoals." },
+  independent: { name:"Independent", agenda:"Operating outside Admiralty charters—driven by salvage, survival, and opportunity." }
+};
+
+const ARCHETYPES = {
+  pirate:    { label:"Pirate Raider", defFaction:"corsairs", hulls:["schooner","brig","frigate","longship"], names:["The Red Wake","Barnacle's Grin","The Black Albatross","Cutlass Dawn","Siren's Ransom"], wpn:["cannon","harpoon_launcher","naval_ram","ballista"], fit:["deck_armory","crows_nest_rig","rowboat_davits"], upg:["silk_sails","improved_rudder","smuggling_compartments","taskmasters_drums","armor_plating"], hooks:["Flys a false merchant pennant until within 120 ft, then runs up the black flag and demands half the party's hold.","Chasing a crippled spice caravel through a reef channel—both crews signal the party for aid.","Anchored in a hidden cove dividing fresh plunder; lookouts spot the party's sails on the horizon."] },
+  naval:     { label:"Naval Patrol / Warship", defFaction:"admiralty", hulls:["frigate","brig","warship","sloop_of_war","galley"], names:["HMS Sovereign","The Admiralty Lance","HMS Valiant","The Iron Crest","HMS Sea-Watch"], wpn:["cannon","naval_ram","ballista","mangonel"], fit:["officers_quarters","captains_cabin","deck_armory","medical_bay","galley_mess"], upg:["armor_plating","reinforced_hull","improved_rudder","defiant_sails","dragon_figurehead"], hooks:["Signals the party to heave-to for a routine Admiralty contraband inspection and crew press-gang check.","Hunting a notorious pirate brig spotted two leagues east; offers 400 gp for verified sightings or fire support.","Escorting a sealed diplomatic courier chest through storm-wracked waters."] },
+  merchant:  { label:"Merchant Convoy", defFaction:"merchants", hulls:["caravel","sailing_ship","junker","keelboat"], names:["The Gilded Compass","Golden Horizon","The Spice Runner","Prosperity's Wake","The Amber Bale"], wpn:["ballista","cannon"], fit:["captains_cabin","galley_mess","rowboat_davits"], upg:["expanded_hull","silk_sails","extradimensional_hold","laetium_plating"], hooks:["Flagging down passing ships—their Bosun fell ill and they will pay 250 gp for timber repairs and escort to port.","Carrying exotic spices and vintage Louvain wine; their quartermaster gladly trades provisions at fair rates.","Shadowed by two fast pirate skiffs waiting for nightfall to board."] },
+  smuggler:  { label:"Smuggler / Blockade Runner", defFaction:"independent", hulls:["schooner","mantaray","ironclad","lobster"], names:["The Fog-Wraith","Silent Keel","Night-Tide Runner","The Grey Eel","Velvet Shoal"], wpn:["harpoon_launcher","ballista","cannon"], fit:["crows_nest_rig","deck_armory"], upg:["smuggling_compartments","raven_queens_embrace","smugglers_banner","everfull_sails","improved_rudder"], hooks:["Running dark without lanterns through a naval blockade; offers rare black-market upgrades if the party doesn't report them.","Tucked behind a sea-stack transferring unmarked crates to a rowboat when the party rounds the headland.","Outrunning an Admiralty frigate with a stolen arcane relic hidden in a false bulkhead."] },
+  arcane:    { label:"Arcane / Planar Explorer", defFaction:"magicians", hulls:["airship","mantaray","sloop_of_war","frigate"], names:["The Astral Astrolabe","Aether-Strider","The Leyline Gull","Star-Sailor","The Prism Hull"], wpn:["amplified_cannon","ballista","harpoon_launcher"], fit:["captains_cabin","diving_bell_rig","medical_bay","crows_nest_rig"], upg:["blinkgem","everfull_sails","living_vessel","phoenix_figurehead","storm_giant_figurehead"], hooks:["Lowering a Diving Bell over a sunken planar monolith; strange glowing currents swirl around the hull.","Testing a prototype Amplified Arcane Cannon on floating reef-rocks and hiring spotters.","Drifting off-course after an experimental Blinkgem jump deposited them in monster-infested waters."] },
+  ghost:     { label:"Ghost / Cursed Vessel", defFaction:"cursed", hulls:["frigate","sailing_ship","galley","warship"], names:["The Hollow Shroud","Wailing Tide","The Barnacle Crown","Drowned Mercy","The Pale Mariner"], wpn:["cannon","mangonel","shatterhorn_ram"], fit:["captains_cabin","crows_nest_rig"], upg:["death_vessel","bones_endless_toil","churning_hull","frost_locked_hull","raven_queens_embrace"], hooks:["Emerges silently from an unnatural freezing fogbank; spectral lanterns glow green along the rigging.","Rises from beneath the waves with water pouring from its gunports, demanding a forgotten blood-debt.","Its silent crew ignores hails until a living vessel crosses its wake, triggering its Death Vessel aura."] },
+  privateer: { label:"Privateer / Bounty Hunter", defFaction:"bounty", hulls:["brig","schooner","hammerhead","sloop_of_war"], names:["The Iron Writ","Bloodhound's Wake","The Sea-Shackle","Mercy's Debt","The Gilded Noose"], wpn:["cannon","harpoon_launcher","shatterhorn_ram","naval_ram"], fit:["deck_armory","officers_quarters","crows_nest_rig"], upg:["spellbane_brig","improved_rudder","armor_plating","spidersilk_sails","guardian_figurehead"], hooks:["Holds a high-value spellcaster locked inside a Spellbane Brig; rival corsairs are closing in to break them free.","Comparing wanted posters with passing ships—one poster bears a striking resemblance to an ally of the party.","Offers to split a 1,200 gp Admiralty bounty if the party helps corner a pirate flagship."] },
+  whaler:    { label:"Monster-Hunting Whaler", defFaction:"independent", hulls:["hammerhead","ironclad","longship","brig"], names:["The Kraken's Bane","Harpoon's Rest","Leviathan's End","The Iron Fluke","Deep-Stalker"], wpn:["harpoon_launcher","ballista","shatterhorn_ram","cannon"], fit:["diving_bell_rig","deck_armory","galley_mess","rowboat_davits"], upg:["dragonscale_plating","reinforced_hull","ironclad_hull","scything_oars"], hooks:["Tethered by three Harpoon Launchers to a thrashing sea serpent—the captain bellows for help before the lines snap!","Hauling a massive dragon-turtle carapace strapped alongside the hull, attracting sharks and scavengers.","Selling monster-oil, bone-tipped bolts, and deep-sea salvage to passing adventurers."] },
+  yacht:     { label:"Noble Pleasure Yacht", defFaction:"merchants", hulls:["mantaray","caravel","schooner"], names:["The Ivory Swan","Sun-Kissed Pearl","Lady Aurelia","The Champagne Crest","Gilded Breeze"], wpn:["ballista"], fit:["captains_cabin","officers_quarters","galley_mess","rowboat_davits"], upg:["silk_sails","everfull_sails","phoenix_figurehead","defiant_sails"], hooks:["Hosting a lavish high-seas masquerade while blissfully unaware that corsairs are stalking their wake.","An eccentric archduke offers 500 gp to anyone who can race his yacht to the next lighthouse.","A stowaway assassin is hiding among the liveried stewards aboard."] },
+  coastal:   { label:"Coastal Raiders / Skiffs", defFaction:"corsairs", hulls:["rowboat","lobster","junker","keelboat"], names:["The Reef-Skimmer","Tide-Rat","Salt-Fang","The Kelp-Runner","Low-Water Skiff"], wpn:["ballista","harpoon_launcher","naval_ram"], fit:["crows_nest_rig","deck_armory"], upg:["clockwork_oars","scything_oars","smuggling_compartments"], hooks:["Darting out from sea-caves at low tide to swarm larger vessels that slow down near the shoals.","Salvaging a freshly wrecked merchant hulk on the rocks and fiercely defending their claim.","Signaling with shuttered lanterns to a hidden smuggler cove onshore."] }
+};
+
+const CARGO_POOLS = {
+  common: [
+    { name:"Barrels of Fresh Water & Salted Pork", cat:"Provisions", wt:150, val:12, notes:"Voyage rations" },
+    { name:"Crates of Spices, Tea & Timber", cat:"Trade Goods", wt:400, val:65, notes:"Dry-stowed in hold" },
+    { name:"Spare Sailcloth, Tar & Hemp Rope", cat:"Naval Supplies", wt:120, val:30, notes:"Rigging spares" },
+    { name:"Casks of Spiced Rum & Ale", cat:"Provisions", wt:180, val:25, notes:"Crew morale stores" }
+  ],
+  rare: [
+    { minTier:2, name:"Locked Admiralty Payroll Strongbox", cat:"Treasure", wt:90, val:650, notes:"DC 17 Thieves' Tools" },
+    { minTier:2, name:"Contraband Silk & Arcane Ink Crates", cat:"Contraband", wt:220, val:480, notes:"Hidden in false bulkhead" },
+    { minTier:3, name:"Cured Kraken Tentacle & Ambergris Keg", cat:"Monster Salvage", wt:300, val:1200, notes:"Prized by alchemists" },
+    { minTier:3, name:"Waterproof Tube of Rare Spell Scrolls", cat:"Magic Loot", wt:4, val:950, notes:"3rd–4th level nautical spells" },
+    { minTier:4, name:"Gilded Reliquary & Sun-Ruby Idol", cat:"Treasure", wt:45, val:3200, notes:"Recovered from sunken temple" },
+    { minTier:5, name:"Bound Planar Compass & Astral Chart", cat:"Magic Loot", wt:8, val:8500, notes:"Charts rifts across the seas" }
+  ]
+};
+
+const NPC_FIRST = ["Isolde","Bram","Torin","Lyra","Garrick","Vesper","Soren","Maren","Corvus","Sable","Thaddeus","Calista","Fenwick","Riven","Durnan","Talia","Jorah","Pippa","Orin","Kaelen"];
+const NPC_LAST = ["Blackwater","Ironfoot","Coppervein","Starling","Stout","Thorne","Ashwood","Tidecaller","Moorland","Vance","Gale","Grimshaw","Brightspark","Stonebridge","Silverhand","Quickwheel"];
+const NPC_RACE = ["Half-Elf","Dwarf","Human","Oric","Foxfolk","Badgerfolk","Tiefling","Halfling","Gnome","Elf"];
+
+// 8 Iconic Pre-made NPC Ships
+const PREMADE_SHIPS = [
+  { id:"pm-1", name:"The Red Wake", archetype:"pirate", faction:"corsairs", hull:"brig", tier:3, lore:"A notorious Free-Coast Corsair brig known for flying false merchant colors before unleashing twin broadsides.", weapons:[{id:"cannon",count:2},{id:"harpoon_launcher",count:1}], fittings:["deck_armory","crows_nest_rig","rowboat_davits"], upgrades:["silk_sails","improved_rudder","smuggling_compartments"] },
+  { id:"pm-2", name:"HMS Sovereign", archetype:"naval", faction:"admiralty", hull:"warship", tier:4, lore:"A towering Grand Admiralty warship patrolling the main trade lanes with iron armor plating and disciplined marines.", weapons:[{id:"cannon",count:4},{id:"naval_ram",count:1}], fittings:["officers_quarters","captains_cabin","deck_armory","medical_bay","galley_mess"], upgrades:["armor_plating","reinforced_hull","dragon_figurehead"] },
+  { id:"pm-3", name:"The Gilded Compass", archetype:"merchant", faction:"merchants", hull:"caravel", tier:2, lore:"A prosperous Merchant Consortium caravel carrying insured silks, spices, and a nervous quartermaster.", weapons:[{id:"ballista",count:2}], fittings:["captains_cabin","galley_mess","rowboat_davits"], upgrades:["expanded_hull","silk_sails"] },
+  { id:"pm-4", name:"The Fog-Wraith", archetype:"smuggler", faction:"independent", hull:"schooner", tier:3, lore:"A sleek blockade-running schooner coated in shadow enchantments that slips past harbor patrols in the dead of night.", weapons:[{id:"harpoon_launcher",count:1},{id:"ballista",count:1}], fittings:["crows_nest_rig","deck_armory"], upgrades:["smuggling_compartments","raven_queens_embrace","improved_rudder"] },
+  { id:"pm-5", name:"The Astral Astrolabe", archetype:"arcane", faction:"magicians", hull:"airship", tier:5, lore:"A legendary Magicians Guild Elemental Airship armed with Amplified Arcane Cannons and a Cerulean Blinkgem.", weapons:[{id:"amplified_cannon",count:2},{id:"ballista",count:1}], fittings:["captains_cabin","medical_bay","crows_nest_rig"], upgrades:["blinkgem","everfull_sails","phoenix_figurehead"] },
+  { id:"pm-6", name:"The Hollow Shroud", archetype:"ghost", faction:"cursed", hull:"frigate", tier:4, lore:"A frost-rimmed cursed frigate whose spectral crew rises from the fog with Death Vessel dread.", weapons:[{id:"cannon",count:2},{id:"shatterhorn_ram",count:1}], fittings:["captains_cabin","crows_nest_rig"], upgrades:["death_vessel","bones_endless_toil","frost_locked_hull"] },
+  { id:"pm-7", name:"The Iron Writ", archetype:"privateer", faction:"bounty", hull:"ironclad", tier:4, lore:"A heavily armored Bounty Syndicate ironclad housing a Spellbane Brig for transporting dangerous mage-fugitives.", weapons:[{id:"cannon",count:2},{id:"shatterhorn_ram",count:1}], fittings:["deck_armory","officers_quarters"], upgrades:["ironclad_hull","spellbane_brig","improved_rudder"] },
+  { id:"pm-8", name:"Kraken's Bane", archetype:"whaler", faction:"independent", hull:"hammerhead", tier:3, lore:"A rugged deep-sea monster-hunting vessel fitted with twin Harpoon Launchers, a Diving Bell, and Dragonscale Plating.", weapons:[{id:"harpoon_launcher",count:2},{id:"naval_ram",count:1}], fittings:["deck_armory","galley_mess","rowboat_davits"], upgrades:["dragonscale_plating","reinforced_hull"] }
+];
+
+// =========================================================================
+// STATE & HELPERS
+// =========================================================================
+const randInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const randPick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+const sizeRank = (sz) => ({ Large:1, Huge:2, Gargantuan:3 }[sz] || 1);
+const fmtMod = (score) => { const mod = Math.floor((score - 10) / 2); return `${score} (${mod >= 0 ? '+' : ''}${mod})`; };
+
+let fleet = loadFleet();
+let activeShip = null;
+
+function loadFleet() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; }
+  } catch (e) {}
+  return [];
+}
+function persistFleet() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(fleet)); } catch (e) {} }
+function showToast(msg) {
+  const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(window._t); window._t = setTimeout(() => el.classList.remove('show'), 2300);
+}
+
+// =========================================================================
+// NAVIGATION
+// =========================================================================
+function switchBay(bay) {
+  document.querySelectorAll('.workspace-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(`panel-${bay}`)?.classList.add('active');
+  document.querySelectorAll('[data-bay-card]').forEach(c => c.classList.toggle('is-selected', c.dataset.bayCard === bay));
+  if (bay === 'fleet') renderFleetGrid();
+  if (bay === 'premade') renderPremadeGrid();
+}
+
+function switchBay3Sub(sub) {
+  document.getElementById('subtab-ships').classList.toggle('active', sub === 'ships');
+  document.getElementById('subtab-rules').classList.toggle('active', sub === 'rules');
+  document.getElementById('bay3-ships').classList.toggle('hidden', sub !== 'ships');
+  document.getElementById('bay3-rules').classList.toggle('hidden', sub !== 'rules');
+}
+
+function quickPreset(arch, fac, hull, tier, cond) {
+  document.getElementById('dial-archetype').value = arch;
+  document.getElementById('dial-faction').value = fac;
+  document.getElementById('dial-hull').value = hull;
+  document.getElementById('dial-tier').value = tier;
+  document.getElementById('dial-condition').value = cond;
+  generateEncounterShip();
+}
+
+// =========================================================================
+// METRICS & 1-CLICK SHIP GENERATOR
+// =========================================================================
+function computeShipMetrics(s = activeShip) {
+  const sc = SHIP_CLASSES[s.classKey] || SHIP_CLASSES.brig;
+  let acBonus = 0, hpBonus = 0, dtBonus = 0, speedBonus = 0, mphBonus = 0;
+  let hpMult = 1, capMult = 1, dtOverride = null, extraCapTons = 0;
+  let upgCost = 0, fitCost = 0, fitWt = 0, wpnCost = 0, wpnWt = 0;
+
+  (s.upgrades || []).forEach(u => {
+    const id = typeof u === 'string' ? u : u.id;
+    const d = SHIP_UPGRADES_DATA.find(x => x.id === id); if (!d) return;
+    upgCost += d.cost;
+    if (d.acBonus) acBonus += d.acBonus;
+    if (d.hpBonus) hpBonus += d.hpBonus;
+    if (d.dtBonus) dtBonus += d.dtBonus;
+    if (d.speedBonus) speedBonus += d.speedBonus;
+    if (d.mphBonus) mphBonus += d.mphBonus;
+    if (d.hpMult) hpMult = Math.max(hpMult, d.hpMult);
+    if (d.capMult) capMult *= d.capMult;
+    if (d.dtOverride) dtOverride = Math.max(dtOverride || 0, d.dtOverride);
+    if (d.capBonusTons) extraCapTons += d.capBonusTons;
+  });
+
+  (s.weapons || []).forEach(w => {
+    const d = SHIP_WEAPONS_DATA.find(x => x.id === w.id); if (!d) return;
+    const cnt = Math.max(1, parseInt(w.count) || 1);
+    wpnWt += d.weight * cnt; wpnCost += d.cost * cnt;
+  });
+
+  (s.fittings || []).forEach(f => {
+    const id = typeof f === 'string' ? f : f.id;
+    const d = SHIP_FITTINGS_DATA.find(x => x.id === id); if (!d) return;
+    fitWt += d.weight; fitCost += d.cost;
+  });
+
+  const ac = sc.ac + acBonus;
+  const maxHp = Math.round((sc.hp + hpBonus) * hpMult);
+  const currentHp = Math.min(maxHp, Math.max(0, parseInt(s.currentHp) ?? maxHp));
+  const halfHp = Math.floor(maxHp * 0.5);
+  const dt = dtOverride ? Math.max(dtOverride, sc.dt + dtBonus) : (sc.dt + dtBonus);
+
+  const sailors = Math.max(0, parseInt(s.sailorCount) || 0);
+  const undercrewed = sc.minCrew > 0 && sailors < sc.minCrew;
+  let speed = Math.max(5, sc.speed + speedBonus);
+  let mph = Math.max(0.5, Math.round((sc.mph + mphBonus) * 10) / 10);
+  if (undercrewed) { speed = Math.floor(speed / 4); mph = Math.round((mph / 4) * 10) / 10; }
+  else if (currentHp <= halfHp) { speed = Math.floor(speed / 2); mph = Math.round((mph / 2) * 10) / 10; }
+
+  const sailorWage = sailors >= 20 ? 10 : (sailors >= 10 ? 5 : (sailors >= 1 ? 3 : 0));
+  const npcOfficers = (s.crewRoster || []).filter(c => c.isNpc).length;
+  const weeklyPay = sailorWage + npcOfficers * 5;
+
+  let cargoLbs = 0, cargoVal = 0;
+  (s.cargoItems || []).forEach(ci => {
+    cargoLbs += (parseFloat(ci.qty) || 0) * (parseFloat(ci.unitWeight) || 0);
+    cargoVal += (parseFloat(ci.qty) || 0) * (parseFloat(ci.unitValue) || 0);
+  });
+
+  const totalLoadLbs = wpnWt + fitWt + (s.timberLbs || 0) + ((s.powderKegs || 0) * 20) + cargoLbs;
+  const totalLoadTons = Math.round((totalLoadLbs / 2000) * 100) / 100;
+  const cargoCapTons = Math.round((sc.cargoTons * capMult + extraCapTons) * 100) / 100;
+  const totalCost = Math.round(sc.cost + wpnCost + fitCost + upgCost + Math.round((s.timberLbs || 0) / 10) + ((s.powderKegs || 0) * 250));
+
+  return { sc, ac, maxHp, currentHp, halfHp, dt, speed, mph, sailors, undercrewed, weeklyPay, totalLoadTons, cargoCapTons, cargoVal, totalCost };
+}
+
+function buildShipFromSpec({ archKey, facKey, hullKey, tier, cond, customName, customWeapons, customFittings, customUpgrades }) {
+  const arch = ARCHETYPES[archKey] || ARCHETYPES.pirate;
+  const resolvedFac = facKey === 'AUTO' ? arch.defFaction : facKey;
+  const fac = FACTIONS[resolvedFac] || FACTIONS.independent;
+  const classKey = hullKey === 'AUTO' ? randPick(arch.hulls) : hullKey;
+  const sc = SHIP_CLASSES[classKey];
+  const sRank = sizeRank(sc.size);
+
+  // Weapons
+  let weapons = customWeapons ? JSON.parse(JSON.stringify(customWeapons)) : [];
+  if (!customWeapons) {
+    const maxW = sRank === 1 ? 1 : (sRank === 2 ? Math.min(3, tier) : Math.min(5, tier + 1));
+    const compatW = SHIP_WEAPONS_DATA.filter(w => sizeRank(w.minSize) <= sRank);
+    const pool = [...arch.wpn.map(id => compatW.find(x => x.id === id)).filter(Boolean), ...compatW];
+    const used = new Set();
+    for (const w of pool) {
+      if (weapons.length >= maxW) break;
+      if (used.has(w.id)) continue;
+      used.add(w.id);
+      const cnt = (w.id === 'cannon' || w.id === 'amplified_cannon') ? Math.min(4, Math.max(1, tier - 1)) : 1;
+      weapons.push({ id: w.id, count: cnt });
+    }
+  }
+
+  // Fittings
+  let fittings = customFittings ? customFittings.map(id => ({ id })) : [];
+  if (!customFittings) {
+    const maxF = sRank === 1 ? 1 : (sRank === 2 ? Math.min(3, tier) : Math.min(5, tier + 1));
+    const compatF = SHIP_FITTINGS_DATA.filter(f => sizeRank(f.minSize) <= sRank);
+    const pool = [...arch.fit.map(id => compatF.find(x => x.id === id)).filter(Boolean), ...compatF];
+    const used = new Set();
+    for (const f of pool) {
+      if (fittings.length >= maxF) break;
+      if (used.has(f.id)) continue;
+      used.add(f.id);
+      fittings.push({ id: f.id });
+    }
+  }
+
+  // Upgrades
+  let upgrades = customUpgrades ? customUpgrades.map(id => ({ id })) : [];
+  if (!customUpgrades) {
+    const maxU = tier === 1 ? 1 : (tier === 2 ? 2 : (tier === 3 ? 3 : (tier === 4 ? 4 : 5)));
+    const pool = [...arch.upg.map(id => SHIP_UPGRADES_DATA.find(x => x.id === id)).filter(Boolean), ...SHIP_UPGRADES_DATA];
+    const used = new Set();
+    for (const u of pool) {
+      if (upgrades.length >= maxU) break;
+      if (used.has(u.id)) continue;
+      used.add(u.id);
+      upgrades.push({ id: u.id });
+    }
+  }
+
+  // Officers & Crew
+  const mkName = () => `${randPick(NPC_FIRST)} ${randPick(NPC_LAST)}`;
+  const bonusBase = 2 + tier * 2;
+  const roleKeys = tier === 1 ? ['captain','bosun'] : tier === 2 ? ['captain','bosun','quartermaster','cook'] : tier === 3 ? ['captain','first_mate','bosun','quartermaster','surgeon','cook'] : ['captain','first_mate','bosun','quartermaster','powder_monkey','surgeon','cook','marine'];
+  const crewRoster = roleKeys.map((rk, idx) => ({
+    name: idx === 0 ? `Capt. ${mkName()}` : mkName(),
+    classRace: `${randPick(NPC_RACE)} ${OFFICER_DEFINITIONS.find(o => o.key === rk).title}`,
+    roleKey: rk,
+    bonus: `+${bonusBase + (idx === 0 ? 1 : 0)}`,
+    isNpc: true
+  }));
+
+  // Cargo & Plunder
+  const cargoItems = CARGO_POOLS.common.slice(0, randInt(2, 3)).map((c, i) => ({
+    id: `cg-${i}`, name: c.name, cat: c.cat, loc: 'Lower Hold',
+    qty: randInt(2, 3 + tier), unitWeight: c.wt, unitValue: c.val, notes: c.notes
+  }));
+  const rarePool = CARGO_POOLS.rare.filter(r => r.minTier <= tier);
+  if (rarePool.length) {
+    const pick = randPick(rarePool);
+    cargoItems.unshift({ id: 'cg-rare', name: pick.name, cat: pick.cat, loc: 'Captain\'s Chest', qty: 1, unitWeight: pick.wt, unitValue: pick.val, notes: pick.notes });
+  }
+
+  const ship = {
+    vesselType: 'real_ship',
+    id: 'dm-ship-' + Date.now() + '-' + randInt(10, 99),
+    name: customName || randPick(arch.names),
+    fleetName: fac.name,
+    archetypeKey: archKey,
+    archetypeLabel: arch.label,
+    factionKey: resolvedFac,
+    tier,
+    classKey,
+    sailorCount: Math.max(sc.minCrew, sc.minCrew > 0 ? sc.minCrew : (tier * 3)),
+    morale: Math.min(6, tier - 1 + randInt(-1, 2)),
+    quality: Math.min(10, tier + randInt(0, 2)),
+    timberLbs: tier * 100,
+    powderKegs: weapons.some(w => w.id.includes('cannon')) ? tier * 2 : 0,
+    crewRoster,
+    weapons,
+    fittings,
+    upgrades,
+    customMods: [],
+    cargoItems,
+    factionDirective: fac.agenda,
+    sceneHook: randPick(arch.hooks),
+    activeDamage: null
+  };
+
+  const met = computeShipMetrics(ship);
+  if (cond === 'worn') ship.currentHp = Math.max(1, Math.floor(met.maxHp * 0.75));
+  else if (cond === 'damaged') { ship.currentHp = Math.max(1, Math.floor(met.maxHp * 0.45)); ship.activeDamage = randPick(DAMAGE_COMPLICATIONS); }
+  else ship.currentHp = met.maxHp;
+
+  return ship;
+}
+
+function generateEncounterShip() {
+  const archSel = document.getElementById('dial-archetype').value;
+  const facSel = document.getElementById('dial-faction').value;
+  const hullSel = document.getElementById('dial-hull').value;
+  const tierSel = document.getElementById('dial-tier').value;
+  const condSel = document.getElementById('dial-condition').value;
+
+  const archKey = archSel === 'RANDOM' ? randPick(Object.keys(ARCHETYPES)) : archSel;
+  const tier = tierSel === 'RANDOM' ? randInt(1, 5) : parseInt(tierSel, 10);
+
+  activeShip = buildShipFromSpec({ archKey, facKey: facSel, hullKey: hullSel, tier, cond: condSel });
+  renderEncounterCard();
+}
+
+function rerollHookOnly() {
+  if (!activeShip) return;
+  const arch = ARCHETYPES[activeShip.archetypeKey] || ARCHETYPES.pirate;
+  activeShip.sceneHook = randPick(arch.hooks);
+  renderEncounterCard();
+  showToast('Rolled a fresh High-Seas Scene Hook');
+}
+
+function adjustHp(delta) {
+  const met = computeShipMetrics();
+  activeShip.currentHp = Math.max(0, Math.min(met.maxHp, activeShip.currentHp + delta));
+  renderEncounterCard();
+}
+function repairFullHp() {
+  activeShip.currentHp = computeShipMetrics().maxHp;
+  activeShip.activeDamage = null;
+  renderEncounterCard();
+}
+
+// =========================================================================
+// RENDER LIVE DM ENCOUNTER CARD
+// =========================================================================
+function renderEncounterCard() {
+  if (!activeShip) return;
+  const s = activeShip, m = computeShipMetrics(s), sc = m.sc;
+  const roman = ['', 'Tier I', 'Tier II', 'Tier III', 'Tier IV', 'Tier V'];
+  const hpPct = Math.max(0, Math.min(100, Math.round((m.currentHp / m.maxHp) * 100)));
+
+  document.getElementById('encounter-output').innerHTML = `
+    <div class="enc-header">
+      <div>
+        <h2 class="enc-title">${esc(s.name)}</h2>
+        <div class="enc-sub">${sc.size} Vessel (${sc.name} · ${sc.dims}) &middot; ${esc(s.archetypeLabel)}</div>
+        <div class="enc-badges">
+          <span class="pill sky">${roman[s.tier || 2]}</span>
+          <span class="pill">${esc(s.fleetName)}</span>
+          <span class="pill teal">${sc.actions} Ship Action${sc.actions > 1 ? 's' : ''}</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button type="button" class="btn sm primary" onclick="generateEncounterShip()">&#8635; Re-Roll</button>
+        <button type="button" class="btn sm" onclick="rerollHookOnly()">&#127917; New Hook</button>
+        <button type="button" class="btn sm" style="--ws-accent:#f0bf6c;--ws-line:rgba(240,191,108,.4);" onclick="saveActiveToFleet()">&#128278; Save to Fleet</button>
+        <button type="button" class="btn sm" style="--ws-accent:#67d4c0;--ws-line:rgba(103,212,192,.4);" onclick="openJsonModal()">Export JSON</button>
+        <button type="button" class="btn sm primary" style="--ws-accent:#f0bf6c;" onclick="openPrintModal()">Print Sheet</button>
+      </div>
+    </div>
+
+    ${s.activeDamage ? `<div class="alert-strip"><strong>&#9888; Active Hull / Sea Complication:</strong> ${esc(s.activeDamage)}</div>` : ''}
+
+    <!-- 8-Metric Stat Strip -->
+    <div class="stat-strip">
+      <div class="stat-box"><div class="stat-lbl">Hull AC / DT</div><div class="stat-val">${m.ac} / DT ${m.dt}</div></div>
+      <div class="stat-box"><div class="stat-lbl">Hull HP</div><div class="stat-val rose">${m.currentHp}/${m.maxHp}</div></div>
+      <div class="stat-box"><div class="stat-lbl">Speed / Pace</div><div class="stat-val ok">${m.speed}ft / ${m.mph}mph</div></div>
+      <div class="stat-box"><div class="stat-lbl">Size / Act</div><div class="stat-val sky">${sc.size.slice(0,4)}. (${sc.actions})</div></div>
+      <div class="stat-box"><div class="stat-lbl">Crew / Pay</div><div class="stat-val ${m.undercrewed ? 'warn' : ''}">${m.sailors} / ${m.weeklyPay}gp</div></div>
+      <div class="stat-box"><div class="stat-lbl">Morale / Qual</div><div class="stat-val">${s.morale>=0?'+':''}${s.morale} / ${s.quality>=0?'+':''}${s.quality}</div></div>
+      <div class="stat-box"><div class="stat-lbl">Cargo Tons</div><div class="stat-val ${m.totalLoadTons > m.cargoCapTons ? 'warn' : ''}">${m.totalLoadTons.toFixed(1)}/${m.cargoCapTons.toFixed(1)}t</div></div>
+      <div class="stat-box"><div class="stat-lbl">Valuation</div><div class="stat-val">${m.totalCost.toLocaleString()} gp</div></div>
+    </div>
+
+    <!-- Ability Scores Strip -->
+    <div class="ability-strip">
+      <span><strong>STR</strong> ${fmtMod(sc.str)}</span>
+      <span><strong>DEX</strong> ${fmtMod(sc.dex)}</span>
+      <span><strong>CON</strong> ${fmtMod(sc.con)}</span>
+      <span><strong>INT / WIS / CHA</strong> 0 (-5)</span>
+      <span><strong>Timber:</strong> ${s.timberLbs} lbs · <strong>Kegs:</strong> ${s.powderKegs}</span>
+    </div>
+
+    <!-- Live Combat HP Tracker -->
+    <div class="hp-tracker">
+      <div class="hp-bar-outer">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#c8d9e6;">
+          <span>Live Hull Integrity (Speed halved at &le;${m.halfHp} HP)</span>
+          <span class="mono">${m.currentHp} / ${m.maxHp} HP (${hpPct}%)</span>
+        </div>
+        <div class="hp-track"><div class="hp-fill" style="width:${hpPct}%;"></div></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn sm" onclick="adjustHp(-25)">-25</button>
+        <button type="button" class="btn sm" onclick="adjustHp(-10)">-10</button>
+        <button type="button" class="btn sm" onclick="adjustHp(10)">+10</button>
+        <button type="button" class="btn sm primary" onclick="repairFullHp()">Full Repair</button>
+      </div>
+    </div>
+
+    <!-- Narrative Boxes -->
+    <div class="hooks-grid">
+      <div class="hook-box">
+        <h4>Faction Directive &amp; Agenda</h4>
+        <p>${esc(s.factionDirective)}</p>
+      </div>
+      <div class="hook-box scene">
+        <h4>Scene Hook &amp; Crew Motivation</h4>
+        <p>${esc(s.sceneHook)}</p>
+      </div>
+    </div>
+
+    <!-- 2-Column Details Grid -->
+    <div class="details-grid">
+      <div>
+        <div class="detail-block">
+          <h4>Mounted Ship Weapons (${(s.weapons || []).length})</h4>
+          ${(s.weapons || []).map(w => {
+            const d = SHIP_WEAPONS_DATA.find(x => x.id === w.id);
+            return d ? `<div class="item-row"><strong>${w.count}× ${d.name} (${d.location}):</strong> ${d.summary}</div>` : '';
+          }).join('') || '<div class="item-row" style="color:#8aa0b2;">No siege weapons mounted.</div>'}
+        </div>
+
+        <div class="detail-block">
+          <h4>Installed Fittings &amp; Shipyard Upgrades</h4>
+          ${(s.fittings || []).map(f => {
+            const d = SHIP_FITTINGS_DATA.find(x => x.id === (f.id || f));
+            return d ? `<div class="item-row"><strong style="color:#67d4c0;">[Fitting] ${d.name}:</strong> ${d.summary}</div>` : '';
+          }).join('')}
+          ${(s.upgrades || []).map(u => {
+            const d = SHIP_UPGRADES_DATA.find(x => x.id === (u.id || u));
+            return d ? `<div class="item-row"><strong style="color:#f0bf6c;">[${d.category}] ${d.name}:</strong> ${d.summary}</div>` : '';
+          }).join('')}
+        </div>
+      </div>
+
+      <div>
+        <div class="detail-block">
+          <h4>Officers &amp; Crew Roster (${(s.crewRoster || []).length} Officers · ${m.sailors} Sailors)</h4>
+          ${(s.crewRoster || []).map(c => {
+            const o = OFFICER_DEFINITIONS.find(x => x.key === c.roleKey) || OFFICER_DEFINITIONS[0];
+            return `<div class="crew-row"><span><strong>${esc(c.name)}</strong> <span style="color:#8aa0b2;">(${o.title})</span></span><span class="mono" style="color:#f0bf6c;">${esc(c.bonus)}</span></div><div class="crew-act">${o.actions}</div>`;
+          }).join('')}
+        </div>
+
+        <div class="detail-block">
+          <h4>Cargo, Plunder &amp; Contraband Manifest (${m.cargoVal.toLocaleString()} gp)</h4>
+          <div class="cargo-wrap">
+            <table class="cargo-table">
+              <thead><tr><th>Item</th><th>Qty</th><th>Total Wt</th><th>Value</th><th>Notes</th></tr></thead>
+              <tbody>
+                ${(s.cargoItems || []).map(ci => `
+                  <tr>
+                    <td><strong>${esc(ci.name)}</strong></td>
+                    <td class="mono">${ci.qty}</td>
+                    <td class="mono">${(ci.qty * ci.unitWeight).toLocaleString()} lb</td>
+                    <td class="mono" style="color:#e4b96f;">${(ci.qty * ci.unitValue).toLocaleString()} gp</td>
+                    <td style="color:#a9bac8;">${esc(ci.notes)}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// =========================================================================
+// FLEET & PRE-MADE SHIPS
+// =========================================================================
+function saveActiveToFleet() {
+  if (!activeShip) return;
+  const copy = JSON.parse(JSON.stringify(activeShip));
+  const idx = fleet.findIndex(x => x.id === copy.id);
+  if (idx >= 0) fleet[idx] = copy; else fleet.unshift(copy);
+  persistFleet(); renderFleetGrid();
+  showToast(`Saved "${copy.name}" to Encounter Fleet`);
+}
+function rollAndSaveFleet() { generateEncounterShip(); saveActiveToFleet(); }
+function loadFromFleet(id) {
+  const found = fleet.find(x => x.id === id); if (!found) return;
+  activeShip = JSON.parse(JSON.stringify(found));
+  renderEncounterCard(); switchBay('generator');
+  showToast(`Loaded "${activeShip.name}"`);
+}
+function deleteFromFleet(id) {
+  fleet = fleet.filter(x => x.id !== id);
+  persistFleet(); renderFleetGrid();
+  showToast('Removed ship from Encounter Fleet');
+}
+function renderFleetGrid() {
+  document.getElementById('fleet-badge').textContent = `Bay 02 · ${fleet.length} Saved`;
+  const grid = document.getElementById('fleet-grid');
+  if (!fleet.length) {
+    grid.innerHTML = '<div style="font-size:12px;color:#b9aa98;">No ships saved yet. Click "+ Roll & Save New" or save from Bay 01.</div>';
+    return;
+  }
+  grid.innerHTML = fleet.map(s => {
+    const m = computeShipMetrics(s);
+    return `
+      <div class="rig-card">
+        <div class="rig-meta">${m.sc.name} (${m.sc.size}) · AC ${m.ac} · HP ${m.currentHp}/${m.maxHp}</div>
+        <h4>${esc(s.name)}</h4>
+        <div class="rig-body">
+          <strong>Faction:</strong> ${esc(s.fleetName)}<br>
+          <span style="font-style:italic;color:#b9aa98;">${esc(s.sceneHook)}</span>
+        </div>
+        <div class="rig-actions">
+          <button type="button" class="btn primary sm" onclick="loadFromFleet('${s.id}')">Load into Card</button>
+          <button type="button" class="btn sm" onclick="activeShip=fleet.find(x=>x.id==='${s.id}'); openJsonModal();">Export JSON</button>
+          <button type="button" class="btn danger sm" onclick="deleteFromFleet('${s.id}')">Delete</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function deployPremade(pmId, saveOnly = false) {
+  const pm = PREMADE_SHIPS.find(x => x.id === pmId); if (!pm) return;
+  const ship = buildShipFromSpec({
+    archKey: pm.archetype, facKey: pm.faction, hullKey: pm.hull, tier: pm.tier, cond: 'fresh',
+    customName: pm.name, customWeapons: pm.weapons, customFittings: pm.fittings, customUpgrades: pm.upgrades
+  });
+  if (saveOnly) {
+    fleet.unshift(ship); persistFleet(); renderFleetGrid();
+    showToast(`Saved "${ship.name}" to Encounter Fleet`);
+  } else {
+    activeShip = ship; renderEncounterCard(); switchBay('generator');
+    showToast(`Loaded "${ship.name}" into Generator`);
+  }
+}
+
+function renderPremadeGrid() {
+  document.getElementById('bay3-ships').innerHTML = PREMADE_SHIPS.map(pm => {
+    const sc = SHIP_CLASSES[pm.hull];
+    return `
+      <div class="rig-card premade">
+        <div class="rig-meta">${sc.name} (${sc.size}) · ${FACTIONS[pm.faction].name}</div>
+        <h4>${esc(pm.name)}</h4>
+        <div class="mono" style="font-size:10px;color:#f4c6d5;">AC ${sc.ac} · HP ${sc.hp} (DT ${sc.dt}) · ${sc.speed} ft · Tier ${pm.tier}</div>
+        <div class="rig-body">${esc(pm.lore)}</div>
+        <div class="rig-actions">
+          <button type="button" class="btn primary sm" onclick="deployPremade('${pm.id}', false)">Load into Generator</button>
+          <button type="button" class="btn sm" onclick="deployPremade('${pm.id}', true)">+ Save to Fleet</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// =========================================================================
+// PRINTABLE A4 ENCOUNTER SHEET & JSON MODAL
+// =========================================================================
+function openPrintModal() {
+  if (!activeShip) return;
+  const s = activeShip, m = computeShipMetrics(s), sc = m.sc;
+  document.getElementById('print-sheet-content').innerHTML = `
+    <div class="a4-sheet">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:grid;grid-template-columns:1.1fr 2.2fr;gap:8px;border-bottom:2px solid #0c2340;padding-bottom:6px;">
+          <div style="background:#0c2340;color:#f0f9ff;padding:8px 10px;border-radius:3px;">
+            <div style="font-size:7.5px;letter-spacing:.16em;text-transform:uppercase;color:#7dd3fc;">DM's Ship Forge</div>
+            <div class="cinzel" style="font-size:16px;font-weight:800;letter-spacing:.08em;">ENCOUNTER SHEET</div>
+            <div style="font-size:7.5px;color:#2dd4bf;margin-top:2px;">${sc.size} &bull; ${sc.actions} SHIP ACTIONS</div>
+          </div>
+          <div style="display:grid;grid-template-columns:2fr 1.2fr;gap:5px;">
+            <div class="a4-box" style="padding:4px 7px;"><div class="a4-lbl">Vessel Name</div><div class="cinzel" style="font-size:13px;font-weight:700;">${esc(s.name)}</div></div>
+            <div class="a4-box" style="padding:4px 7px;"><div class="a4-lbl">Hull Class</div><div class="cinzel" style="font-size:11px;font-weight:700;color:#0284c7;">${sc.name} (${sc.dims})</div></div>
+            <div class="a4-box" style="padding:4px 7px;"><div class="a4-lbl">Faction / Flag</div><div style="font-size:10.5px;font-weight:600;">${esc(s.fleetName)}</div></div>
+            <div class="a4-box" style="padding:4px 7px;"><div class="a4-lbl">Valuation / Plunder</div><div class="mono" style="font-size:9.5px;font-weight:700;">${m.totalCost.toLocaleString()} gp / ${m.cargoVal.toLocaleString()} gp</div></div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;">
+          <div class="a4-box" style="padding:5px;background:#d7ebf7;"><div class="a4-lbl">AC / DT</div><div class="mono" style="font-size:14px;font-weight:700;">${m.ac} / DT ${m.dt}</div></div>
+          <div class="a4-box" style="padding:5px;"><div class="a4-lbl">Hull HP</div><div class="mono" style="font-size:14px;font-weight:700;color:#e11d48;">${m.currentHp} / ${m.maxHp}</div></div>
+          <div class="a4-box" style="padding:5px;"><div class="a4-lbl">Speed / Pace</div><div class="mono" style="font-size:12px;font-weight:700;color:#0284c7;">${m.speed}ft / ${m.mph}mph</div></div>
+          <div class="a4-box" style="padding:5px;"><div class="a4-lbl">Morale / Quality</div><div class="mono" style="font-size:12px;font-weight:700;">${s.morale>=0?'+':''}${s.morale} / ${s.quality>=0?'+':''}${s.quality}</div></div>
+        </div>
+
+        <div class="a4-box" style="padding:6px 8px;font-size:8.5px;line-height:1.45;">
+          <div><strong>Faction Directive:</strong> ${esc(s.factionDirective)}</div>
+          <div style="margin-top:3px;"><strong>Scene Hook:</strong> ${esc(s.sceneHook)}</div>
+          ${s.activeDamage ? `<div style="margin-top:3px;color:#e11d48;"><strong>Active Complication:</strong> ${esc(s.activeDamage)}</div>` : ''}
+        </div>
+
+        <div class="a4-box" style="overflow:hidden;">
+          <div class="a4-bar"><span>Mounted Weapons, Fittings &amp; Upgrades</span><span>Rules</span></div>
+          <table class="a4-table">
+            <tbody>
+              ${(s.weapons || []).map(w => { const d = SHIP_WEAPONS_DATA.find(x => x.id === w.id); return `<tr><td style="width:28%;font-weight:700;">${w.count}x ${d.name}</td><td>${d.summary}</td></tr>`; }).join('')}
+              ${(s.fittings || []).map(f => { const d = SHIP_FITTINGS_DATA.find(x => x.id === (f.id || f)); return `<tr><td style="font-weight:700;color:#0f766e;">${d.name}</td><td>${d.summary}</td></tr>`; }).join('')}
+              ${(s.upgrades || []).map(u => { const d = SHIP_UPGRADES_DATA.find(x => x.id === (u.id || u)); return `<tr><td style="font-weight:700;color:#0284c7;">${d.name}</td><td>${d.summary}</td></tr>`; }).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="a4-box" style="overflow:hidden;">
+          <div class="a4-bar"><span>Officers &amp; Crew (${m.sailors} Sailors · ${m.weeklyPay} gp/wk)</span><span>Officer Actions</span></div>
+          <table class="a4-table">
+            <tbody>
+              ${(s.crewRoster || []).map(c => { const o = OFFICER_DEFINITIONS.find(x => x.key === c.roleKey) || OFFICER_DEFINITIONS[0]; return `<tr><td style="width:26%;font-weight:700;">${esc(c.name)} (${o.title})</td><td class="mono" style="width:36px;text-align:center;font-weight:700;">${esc(c.bonus)}</td><td>${o.actions}</td></tr>`; }).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="a4-box" style="overflow:hidden;">
+          <div class="a4-bar"><span>Cargo, Plunder &amp; Contraband</span><span>${m.totalLoadTons.toFixed(1)} / ${m.cargoCapTons.toFixed(1)} Tons · ${m.cargoVal.toLocaleString()} gp</span></div>
+          <table class="a4-table">
+            <thead><tr><th>Item</th><th style="width:30px;">Qty</th><th style="width:55px;">Wt</th><th style="width:55px;">Value</th><th>Notes</th></tr></thead>
+            <tbody>
+              ${(s.cargoItems || []).map(ci => `<tr><td style="font-weight:700;">${esc(ci.name)}</td><td class="mono">${ci.qty}</td><td class="mono">${(ci.qty*ci.unitWeight).toLocaleString()} lb</td><td class="mono">${(ci.qty*ci.unitValue).toLocaleString()} gp</td><td>${esc(ci.notes)}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid #0c2340;padding-top:4px;font-size:7.5px;color:#3b586e;display:flex;justify-content:space-between;">
+        <span><strong>Nexus Chronicles</strong> &bull; DM's Ship Forge Encounter Sheet</span><span>STR ${fmtMod(sc.str)} · DEX ${fmtMod(sc.dex)} · CON ${fmtMod(sc.con)}</span>
+      </div>
+    </div>`;
+  document.getElementById('print-modal').classList.remove('hidden');
+}
+function closePrintModal() { document.getElementById('print-modal').classList.add('hidden'); }
+
+function openJsonModal() {
+  document.getElementById('json-text').value = JSON.stringify(activeShip, null, 2);
+  document.getElementById('json-modal').classList.remove('hidden');
+}
+function closeJsonModal() { document.getElementById('json-modal').classList.add('hidden'); }
+function copyJson() {
+  const t = document.getElementById('json-text'); t.select(); document.execCommand('copy');
+  showToast('Copied Encounter Ship JSON to clipboard');
+}
+function importJson() {
+  try {
+    const parsed = JSON.parse(document.getElementById('json-text').value);
+    if (!parsed.name || !SHIP_CLASSES[parsed.classKey]) throw new Error('Invalid');
+    activeShip = parsed;
+    renderEncounterCard(); closeJsonModal(); switchBay('generator');
+    showToast(`Loaded "${parsed.name}" from JSON`);
+  } catch (e) { showToast('Invalid Ship JSON format'); }
+}
+
+// Populate Hull Class dropdown & Boot
+window.onload = function () {
+  const hullSel = document.getElementById('dial-hull');
+  Object.keys(SHIP_CLASSES).forEach(k => {
+    const sc = SHIP_CLASSES[k];
+    const opt = document.createElement('option');
+    opt.value = k;
+    opt.textContent = `${sc.name} (${sc.size}, ${sc.dims})`;
+    hullSel.appendChild(opt);
+  });
+  generateEncounterShip();
+  renderFleetGrid();
+  renderPremadeGrid();
+};
+</script>
+
+<script>
+(() => {
+  const nav = document.querySelector('nav.top-nav, header.top-nav');
+  if (!nav) return;
+  const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 12);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+</script>
+
+</body>
+</html>

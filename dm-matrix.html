@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0c1019" />
+<title>Relationship Matrix — Nexus Chronicles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #09120e;
+    --panel: #101f18;
+    --panel2: #15281f;
+    --ink: #f0f5ee;
+    --muted: #9eb8a8;
+    --dim: #6c8777;
+    --gold: #d9b978;
+    --gold2: #f0d8a4;
+    --violet: #a3e635;
+    --violet-soft: rgba(132, 204, 22, 0.14);
+    --violet-line: rgba(163, 230, 53, 0.38);
+    --sky: #5eead4;
+    --sky-line: rgba(94, 234, 212, 0.34);
+    --rose: #f48fb1;
+    --rose-line: rgba(244, 143, 177, 0.36);
+    --emerald: #4ade80;
+    --amber: #fcd34d;
+    --line: rgba(132, 204, 22, 0.24);
+    --line-soft: rgba(255, 255, 255, 0.09);
+    --font-display: 'Cinzel', Georgia, serif;
+    --font-body: 'Manrope', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 50% 6%, rgba(132, 204, 22, 0.20), transparent 48%),
+      radial-gradient(ellipse at 14% 76%, rgba(16, 185, 129, 0.22), transparent 44%),
+      radial-gradient(ellipse at 86% 66%, rgba(34, 197, 94, 0.15), transparent 40%),
+      linear-gradient(180deg, #0e2017 0%, #09120e 60%, #060b08 100%);
+  }
+  #starfield {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.85;
+  }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #080b12; }
+  ::-webkit-scrollbar-thumb { background: rgba(217, 185, 120, 0.3); border-radius: 3px; }
+
+  /* Persistent Sticky Darkened Top Navigation Bar */
+  header.top-nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: 76px;
+    min-height: 76px;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: rgba(9, 18, 14, 0.90);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(217, 185, 120, 0.16);
+    transition: background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  header.top-nav.is-scrolled {
+    background: rgba(6, 12, 9, 0.97);
+    border-bottom-color: rgba(217, 185, 120, 0.30);
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.6);
+  }
+  .nav-brand {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    color: #f0d8a4;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  .nav-brand:hover { color: #fff3d6; }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+  .nav-link {
+    background: none;
+    border: none;
+    padding: 6px 0;
+    font-family: var(--font-body);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #a8b2c5;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.2s ease;
+  }
+  .nav-link:hover, .nav-link.active { color: #f2cf97; }
+  .nav-link.active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, #e4b96f, transparent);
+  }
+
+  /* Main Container & Views */
+  main.app-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 28px 28px 80px;
+  }
+  .view-section { display: none; animation: fadeIn 0.22s ease; }
+  .view-section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    max-width: 780px;
+    margin: 28px auto 34px;
+  }
+  .sigil-mark {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    border: 1px solid var(--violet-line);
+    margin: 0 auto 20px;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle, rgba(132, 204, 22, 0.22), rgba(10, 22, 16, 0.88) 70%);
+    box-shadow: 0 0 38px rgba(74, 222, 128, 0.22), inset 0 0 18px rgba(163, 230, 53, 0.14);
+  }
+  .sigil-mark svg { width: 38px; height: 38px; }
+  .eyebrow {
+    font-family: var(--font-display);
+    font-size: 10px;
+    letter-spacing: 0.30em;
+    text-transform: uppercase;
+    color: var(--violet);
+    margin-bottom: 10px;
+  }
+  .eyebrow.gold { color: var(--gold2); }
+  .eyebrow.sky { color: var(--sky); }
+  .eyebrow.rose { color: var(--rose); }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(34px, 5.4vw, 58px);
+    letter-spacing: 0.08em;
+    color: #f6f1e7;
+    margin-bottom: 10px;
+    text-shadow: 0 8px 36px rgba(167, 139, 250, 0.18);
+  }
+  .hero-tagline {
+    font-family: var(--font-display);
+    font-size: 13px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold2);
+    margin-bottom: 16px;
+  }
+  .hero-intro {
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.85;
+    max-width: 650px;
+    margin: 0 auto;
+  }
+  .divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin: 26px auto 28px;
+    max-width: 480px;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .divider::before, .divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(217, 185, 120, 0.5), transparent);
+  }
+
+  /* 3-1 Portal Cards Grid */
+  .portal-grid-3-1 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+  .portal-card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 255px;
+    padding: 24px 22px 20px;
+    text-align: left;
+    color: inherit;
+    border: 1px solid var(--card-border, var(--line));
+    background: var(--card-bg, linear-gradient(145deg, rgba(26, 35, 54, 0.95), rgba(14, 19, 31, 0.98)));
+    cursor: pointer;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  }
+  .portal-card::after {
+    content: "";
+    position: absolute;
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    right: -68px;
+    top: -68px;
+    border: 1px solid var(--card-ring, rgba(217, 185, 120, 0.16));
+    box-shadow: 0 0 0 16px var(--card-soft, rgba(217, 185, 120, 0.03));
+    pointer-events: none;
+  }
+  .portal-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--card-accent, var(--gold2));
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42), 0 0 28px var(--card-glow, rgba(217, 185, 120, 0.14));
+  }
+  .portal-card.violet {
+    --card-accent: #a3e635;
+    --card-border: rgba(163, 230, 53, 0.36);
+    --card-ring: rgba(163, 230, 53, 0.22);
+    --card-soft: rgba(132, 204, 22, 0.12);
+    --card-glow: rgba(132, 204, 22, 0.22);
+    --card-bg: linear-gradient(145deg, rgba(24, 48, 28, 0.96), rgba(11, 20, 15, 0.99));
+  }
+  .portal-card.gold {
+    --card-accent: #f0d8a4;
+    --card-border: rgba(217, 185, 120, 0.34);
+    --card-ring: rgba(217, 185, 120, 0.22);
+    --card-soft: rgba(217, 185, 120, 0.11);
+    --card-glow: rgba(217, 185, 120, 0.18);
+    --card-bg: linear-gradient(145deg, rgba(52, 40, 24, 0.96), rgba(20, 19, 24, 0.99));
+  }
+  .portal-card.rose {
+    --card-accent: #f48fb1;
+    --card-border: rgba(244, 143, 177, 0.34);
+    --card-ring: rgba(244, 143, 177, 0.22);
+    --card-soft: rgba(244, 143, 177, 0.12);
+    --card-glow: rgba(244, 143, 177, 0.18);
+    --card-bg: linear-gradient(145deg, rgba(56, 26, 42, 0.96), rgba(19, 17, 28, 0.99));
+  }
+  .portal-card.sky-full {
+    grid-column: 1 / -1;
+    min-height: 190px;
+    --card-accent: #5eead4;
+    --card-border: rgba(94, 234, 212, 0.34);
+    --card-ring: rgba(94, 234, 212, 0.22);
+    --card-soft: rgba(20, 184, 166, 0.12);
+    --card-glow: rgba(20, 184, 166, 0.20);
+    --card-bg: linear-gradient(145deg, rgba(16, 48, 42, 0.96), rgba(10, 21, 18, 0.99));
+  }
+  .portal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .icon-box {
+    width: 46px;
+    height: 46px;
+    border: 1px solid var(--card-border);
+    background: var(--card-soft);
+    color: var(--card-accent);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .icon-box svg {
+    width: 23px;
+    height: 23px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .portal-tag {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--card-accent);
+    padding: 4px 8px;
+    border: 1px solid var(--card-border);
+    background: rgba(8, 11, 18, 0.55);
+  }
+  .portal-card h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 19px;
+    letter-spacing: 0.05em;
+    color: #f8f4ec;
+    margin-bottom: 8px;
+  }
+  .portal-card p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .chip {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 3px 8px;
+    border: 1px solid var(--card-border);
+    background: rgba(8, 11, 18, 0.55);
+    color: var(--card-accent);
+  }
+  .portal-foot {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--card-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--card-accent);
+  }
+
+  /* Tier Legend Strip */
+  .panel-box {
+    border: 1px solid var(--line);
+    background: linear-gradient(145deg, rgba(18, 34, 26, 0.94), rgba(10, 19, 14, 0.98));
+    padding: 20px 22px;
+    margin-bottom: 20px;
+  }
+  .tier-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .tier-card {
+    padding: 10px 9px;
+    border: 1px solid var(--line-soft);
+    background: rgba(8, 11, 18, 0.65);
+    font-size: 11px;
+  }
+  .tier-score { font-family: var(--font-mono); font-weight: 700; font-size: 11.5px; }
+  .tier-name { font-weight: 700; margin-top: 2px; color: var(--ink); }
+  .tier-mod { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  /* Wing Header & Buttons */
+  .wing-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .wing-title-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .wing-title-group h2 {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 13px;
+    border: 1px solid var(--line);
+    background: rgba(18, 24, 38, 0.85);
+    color: var(--gold2);
+    font-family: var(--font-body);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  }
+  .btn:hover { background: rgba(217, 185, 120, 0.14); border-color: var(--gold2); color: #fff; }
+  .btn.primary { background: var(--gold); color: #12151f; border-color: var(--gold2); font-weight: 700; }
+  .btn.primary:hover { background: var(--gold2); color: #0c1019; }
+  .btn.violet { border-color: var(--violet-line); color: var(--violet); background: rgba(167, 139, 250, 0.10); }
+  .btn.violet:hover { background: rgba(167, 139, 250, 0.22); color: #fff; }
+  .btn.rose { border-color: var(--rose-line); color: var(--rose); background: rgba(244, 143, 177, 0.08); }
+  .btn.rose:hover { background: rgba(244, 143, 177, 0.22); color: #fff; }
+  .btn.sm { padding: 5px 9px; font-size: 9.5px; }
+
+  input[type="text"], input[type="number"], select, textarea {
+    background: #0a0e17;
+    border: 1px solid rgba(217, 185, 120, 0.25);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    padding: 7px 10px;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--gold2); }
+
+  /* Sub-tabs */
+  .sub-tabs {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    background: #0b0f19;
+    padding: 3px;
+    gap: 4px;
+  }
+  .sub-tab {
+    padding: 7px 14px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .sub-tab.active { background: var(--gold); color: #0c1019; }
+
+  /* Cards & Grids */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .sub-card {
+    border: 1px solid var(--line-soft);
+    background: rgba(10, 14, 23, 0.85);
+    padding: 14px;
+  }
+  .badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border: 1px solid var(--line);
+    background: rgba(217, 185, 120, 0.10);
+    color: var(--gold2);
+  }
+  .badge.violet { border-color: var(--violet-line); background: var(--violet-soft); color: var(--violet); }
+  .badge.emerald { border-color: rgba(110, 231, 183, 0.35); background: rgba(110, 231, 183, 0.12); color: var(--emerald); }
+  .badge.rose { border-color: var(--rose-line); background: rgba(244, 143, 177, 0.12); color: var(--rose); }
+
+  /* Matrix Table */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); background: rgba(10, 14, 23, 0.9); }
+  table.matrix-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.matrix-tbl th, table.matrix-tbl td { padding: 10px 12px; border-bottom: 1px solid var(--line-soft); }
+  table.matrix-tbl thead th {
+    background: #121828;
+    font-family: var(--font-display);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold2);
+    border-bottom: 1px solid var(--line);
+  }
+  .sticky-col { position: sticky; left: 0; z-index: 5; background: #101522; border-right: 1px solid var(--line-soft); min-width: 240px; }
+  .cell-box {
+    border: 1px solid var(--line-soft);
+    padding: 7px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.14s ease;
+    min-width: 118px;
+  }
+  .cell-box:hover { transform: scale(1.03); }
+  .cell-controls { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .step-btn {
+    width: 21px; height: 21px; border: 1px solid rgba(255,255,255,0.16); background: rgba(0,0,0,0.35);
+    color: #fff; font-family: var(--font-mono); font-weight: 700; cursor: pointer; line-height: 1;
+  }
+  .step-btn:hover { background: var(--gold); color: #0c1019; }
+
+  /* Filter Bar */
+  .filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 100; background: rgba(5, 8, 14, 0.84);
+    backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 18px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
+    background: #131a29; border: 1px solid var(--gold); padding: 20px 22px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.75);
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--line);
+  }
+  .modal-head h3 { font-family: var(--font-display); font-size: 16px; color: var(--gold2); }
+  .field { margin-bottom: 11px; }
+  .field label { display: block; font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .field input, .field select, .field textarea { width: 100%; }
+
+  /* Toast */
+  #toast {
+    position: fixed; left: 22px; bottom: 22px; z-index: 150;
+    padding: 11px 16px; border: 1px solid var(--gold); background: rgba(14, 19, 31, 0.96);
+    color: var(--gold2); font-family: var(--font-display); font-size: 11.5px; letter-spacing: 0.06em;
+    opacity: 0; transform: translateY(14px); pointer-events: none; transition: all 0.2s ease;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+
+  footer.site-footer {
+    text-align: center;
+    padding-top: 22px;
+    margin-top: 32px;
+    border-top: 1px solid var(--line-soft);
+    color: var(--dim);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  footer.site-footer strong { font-family: var(--font-display); color: var(--gold); font-weight: 500; }
+
+  @media (max-width: 960px) {
+    .portal-grid-3-1, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .tier-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<canvas id="starfield" aria-hidden="true"></canvas>
+
+<header class="top-nav">
+  <a href="index.html" class="nav-brand">NEXUS CHRONICLES</a>
+  <nav class="nav-links">
+    <a href="dm-lair.html" class="nav-link">Dungeon Master's Lair</a>
+    <button type="button" id="nav-btn-home" class="nav-link active" onclick="switchView('landing')">Relationship Matrix</button>
+  </nav>
+</header>
+
+<main class="app-shell">
+  <!-- ======================================================================
+       LANDING PAGE (3-1 LAYOUT: MATRIX, NOBILITIES, FACTIONS / CAMPAIGN)
+       ====================================================================== -->
+  <section id="view-landing" class="view-section active">
+    <div class="hero">
+      <div class="sigil-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#a3e635" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8.5 6.5L10 4l2 2 2-2 1.5 2.5H8.5z" stroke="#f0d8a4" fill="rgba(240,216,164,0.22)" />
+          <circle cx="12" cy="11.5" r="2.2" fill="rgba(163,230,53,0.25)" />
+          <circle cx="5" cy="18.5" r="2.2" />
+          <circle cx="19" cy="18.5" r="2.2" />
+          <line x1="10.2" y1="13" x2="6.6" y2="16.8" />
+          <line x1="13.8" y1="13" x2="17.4" y2="16.8" />
+          <line x1="7.2" y1="18.5" x2="16.8" y2="18.5" opacity="0.65" />
+        </svg>
+      </div>
+      <div class="eyebrow">Dungeon Master's Lair · Diplomacy &amp; Standing Ledger</div>
+      <h1>RELATIONSHIP MATRIX</h1>
+      <div class="hero-tagline">Track every bond, noble house, and faction ripple across your realm.</div>
+      <p class="hero-intro">
+        Measure how every named NPC, Noble House, and Faction reacts to each Player Character on a <strong>-10 (Sworn Nemesis)</strong> to <strong>+10 (Sworn Bond)</strong> scale — with automatic social DC modifiers, regional peerage ledgers, faction ripples, and campaign faction tracking.
+      </p>
+    </div>
+
+    <div class="divider">Choose your ledger</div>
+
+    <!-- 3-1 Portal Cards -->
+    <div class="portal-grid-3-1">
+      <button type="button" class="portal-card violet" onclick="switchView('matrix')">
+        <div class="portal-top">
+          <div class="icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          </div>
+          <span class="portal-tag">01 · -10 to +10</span>
+        </div>
+        <h2>RELATIONSHIP MATRIX</h2>
+        <p>Standing Overview of Staunchest Allies, Hostile Rivals &amp; Recent Shifts alongside the full interactive PC &times; NPC affinity grid and memory logs.</p>
+        <div class="chip-row">
+          <span class="chip">Allies &amp; Rivals</span>
+          <span class="chip">Memory Logs</span>
+          <span class="chip">Player Visibility</span>
+        </div>
+        <div class="portal-foot"><span>Open Matrix</span><span>&rarr;</span></div>
+      </button>
+
+      <button type="button" class="portal-card gold" onclick="switchView('nobilities')">
+        <div class="portal-top">
+          <div class="icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3 18l2-10 4.5 4L12 5l2.5 7L19 8l2 10H3z"/><line x1="3" y1="21" x2="21" y2="21"/></svg>
+          </div>
+          <span class="portal-tag">02 · Ranks 1–10</span>
+        </div>
+        <h2>NOBILITIES</h2>
+        <p>Browse known and available Noble Houses by Region, inspect Kingdom &amp; Holy Empire peerage ranks, honorary titles, retainers, and the Noble Law Codex.</p>
+        <div class="chip-row">
+          <span class="chip">Regional Peerage</span>
+          <span class="chip">Kingdom &amp; Empire</span>
+          <span class="chip">Law Codex</span>
+        </div>
+        <div class="portal-foot"><span>Open Nobilities</span><span>&rarr;</span></div>
+      </button>
+
+      <button type="button" class="portal-card rose" onclick="switchView('factions')">
+        <div class="portal-top">
+          <div class="icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+          </div>
+          <span class="portal-tag">03 · World Powers</span>
+        </div>
+        <h2>FACTIONS</h2>
+        <p>Directory of found and available syndicates, orders, and courts in the world — with member standings, player visibility toggles, and bulk &plusmn;1 ripples.</p>
+        <div class="chip-row">
+          <span class="chip">Member Roster</span>
+          <span class="chip">Bulk &plusmn;1 Ripple</span>
+          <span class="chip">Visibility</span>
+        </div>
+        <div class="portal-foot"><span>Open Factions</span><span>&rarr;</span></div>
+      </button>
+
+      <button type="button" class="portal-card sky-full" onclick="switchView('campaign')">
+        <div class="portal-top">
+          <div class="icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+          </div>
+          <span class="portal-tag">04 · Campaign Directory</span>
+        </div>
+        <h2>CAMPAIGN &amp; ACTIVE FACTIONS</h2>
+        <p>Manage your campaigns, track which Factions are active or available in the current campaign, organize Party PCs and Named NPCs, and export Full DM or Filtered Player JSON.</p>
+        <div class="chip-row">
+          <span class="chip">Active Campaign: <strong id="land-camp-name">—</strong></span>
+          <span class="chip">Campaign Factions: <strong id="land-fac-count">0</strong></span>
+          <span class="chip">Party PCs: <strong id="land-pc-count">0</strong></span>
+          <span class="chip">Named NPCs: <strong id="land-npc-count">0</strong></span>
+        </div>
+        <div class="portal-foot"><span>Manage Campaign &amp; Factions</span><span>&rarr;</span></div>
+      </button>
+    </div>
+
+    <!-- Favorability Tier Reference -->
+    <div class="panel-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div class="eyebrow gold" style="margin:0;">Favorability Tiers &amp; Automatic Social Check Modifiers</div>
+        <span style="font-size:11px; color:var(--muted);">Applied automatically in the Matrix &amp; Party Standing column</span>
+      </div>
+      <div class="tier-grid">
+        <div class="tier-card" style="border-color:rgba(220,38,38,0.45);"><div class="tier-score" style="color:#fca5a5;">-10 to -8</div><div class="tier-name">Sworn Nemesis</div><div class="tier-mod">Hostile on sight · +5 DC / Disadv.</div></div>
+        <div class="tier-card" style="border-color:rgba(244,63,94,0.4);"><div class="tier-score" style="color:#fda4af;">-7 to -4</div><div class="tier-name">Hostile Rival</div><div class="tier-mod">Refuses aid · +3 DC · +50% prices</div></div>
+        <div class="tier-card" style="border-color:rgba(245,158,11,0.4);"><div class="tier-score" style="color:#fcd34d;">-3 to -1</div><div class="tier-name">Cold / Wary</div><div class="tier-mod">Suspicious · +1 DC · Upfront coin</div></div>
+        <div class="tier-card"><div class="tier-score" style="color:var(--muted);">0</div><div class="tier-name">Neutral</div><div class="tier-mod">Transactional · Standard DC (+0)</div></div>
+        <div class="tier-card" style="border-color:rgba(56,189,248,0.4);"><div class="tier-score" style="color:#7dd3fc;">+1 to +3</div><div class="tier-name">Cordial / Warm</div><div class="tier-mod">Shares rumors · -1 DC · -10% prices</div></div>
+        <div class="tier-card" style="border-color:rgba(52,211,153,0.4);"><div class="tier-score" style="color:#6ee7b7;">+4 to +7</div><div class="tier-name">Trusted Ally</div><div class="tier-mod">Offers shelter · -3 DC · Insider leads</div></div>
+        <div class="tier-card" style="border-color:rgba(167,139,250,0.5);"><div class="tier-score" style="color:#c4a7f5;">+8 to +10</div><div class="tier-name">Sworn Bond</div><div class="tier-mod">Ride-or-die · -5 DC / Advantage</div></div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <strong>NEXUS CHRONICLES</strong> &nbsp;&middot;&nbsp; RELATIONSHIP MATRIX &nbsp;&middot;&nbsp; DUNGEON MASTER'S LAIR
+    </footer>
+  </section>
+
+  <!-- ======================================================================
+       VIEW 1: RELATIONSHIP MATRIX
+       ====================================================================== -->
+  <section id="view-matrix" class="view-section">
+    <div class="wing-header">
+      <div class="wing-title-group">
+        <button type="button" class="btn sm" onclick="switchView('landing')">&larr; Back</button>
+        <div>
+          <div class="eyebrow">Module 01 · Affinity &amp; Memory Ledger</div>
+          <h2>RELATIONSHIP MATRIX</h2>
+        </div>
+      </div>
+      <div class="btn-row">
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:11px; color:var(--muted); border:1px solid var(--line); padding:4px 8px; background:#0b0f19;">
+          <span>Session #</span>
+          <input id="active-session-num" type="number" min="1" max="999" value="1" onchange="updateSessionNum(this.value)" style="width:52px; padding:2px 4px; text-align:center; font-family:var(--font-mono);" />
+        </label>
+        <button type="button" class="btn primary sm" onclick="openNpcModal()">+ NPC Row</button>
+        <button type="button" class="btn sm" onclick="openPcModal()">+ PC Column</button>
+        <button type="button" class="btn violet sm" onclick="openJsonModal()">JSON / Player Export</button>
+      </div>
+    </div>
+
+    <div class="panel-box" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding:12px 16px;">
+      <div class="sub-tabs">
+        <button type="button" id="m-tab-overview" class="sub-tab active" onclick="switchMatrixSub('overview')">Standing Overview</button>
+        <button type="button" id="m-tab-grid" class="sub-tab" onclick="switchMatrixSub('grid')">Full Affinity Grid (-10 to +10)</button>
+      </div>
+      <span id="matrix-camp-pill" class="badge violet">Campaign</span>
+    </div>
+
+    <div id="matrix-overview-pane">
+      <div id="matrix-highlights-grid" class="grid-3"></div>
+    </div>
+
+    <div id="matrix-grid-pane" style="display:none;">
+      <div class="filter-bar">
+        <input id="matrix-search" type="text" placeholder="Search NPC, title, location, or secret..." oninput="renderMatrixGrid()" style="flex:1; min-width:190px;" />
+        <select id="matrix-faction-filter" onchange="renderMatrixGrid()"><option value="ALL">Faction: All</option></select>
+        <select id="matrix-standing-filter" onchange="renderMatrixGrid()">
+          <option value="ALL">Standing: All</option>
+          <option value="ALLY">Allies (+4 to +10)</option>
+          <option value="WARM">Warm (+1 to +3)</option>
+          <option value="NEUTRAL">Neutral (0)</option>
+          <option value="HOSTILE">Wary &amp; Hostile (-1 to -10)</option>
+        </select>
+        <select id="matrix-sort-by" onchange="renderMatrixGrid()">
+          <option value="DEFAULT">Sort: Default</option>
+          <option value="HIGH_LOW">Highest Standing</option>
+          <option value="LOW_HIGH">Lowest / Hostile</option>
+          <option value="NAME">Name (A–Z)</option>
+        </select>
+        <select id="matrix-visibility-filter" onchange="renderMatrixGrid()">
+          <option value="ALL">Visibility: All</option>
+          <option value="VISIBLE">Shown to Players</option>
+          <option value="HIDDEN">Hidden from Players</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table class="matrix-tbl">
+          <thead id="matrix-table-head"></thead>
+          <tbody id="matrix-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       VIEW 2: NOBILITIES
+       ====================================================================== -->
+  <section id="view-nobilities" class="view-section">
+    <div class="wing-header">
+      <div class="wing-title-group">
+        <button type="button" class="btn sm" onclick="switchView('landing')">&larr; Back</button>
+        <div>
+          <div class="eyebrow gold">Module 02 · Kingdom &amp; Holy Empire Peerage</div>
+          <h2>NOBILITIES BY REGION</h2>
+        </div>
+      </div>
+      <div class="btn-row">
+        <select id="nobility-region-select" onchange="selectNobilityRegion(this.value)"></select>
+        <button type="button" class="btn sm" onclick="openRegionModal()">+ Region</button>
+        <button type="button" id="btn-edit-region" class="btn sm" onclick="openRegionModal(selectedNobilityRegion)">Edit Region</button>
+        <button type="button" id="btn-delete-region" class="btn rose sm" onclick="deleteSelectedRegion()">Remove</button>
+        <button type="button" class="btn primary sm" onclick="openNpcModal(null, true)">+ Introduce Noble</button>
+      </div>
+    </div>
+
+    <div id="nobility-region-roster"></div>
+
+    <details class="panel-box" style="margin-top:20px;" open>
+      <summary style="font-family:var(--font-display); font-size:13px; color:var(--gold2); cursor:pointer; letter-spacing:0.08em; text-transform:uppercase;">
+        Peerage Hierarchy &amp; Noble Law Codex (Kingdom &amp; Holy Empire Wiki Reference)
+      </summary>
+      <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--line-soft); font-size:12.5px; color:var(--muted); line-height:1.8;">
+        <p style="margin-bottom:10px;"><strong style="color:var(--ink);">Noble Ranks</strong> distinguish firm levels of authority between different types of nobility in the Kingdom. Two nobles with different titles, but at the same rank, can be considered to have similar levels of authority, though officially some titles will be higher even within the same rank. There are <strong>ten recognized ranks of nobility</strong> within the Kingdom.</p>
+        <p style="margin-bottom:16px;">Noble titles in the neighboring <strong style="color:var(--ink);">Holy Empire</strong> follow a similar pattern, specifically with regard to the titles for duke and below, though there are some differences and the Empire does not appear to tranche their noble titles into ranks but instead treats them as self-evidently higher or lower than other peerage titles.</p>
+
+        <div class="grid-2" style="gap:20px;">
+          <div>
+            <div class="eyebrow gold" style="margin-bottom:8px;">Kingdom Peerage — Ranks 1 to 10</div>
+
+            <p><strong style="color:var(--gold2);">Rank 1: The King</strong><br>
+            Highest rank of nobility in a kingdom. Entitled to who rules and leads the entire kingdom and all of its people and, at least in theory, subordinate to that of Emperor.</p>
+
+            <p style="margin-top:10px;"><strong style="color:var(--gold2);">Rank 2: The Royal Family</strong><br>
+            The queen, as well as any princes or princesses, including the crown prince. This rank does not normally refer to any more distant relatives of the king, however relatives that were a prince or a princess under the prior king (other than the crown prince), will likely be allowed to keep their title upon ascension of a new king.</p>
+
+            <p style="margin-top:10px;"><strong style="color:var(--gold2);">Rank 3–4: High Nobility</strong><br>
+            Ranks 3 and 4 are generally considered to have the same level of authority, but rank 3 is typically reserved for members of the royal family who cannot otherwise claim rank 2, while rank 4 are not typically members of the royal family.<br>
+            &bull; <strong style="color:var(--ink);">Duke &amp; Duchess (Rank 3):</strong> Second highest rank below the King in a kingdom. Duke was in charge of provinces or large territory in a kingdom containing a significant amount of military forces.<br>
+            &bull; <strong style="color:var(--ink);">Margrave / Marquess (Marquis) (Rank 4):</strong> Margrave and Marquess usually used to support Dukes and rarely rules a land, usually de facto independent from the higher-ranking Duke and responsible directly to the King.</p>
+
+            <p style="margin-top:10px;"><strong style="color:var(--gold2);">Rank 5: Middle Nobility</strong><br>
+            Unlike ranks 3 &amp; 4, two ranks with approximately equal authority, this rank is explicit in that the separate titles within the rank are formally of differing levels of authority. Listed in order from highest precedence to lowest:<br>
+            &bull; <strong style="color:var(--ink);">Count / Earl &amp; Countess (Rank 5, Upper):</strong> Ruler of cities and significant-sized territories. Usually but not always subordinated to a Duke or Margrave; Counts subject directly to the King were called free Counts and they reside in castles of their own.<br>
+            &bull; <strong style="color:var(--ink);">Viscount &amp; Viscountess (Rank 5, Middle):</strong> A deputy of a Count and ruler of smaller portions of lands such as villages or town. May also refer to descendants of a Count.<br>
+            &bull; <strong style="color:var(--ink);">Baron &amp; Baroness (Rank 5, Lower):</strong> The lowest ranking member of the titled nobility, and mainly servants to higher rank nobility. <em>Those who initially become the leader of the main Guilds were instantly rewarded with the rank of Baron/Baroness.</em></p>
+
+            <p style="margin-top:10px;"><strong style="color:var(--gold2);">Rank 6: Lower Nobility — Baronet</strong><br>
+            &bull; Coal was granted an honorary baronet title when he saved a descendant from the Royal Family, a rare honor as the Capital, Val Royale does not allow non-human races to hold noble titles.<br>
+            &bull; They are paid <strong>5 gold plates a year</strong> in an annuity.</p>
+
+            <p style="margin-top:10px;"><strong style="color:var(--gold2);">Rank 7–10: Knights / Pseudo-Nobility</strong><br>
+            The world of <em>Nexus Chronicles</em> treats Knights as a form of nobility, though with far less gravitas than the formal nobility ranks listed above.<br>
+            &bull; <strong style="color:var(--ink);">Hereditary Knight (Rank 7):</strong> This is the rank that Damian Cornivus, as head of the Cornivus Family, held as lord of their territory.<br>
+            &bull; <strong style="color:var(--ink);">Non-Hereditary Knights (Ranks 8–10):</strong> Ranks 8–10 can be made hereditary by appointment of the king, but are presumed to not be by default. Some high-ranking nobles have been granted permission by the king to name non-hereditary knights that are tied specifically to their territory, though this is rarely done.</p>
+          </div>
+
+          <div>
+            <div class="eyebrow gold" style="margin-bottom:8px;">Honorary Peerage, Retainers &amp; Vassals</div>
+
+            <p><strong style="color:var(--gold2);">Honorary Peerage</strong><br>
+            In addition to formal peerage, both the Kingdom and the Holy Empire recognize honorary peerages. These grant all the rights and privileges of the rank, including the annual stipend, but do not come with territory and are not hereditary. The first example of this is when Coal is awarded honorary baronet — noteworthy since the Kingdom does not grant peerages to non-human races, making it a clear reflection of his abilities as a spellcaster and his achievements.</p>
+
+            <p style="margin-top:10px;"><strong style="color:var(--gold2);">Hereditary &amp; Non-Hereditary Retainers (No Rank)</strong><br>
+            &bull; <strong style="color:var(--ink);">Hereditary Retainers:</strong> While retainers of higher-ranking nobles likely have noble titles and ranks of their own, many Retainers without a rank are given hereditary status (<em>inferred from context, not explicitly listed as a rank</em>).<br>
+            &bull; <strong style="color:var(--ink);">Non-Hereditary Retainers:</strong> Some retainer positions are because of special skills — for example, since magic has low heritability, a retainer magician without any rank is not always made hereditary.</p>
+
+            <p style="margin-top:10px;"><strong style="color:var(--gold2);">Difference Between a Retainer &amp; Vassal</strong><br>
+            &bull; A <strong style="color:var(--ink);">Retainer</strong> is someone <em>hired</em> by a noble to serve in an official capacity (not low-level household servants). Unless otherwise noted, a retainer is a hereditary position and may or may not also be a noble.<br>
+            &bull; A <strong style="color:var(--ink);">Vassal</strong> possesses a noble title (and typically territory) under the authority of a higher noble. One may be a vassal for multiple nobles simultaneously if an intermediate noble is also a vassal of a higher one (customarily referred to by the closer-in-rank connection).<br>
+            &bull; <em>All nobles are vassals of the king, and in turn have the king as their patron</em>, though the term is customarily reserved for noble-noble relationships — the sole exception being non-hereditary knights granted peerage directly by a high-noble (such as a margrave) with explicit permission from the King.</p>
+
+            <div class="eyebrow gold" style="margin-top:16px; margin-bottom:8px;">Differences Between Kingdom &amp; Holy Empire</div>
+            <p>&bull; The Empire fully permits women to hold and inherit noble titles, all the way up to Emperor (though no woman has ever succeeded in becoming Empress).<br>
+            &bull; <strong style="color:var(--ink);">Emperor ("King of Kings"):</strong> Unifier of multiple small nations. Non-hereditary to ensure stability; when an emperor dies, candidates are put forward by the highest noble houses and elected by a Congress of Nobles.<br>
+            &bull; <strong style="color:var(--ink);">Prince-Elector:</strong> Heads of the highest seven Ducal houses eligible to run for Emperor. Not required to seek the title; customarily those over age 60 and the household of the immediately-prior Emperor abstain.<br>
+            &bull; <strong style="color:var(--ink);">Grand Duke:</strong> The six territorial Dukes plus one Duchy representing the "Imperial Family" — effectively the territorial Duke for the imperial capital, wielding king-like authority within a notably smaller domain.<br>
+            &bull; <strong style="color:var(--ink);">High Earl (of Mizuho):</strong> Created when a past emperor made peace with the Mizuho people by promising independence within the Empire. Authority is comparable to a Duke, but the High Earl is not a Prince-Elector nor do Mizuho nobles participate in the Congress of Nobles.</p>
+          </div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- ======================================================================
+       VIEW 3: FACTIONS
+       ====================================================================== -->
+  <section id="view-factions" class="view-section">
+    <div class="wing-header">
+      <div class="wing-title-group">
+        <button type="button" class="btn sm" onclick="switchView('landing')">&larr; Back</button>
+        <div>
+          <div class="eyebrow rose">Module 03 · Syndicates, Orders &amp; World Powers</div>
+          <h2>FACTIONS DIRECTORY</h2>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn sm" onclick="openFactionModal()">+ Add World Faction</button>
+        <button type="button" class="btn primary sm" onclick="openNpcModal()">+ Add Faction Member</button>
+      </div>
+    </div>
+
+    <div id="factions-directory-output" class="grid-2"></div>
+  </section>
+
+  <!-- ======================================================================
+       VIEW 4: CAMPAIGN & ACTIVE FACTIONS
+       ====================================================================== -->
+  <section id="view-campaign" class="view-section">
+    <div class="wing-header">
+      <div class="wing-title-group">
+        <button type="button" class="btn sm" onclick="switchView('landing')">&larr; Back</button>
+        <div>
+          <div class="eyebrow sky">Module 04 · Campaign Factions &amp; Rosters</div>
+          <h2>CAMPAIGN MANAGEMENT</h2>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn sm" onclick="openPcModal()">+ Add PC</button>
+        <button type="button" class="btn sm" onclick="openNpcModal()">+ Add NPC</button>
+        <button type="button" class="btn violet sm" onclick="openJsonModal()">JSON / Player Export</button>
+        <button type="button" class="btn primary sm" onclick="openCampaignModal()">+ New Campaign</button>
+      </div>
+    </div>
+
+    <div id="campaigns-list-grid" class="grid-2" style="margin-bottom:22px;"></div>
+
+    <!-- Campaign Factions Tracker -->
+    <div class="panel-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div>
+          <div class="eyebrow sky" style="margin-bottom:3px;">Active Campaign Factions</div>
+          <h3 style="font-family:var(--font-display); font-size:17px;">Factions Available in This Campaign</h3>
+        </div>
+        <button type="button" class="btn sm" onclick="openFactionModal()">+ Add Faction to Campaign</button>
+      </div>
+      <div id="campaign-factions-grid" class="grid-3"></div>
+    </div>
+
+    <!-- Party PCs -->
+    <div class="panel-box">
+      <div class="eyebrow gold" style="margin-bottom:10px;">Active Campaign Party Characters</div>
+      <div id="cast-pcs-grid" class="grid-4"></div>
+    </div>
+
+    <!-- Named NPCs -->
+    <div class="panel-box">
+      <div class="eyebrow violet" style="margin-bottom:10px;">Active Campaign Named NPCs</div>
+      <div id="cast-npcs-grid" class="grid-3"></div>
+    </div>
+  </section>
+</main>
+
+<!-- CELL MEMORY LOG MODAL -->
+<div id="cell-modal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow violet" style="margin-bottom:2px;">Bond &amp; Memory Log</div>
+        <h3 id="cell-modal-title">PC &harr; NPC</h3>
+      </div>
+      <button type="button" class="btn sm" onclick="closeModal('cell-modal')">&times;</button>
+    </div>
+    <div class="sub-card" style="margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="font-size:10px; text-transform:uppercase; letter-spacing:0.12em; color:var(--muted);">Current Standing (-10 to +10)</span>
+        <span id="cell-tier-badge" class="badge">0 · Neutral</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px; margin-bottom:10px;">
+        <button type="button" class="btn rose sm" onclick="nudgeModalScore(-2)">-2</button>
+        <button type="button" class="btn rose sm" onclick="nudgeModalScore(-1)">-1</button>
+        <input id="cell-score-slider" type="range" min="-10" max="10" step="1" value="0" oninput="syncModalScorePreview(this.value)" style="flex:1; accent-color:#d9b978;" />
+        <button type="button" class="btn sm" onclick="nudgeModalScore(1)">+1</button>
+        <button type="button" class="btn sm" onclick="nudgeModalScore(2)">+2</button>
+      </div>
+      <div id="cell-social-effect" style="font-size:11.5px; color:var(--muted); border-top:1px solid var(--line-soft); padding-top:8px;">Standard DC (+0)</div>
+    </div>
+    <div class="field">
+      <label>Session # &amp; Memory Note</label>
+      <div style="display:flex; gap:8px;">
+        <input id="cell-memory-session" type="number" min="1" max="999" style="width:74px; text-align:center; font-family:var(--font-mono);" />
+        <input id="cell-memory-note" type="text" placeholder="e.g., Saved their wagon from swamp raiders (+2)" style="flex:1;" />
+      </div>
+    </div>
+    <label id="cell-ripple-wrapper" style="display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--muted); margin-bottom:12px; cursor:pointer;">
+      <input id="cell-faction-ripple" type="checkbox" style="width:auto;" />
+      <span id="cell-ripple-label">Also ripple &plusmn;1 standing to other members of this NPC's Faction</span>
+    </label>
+    <div style="margin-bottom:14px;">
+      <div class="eyebrow" style="margin-bottom:6px;">Recorded History</div>
+      <div id="cell-history-list" style="max-height:150px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button type="button" class="btn sm" onclick="closeModal('cell-modal')">Cancel</button>
+      <button type="button" class="btn primary sm" onclick="saveCellModal()">Save Standing</button>
+    </div>
+  </div>
+</div>
+
+<!-- REGION MODAL -->
+<div id="region-modal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="region-modal-title">Add Region</h3>
+      <button type="button" class="btn sm" onclick="closeModal('region-modal')">&times;</button>
+    </div>
+    <form onsubmit="saveRegionForm(event)">
+      <input type="hidden" id="region-edit-old-name" />
+      <div class="field"><label>Region Name *</label><input id="region-name-input" type="text" required placeholder="e.g., Val Royale (Capital)" /></div>
+      <div class="field"><label>Regional Peerage &amp; Realm Notes</label><textarea id="region-notes-input" rows="3" placeholder="Ruling house, local succession laws, or territorial notes..."></textarea></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn sm" onclick="closeModal('region-modal')">Cancel</button>
+        <button type="submit" class="btn primary sm">Save Region</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- FACTION MODAL -->
+<div id="faction-modal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Add World / Campaign Faction</h3>
+      <button type="button" class="btn sm" onclick="closeModal('faction-modal')">&times;</button>
+    </div>
+    <form onsubmit="saveFactionForm(event)">
+      <div class="field"><label>Faction Name *</label><input id="fac-name-input" type="text" required placeholder="e.g., The Emerald Enclave, Iron Syndicate" /></div>
+      <div class="field"><label>Description / Goals</label><textarea id="fac-desc-input" rows="2" placeholder="Influence, headquarters, and agenda..."></textarea></div>
+      <label style="display:flex; align-items:center; gap:8px; font-size:12px; margin-bottom:14px; cursor:pointer;">
+        <input id="fac-visible-input" type="checkbox" checked style="width:auto;" />
+        <span>Visible to Players by default</span>
+      </label>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn sm" onclick="closeModal('faction-modal')">Cancel</button>
+        <button type="submit" class="btn primary sm">Add Faction</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- NPC MODAL -->
+<div id="npc-modal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="npc-modal-title">Add Named NPC</h3>
+      <button type="button" class="btn sm" onclick="closeModal('npc-modal')">&times;</button>
+    </div>
+    <form onsubmit="saveNpcForm(event)">
+      <input type="hidden" id="npc-edit-id" />
+      <div class="grid-2" style="gap:10px;">
+        <div class="field"><label>NPC Name *</label><input id="npc-name" type="text" required /></div>
+        <div class="field"><label>Noble House / Family</label><input id="npc-family" type="text" placeholder="e.g., House Cornivus" /></div>
+      </div>
+      <div class="grid-2" style="gap:10px;">
+        <div class="field"><label>Title / Role</label><input id="npc-title" type="text" /></div>
+        <div class="field"><label>Faction / Guild</label><input id="npc-faction" type="text" list="faction-datalist" /><datalist id="faction-datalist"></datalist></div>
+      </div>
+      <div class="grid-2" style="gap:10px;">
+        <div class="field"><label>Nobility Rank</label><select id="npc-nobility-rank"></select></div>
+        <div class="field"><label>Region</label><select id="npc-region"></select></div>
+      </div>
+      <div class="grid-2" style="gap:10px;">
+        <div class="field"><label>Settlement / Estate</label><input id="npc-location" type="text" /></div>
+        <div class="field" id="npc-initial-score-wrap"><label>Initial Standing (-10..+10)</label><input id="npc-initial-score" type="number" min="-10" max="10" value="0" /></div>
+      </div>
+      <div class="field"><label>Motivation, Leverage &amp; DM Notes</label><textarea id="npc-motivation" rows="2"></textarea></div>
+      <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:14px; font-size:12px;">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input id="npc-honorary" type="checkbox" style="width:auto;" /> Honorary Peerage (No land/inheritance)</label>
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--gold2);"><input id="npc-player-visible" type="checkbox" checked style="width:auto;" /> Visible in Player View</label>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn sm" onclick="closeModal('npc-modal')">Cancel</button>
+        <button type="submit" class="btn primary sm">Save NPC</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- PC MODAL -->
+<div id="pc-modal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="pc-modal-title">Add Player Character</h3>
+      <button type="button" class="btn sm" onclick="closeModal('pc-modal')">&times;</button>
+    </div>
+    <form onsubmit="savePcForm(event)">
+      <input type="hidden" id="pc-edit-id" />
+      <div class="grid-2" style="gap:10px;">
+        <div class="field"><label>Character Name *</label><input id="pc-name" type="text" required /></div>
+        <div class="field"><label>House / Family</label><input id="pc-family" type="text" /></div>
+      </div>
+      <div class="grid-2" style="gap:10px;">
+        <div class="field"><label>Player Name</label><input id="pc-player" type="text" /></div>
+        <div class="field"><label>Ancestry &amp; Class</label><input id="pc-class" type="text" /></div>
+      </div>
+      <div class="grid-2" style="gap:10px;">
+        <div class="field"><label>Nobility Rank</label><select id="pc-nobility-rank"></select></div>
+        <div class="field"><label>Region</label><select id="pc-region"></select></div>
+      </div>
+      <label style="display:flex; align-items:center; gap:8px; font-size:12px; margin-bottom:14px; cursor:pointer;">
+        <input id="pc-honorary" type="checkbox" style="width:auto;" /> Honorary Peerage
+      </label>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn sm" onclick="closeModal('pc-modal')">Cancel</button>
+        <button type="submit" class="btn primary sm">Save PC</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- CAMPAIGN MODAL -->
+<div id="campaign-modal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Create New Campaign</h3>
+      <button type="button" class="btn sm" onclick="closeModal('campaign-modal')">&times;</button>
+    </div>
+    <form onsubmit="saveCampaignForm(event)">
+      <div class="field"><label>Campaign Name *</label><input id="camp-name" type="text" required placeholder="e.g., Nexus Chronicles: Val Royale" /></div>
+      <div class="field"><label>Description</label><textarea id="camp-desc" rows="2"></textarea></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn sm" onclick="closeModal('campaign-modal')">Cancel</button>
+        <button type="submit" class="btn primary sm">Create Campaign</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- JSON MODAL -->
+<div id="json-modal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Save / Load Relationship Matrix JSON</h3>
+      <button type="button" class="btn sm" onclick="closeModal('json-modal')">&times;</button>
+    </div>
+    <div class="field">
+      <textarea id="json-textarea" rows="10" style="font-family:var(--font-mono); font-size:11px;"></textarea>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <button type="button" class="btn rose sm" onclick="restoreSampleMatrix()">Reset Sample Data</button>
+      <div class="btn-row">
+        <button type="button" class="btn violet sm" onclick="copyFilteredPlayerJson()">Copy Player View JSON</button>
+        <button type="button" class="btn sm" onclick="copyJsonCode()">Copy Full DM JSON</button>
+        <button type="button" class="btn primary sm" onclick="importJsonCode()">Load JSON</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// Constellation Starfield
+(() => {
+  const canvas = document.getElementById('starfield');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pointer = { x: -1000, y: -1000, active: false };
+  let w = 0, h = 0, dpr = 1, stars = [];
+  const rand = (a, b) => Math.random() * (b - a) + a;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth; h = window.innerHeight;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.max(38, Math.min(95, Math.round(w * h / 13500)));
+    stars = Array.from({ length: count }, () => ({ x: rand(0, w), y: rand(0, h), vx: rand(-0.11, 0.11), vy: rand(-0.09, 0.09), r: rand(0.65, 1.5), phase: rand(0, Math.PI * 2) }));
+    draw();
+  }
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const t = performance.now() * 0.001, link = w < 700 ? 105 : 140;
+    for (const s of stars) {
+      if (!reduce) { s.x += s.vx; s.y += s.vy; if (s.x < -8) s.x = w + 8; if (s.x > w + 8) s.x = -8; if (s.y < -8) s.y = h + 8; if (s.y > h + 8) s.y = -8; }
+      s.alpha = 0.56 + 0.44 * Math.sin(t * 1.2 + s.phase);
+    }
+    for (let i = 0; i < stars.length; i++) for (let j = i + 1; j < stars.length; j++) {
+      const d = Math.hypot(stars[i].x - stars[j].x, stars[i].y - stars[j].y);
+      if (d < link) { ctx.strokeStyle = `rgba(134,239,172,${(1 - d / link) * 0.13})`; ctx.lineWidth = 0.65; ctx.beginPath(); ctx.moveTo(stars[i].x, stars[i].y); ctx.lineTo(stars[j].x, stars[j].y); ctx.stroke(); }
+    }
+    if (pointer.active && w >= 700) for (const s of stars) {
+      const d = Math.hypot(s.x - pointer.x, s.y - pointer.y);
+      if (d < 180) { ctx.strokeStyle = `rgba(240,216,164,${(1 - d / 180) * 0.34})`; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(pointer.x, pointer.y); ctx.lineTo(s.x, s.y); ctx.stroke(); }
+    }
+    for (const s of stars) { ctx.beginPath(); ctx.fillStyle = `rgba(238,242,255,${0.46 + s.alpha * 0.48})`; ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill(); }
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('pointermove', e => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true; }, { passive: true });
+  window.addEventListener('pointerleave', () => { pointer.active = false; });
+  resize();
+})();
+
+// Scroll-darken top nav
+(() => {
+  const nav = document.querySelector('header.top-nav');
+  if (!nav) return;
+  const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 12);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+
+// =========================================================================
+// CORE DATA & STATE (PRESERVED FROM matrix-master.html)
+// =========================================================================
+const STORAGE_KEY_MATRIX = "dm_relationship_matrix_v2";
+const NOBILITY_RANKS = [
+  { id: "emp", rankLabel: "Emperor (Imperial)", title: "Emperor / Empress", desc: "Elected unifier of the Holy Empire chosen by Congress of Nobles." },
+  { id: "rank_1", rankLabel: "Rank 1", title: "The King", desc: "Highest rank of nobility in a kingdom; leads the entire realm." },
+  { id: "rank_2", rankLabel: "Rank 2", title: "The Royal Family", desc: "Queen, Crown Prince, Princes & Princesses." },
+  { id: "imp_elector", rankLabel: "Imperial (Rank 3 Eq.)", title: "Prince-Elector / Grand Duke", desc: "7 highest ducal houses of the Holy Empire eligible to run for Emperor." },
+  { id: "rank_3", rankLabel: "Rank 3 (High)", title: "Duke & Duchess", desc: "Royal family members governing large provinces & military forces." },
+  { id: "imp_high_earl", rankLabel: "Imperial (Duke Eq.)", title: "High Earl of Mizuho", desc: "Autonomous Mizuho ruler within the Empire; exempt from Congress." },
+  { id: "rank_4", rankLabel: "Rank 4 (High)", title: "Margrave / Marquess", desc: "Non-royal high nobility supporting Dukes or answering directly to King." },
+  { id: "rank_5_upper", rankLabel: "Rank 5 (Upper)", title: "Count / Earl & Countess", desc: "Ruler of cities and significant territories; free Counts hold castles." },
+  { id: "rank_5_mid", rankLabel: "Rank 5 (Middle)", title: "Viscount & Viscountess", desc: "Deputy of a Count and ruler of smaller towns or villages." },
+  { id: "rank_5_lower", rankLabel: "Rank 5 (Lower)", title: "Baron & Baroness (Guild Master)", desc: "Lowest titled nobility; automatically awarded to leaders of main Guilds." },
+  { id: "rank_6", rankLabel: "Rank 6 (Lower)", title: "Baronet", desc: "Lower nobility (5 gold plates/yr annuity; e.g., Coal's honorary peerage)." },
+  { id: "rank_7", rankLabel: "Rank 7 (Knight)", title: "Hereditary Knight", desc: "Hereditary landed knight (e.g., Damian Cornivus of Cornivus Family)." },
+  { id: "rank_8_10", rankLabel: "Ranks 8–10 (Knight)", title: "Non-Hereditary Knight", desc: "Non-hereditary unless appointed by King or permitted high noble." },
+  { id: "retainer_hereditary", rankLabel: "No Rank (Hereditary)", title: "Hereditary Retainer", desc: "Official hereditary servant of a noble house." },
+  { id: "retainer_non_hereditary", rankLabel: "No Rank (Skill)", title: "Non-Hereditary Retainer", desc: "Skill-appointed retainer (e.g., retainer magician)." },
+  { id: "commoner", rankLabel: "Unranked", title: "Commoner / Unranked", desc: "No noble title or retainer status." }
+];
+
+let state = { activeCampaignId: "camp_1", campaigns: [] };
+let currentView = "landing";
+let matrixSub = "overview";
+let selectedNobilityRegion = "ALL";
+let activeModalCell = null;
+
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+function getRankObj(id) { return NOBILITY_RANKS.find(r => r.id === id) || NOBILITY_RANKS[NOBILITY_RANKS.length - 1]; }
+function formatSigned(n) { return n > 0 ? `+${n}` : `${n}`; }
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(window._tt); window._tt = setTimeout(() => el.classList.remove("show"), 2300);
+}
+
+function createSampleData() {
+  return {
+    activeCampaignId: "camp_1",
+    campaigns: [{
+      id: "camp_1",
+      name: "Nexus Chronicles: Val Royale & The Empire",
+      description: "Tracking party alliances, rivalries, noble houses, and factions across Val Royale and the Holy Empire.",
+      sessionNum: 6,
+      regions: [
+        { name: "Val Royale (Capital)", notes: "Capital of the Kingdom; bars non-humans from formal titles except rare Honorary Peerages." },
+        { name: "Cornivus Estate", notes: "Ancestral territory governed by House Cornivus." },
+        { name: "Holy Empire — Mizuho Territory", notes: "Autonomous Imperial province ruled by the High Earl of Mizuho." }
+      ],
+      factions: [
+        { name: "Royal Court", desc: "Crown officials, hereditary knights, and royal ministers of Val Royale.", activeInCampaign: true },
+        { name: "Adventurer Guild", desc: "Licensed explorers, caravan guards, and monster hunters.", activeInCampaign: true },
+        { name: "Artisans Guild", desc: "Master smiths, alchemists, and runesmiths of the Grand Foundry.", activeInCampaign: true },
+        { name: "Mizuho Clan", desc: "Autonomous Imperial province and samurai-wardens of Mizuho.", activeInCampaign: true },
+        { name: "Shadow Syndicate", desc: "Underworld brokers, smugglers, and cipher-thieves in the Lower Docks.", activeInCampaign: true }
+      ],
+      hiddenFactions: ["Shadow Syndicate"],
+      pcs: [
+        { id: "pc_1", name: "Coal", family: "—", player: "Devon", classRace: "Non-Human Spellcaster", nobilityRank: "rank_6", honorary: true, region: "Val Royale (Capital)" },
+        { id: "pc_2", name: "Pippa Bramble", family: "Bramble", player: "Sarah", classRace: "Celerine Rogue", nobilityRank: "commoner", honorary: false, region: "Val Royale (Capital)" },
+        { id: "pc_3", name: "Torin Flint", family: "Flint", player: "Marcus", classRace: "Oric Artificer", nobilityRank: "retainer_non_hereditary", honorary: false, region: "Val Royale (Capital)" },
+        { id: "pc_4", name: "Lyra Starling", family: "Starling", player: "Elena", classRace: "Foxfolk Ranger", nobilityRank: "commoner", honorary: false, region: "Val Royale (Capital)" }
+      ],
+      npcs: [
+        { id: "npc_1", name: "Damian Cornivus", family: "House Cornivus", title: "Head of the Cornivus Family", faction: "Royal Court", nobilityRank: "rank_7", honorary: false, playerVisible: true, region: "Cornivus Estate", location: "Cornivus Keep", motivation: "Protects his family estate and respects honorable warriors." },
+        { id: "npc_2", name: "Fia Kading", family: "Kading", title: "Underground Racing Champion", faction: "Adventurer Guild", nobilityRank: "commoner", honorary: false, playerVisible: true, region: "Val Royale (Capital)", location: "Fia's Folly", motivation: "Respects bold drivers; owes a favor after the canyon sprint." },
+        { id: "npc_3", name: "Baroness Vespera", family: "House Vespera", title: "Guild Master (Artisans Guild)", faction: "Artisans Guild", nobilityRank: "rank_5_lower", honorary: false, playerVisible: true, region: "Val Royale (Capital)", location: "Grand Foundry Hall", motivation: "Elevated to Baroness upon taking leadership of the Artisans Guild." },
+        { id: "npc_4", name: "Lord Kagemori", family: "House Kagemori", title: "High Earl of Mizuho", faction: "Mizuho Clan", nobilityRank: "imp_high_earl", honorary: false, playerVisible: true, region: "Holy Empire — Mizuho Territory", location: "Mizuho Citadel", motivation: "Guards Mizuho autonomy within the Holy Empire." },
+        { id: "npc_5", name: "Varek 'The Whisper'", family: "—", title: "Escaped Shadow Broker", faction: "Shadow Syndicate", nobilityRank: "commoner", honorary: false, playerVisible: false, region: "Val Royale (Capital)", location: "Lower Docks", motivation: "Holds a grudge over his interrupted prison transport." }
+      ],
+      relations: {
+        "pc_1::npc_1": { score: 5, logs: [{ session: 4, delta: 5, newScore: 5, note: "Saved a royal descendant alongside House Cornivus" }] },
+        "pc_2::npc_1": { score: 2, logs: [] }, "pc_3::npc_1": { score: 3, logs: [] }, "pc_4::npc_1": { score: 3, logs: [] },
+        "pc_1::npc_2": { score: 4, logs: [] },
+        "pc_2::npc_2": { score: 6, logs: [{ session: 2, delta: 6, newScore: 6, note: "Matched Fia's drift around Devil's Hairpin" }] },
+        "pc_3::npc_2": { score: 3, logs: [] }, "pc_4::npc_2": { score: 4, logs: [] },
+        "pc_1::npc_3": { score: 3, logs: [] }, "pc_2::npc_3": { score: 1, logs: [] },
+        "pc_3::npc_3": { score: 6, logs: [{ session: 5, delta: 6, newScore: 6, note: "Passed the Artisans Guild masterwork inspection" }] },
+        "pc_4::npc_3": { score: 2, logs: [] },
+        "pc_1::npc_4": { score: 2, logs: [] }, "pc_2::npc_4": { score: 0, logs: [] }, "pc_3::npc_4": { score: 1, logs: [] },
+        "pc_4::npc_4": { score: 4, logs: [{ session: 6, delta: 4, newScore: 4, note: "Guided Mizuho scouts safely through the border ridge" }] },
+        "pc_1::npc_5": { score: -4, logs: [] },
+        "pc_2::npc_5": { score: -7, logs: [{ session: 3, delta: -7, newScore: -7, note: "Turned his cipher ledger over to the watch" }] },
+        "pc_3::npc_5": { score: -4, logs: [] }, "pc_4::npc_5": { score: -3, logs: [] }
+      }
+    }]
+  };
+}
+
+function getActiveCampaign() { return state.campaigns.find(c => c.id === state.activeCampaignId) || state.campaigns[0]; }
+function getCampaignRegions(camp) { if (!Array.isArray(camp.regions)) camp.regions = [{ name: "Capital Territory", notes: "" }]; return camp.regions; }
+function getCampaignFactions(camp) {
+  if (!Array.isArray(camp.factions)) camp.factions = [];
+  const names = new Set(camp.factions.map(f => f.name));
+  (camp.npcs || []).forEach(n => { if (n.faction && !names.has(n.faction)) { camp.factions.push({ name: n.faction, desc: "", activeInCampaign: true }); names.add(n.faction); } });
+  return camp.factions;
+}
+function isFactionPlayerVisible(camp, fName) { return !(camp.hiddenFactions || []).includes(fName); }
+function isNpcPlayerVisible(camp, npc) { return npc && npc.playerVisible !== false && isFactionPlayerVisible(camp, npc.faction); }
+function getRelEntry(camp, pcId, npcId) { const k = `${pcId}::${npcId}`; if (!camp.relations[k]) camp.relations[k] = { score: 0, logs: [] }; return camp.relations[k]; }
+function getNpcPartyAverage(camp, npcId) {
+  if (!camp.pcs || !camp.pcs.length) return 0;
+  return Math.round((camp.pcs.reduce((s, p) => s + getRelEntry(camp, p.id, npcId).score, 0) / camp.pcs.length) * 10) / 10;
+}
+function getStandingMeta(score) {
+  const s = Math.max(-10, Math.min(10, Math.round(score)));
+  if (s <= -8) return { label: "Sworn Nemesis", mod: "+5 DC / Disadv.", bg: "rgba(127,29,29,0.28)", border: "#dc2626", color: "#fca5a5" };
+  if (s <= -4) return { label: "Hostile Rival", mod: "+3 DC · +50% Price", bg: "rgba(225,29,72,0.18)", border: "#f43f5e", color: "#fda4af" };
+  if (s <= -1) return { label: "Cold / Wary", mod: "+1 DC", bg: "rgba(217,119,6,0.18)", border: "#f59e0b", color: "#fcd34d" };
+  if (s === 0) return { label: "Neutral", mod: "Standard DC (+0)", bg: "rgba(255,255,255,0.04)", border: "rgba(255,255,255,0.12)", color: "#a6b0c3" };
+  if (s <= 3) return { label: "Cordial / Warm", mod: "-1 DC · -10% Price", bg: "rgba(2,132,199,0.18)", border: "#38bdf8", color: "#7dd3fc" };
+  if (s <= 7) return { label: "Trusted Ally", mod: "-3 DC · Insider Aid", bg: "rgba(16,185,129,0.18)", border: "#34d399", color: "#6ee7b7" };
+  return { label: "Sworn Bond", mod: "-5 DC / Advantage", bg: "rgba(139,92,246,0.24)", border: "#a78bfa", color: "#c4b5fd" };
+}
+
+const syncChannel = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("nexus_matrix_sync") : null;
+function persistState() {
+  try {
+    localStorage.setItem(STORAGE_KEY_MATRIX, JSON.stringify(state));
+    const playerPayload = buildFilteredPlayerPayload();
+    localStorage.setItem("player_relationship_matrix_sync_v1", JSON.stringify(playerPayload));
+    if (syncChannel) syncChannel.postMessage({ type: "matrix-sync", payload: playerPayload });
+  } catch (e) {}
+}
+
+function switchView(v) {
+  currentView = v;
+  ["landing", "matrix", "nobilities", "factions", "campaign"].forEach(id => {
+    document.getElementById("view-" + id).classList.toggle("active", id === v);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  renderCurrentView();
+}
+
+function renderCurrentView() {
+  updateLandingStats();
+  if (currentView === "matrix") renderMatrixView();
+  if (currentView === "nobilities") renderNobilitiesView();
+  if (currentView === "factions") renderFactionsView();
+  if (currentView === "campaign") renderCampaignView();
+}
+
+function updateLandingStats() {
+  const c = getActiveCampaign();
+  if (!c) return;
+  const facs = getCampaignFactions(c).filter(f => f.activeInCampaign !== false);
+  document.getElementById("land-camp-name").textContent = c.name;
+  document.getElementById("land-fac-count").textContent = facs.length;
+  document.getElementById("land-pc-count").textContent = c.pcs.length;
+  document.getElementById("land-npc-count").textContent = c.npcs.length;
+}
+
+// =========================================================================
+// MODULE 1: RELATIONSHIP MATRIX
+// =========================================================================
+function switchMatrixSub(sub) { matrixSub = sub; renderMatrixView(); }
+function updateSessionNum(v) { getActiveCampaign().sessionNum = Math.max(1, parseInt(v) || 1); persistState(); }
+
+function renderMatrixView() {
+  const c = getActiveCampaign();
+  document.getElementById("active-session-num").value = c.sessionNum || 1;
+  document.getElementById("matrix-camp-pill").textContent = c.name;
+  document.getElementById("m-tab-overview").classList.toggle("active", matrixSub === "overview");
+  document.getElementById("m-tab-grid").classList.toggle("active", matrixSub === "grid");
+  document.getElementById("matrix-overview-pane").style.display = matrixSub === "overview" ? "block" : "none";
+  document.getElementById("matrix-grid-pane").style.display = matrixSub === "grid" ? "block" : "none";
+  if (matrixSub === "overview") renderMatrixOverview(c);
+  else renderMatrixGrid();
+}
+
+function renderMatrixOverview(c) {
+  const ranked = c.npcs.map(npc => ({ npc, avg: getNpcPartyAverage(c, npc.id) })).sort((a, b) => b.avg - a.avg);
+  const allies = ranked.filter(x => x.avg > 0).slice(0, 5);
+  const rivals = [...ranked].reverse().filter(x => x.avg < 0).slice(0, 5);
+  const logs = [];
+  c.pcs.forEach(pc => c.npcs.forEach(npc => (getRelEntry(c, pc.id, npc.id).logs || []).forEach(l => logs.push({ pc, npc, ...l }))));
+  logs.sort((a, b) => b.session - a.session);
+
+  document.getElementById("matrix-highlights-grid").innerHTML = `
+    <div class="panel-box" style="margin:0;">
+      <div class="eyebrow" style="color:var(--emerald); margin-bottom:10px;">Staunchest Allies</div>
+      ${allies.length ? allies.map(({ npc, avg }) => `
+        <div onclick="switchMatrixSub('grid')" class="sub-card" style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; cursor:pointer;">
+          <div><div style="font-weight:700;">${esc(npc.name)}</div><div style="font-size:11px; color:var(--muted);">${esc(npc.faction)} · ${esc(npc.location || npc.region)}</div></div>
+          <span class="badge emerald">${formatSigned(avg)}</span>
+        </div>`).join("") : '<p style="font-size:12px; color:var(--dim);">No positive standings yet.</p>'}
+    </div>
+    <div class="panel-box" style="margin:0;">
+      <div class="eyebrow rose" style="margin-bottom:10px;">Hostile Rivals &amp; Enemies</div>
+      ${rivals.length ? rivals.map(({ npc, avg }) => `
+        <div onclick="switchMatrixSub('grid')" class="sub-card" style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; cursor:pointer;">
+          <div><div style="font-weight:700;">${esc(npc.name)}</div><div style="font-size:11px; color:var(--muted);">${esc(npc.faction)} · ${esc(npc.location || npc.region)}</div></div>
+          <span class="badge rose">${formatSigned(avg)}</span>
+        </div>`).join("") : '<p style="font-size:12px; color:var(--dim);">No hostile rivals yet.</p>'}
+    </div>
+    <div class="panel-box" style="margin:0;">
+      <div class="eyebrow gold" style="margin-bottom:10px;">Recent Standing Shifts</div>
+      ${logs.length ? logs.slice(0, 5).map(l => `
+        <div class="sub-card" style="margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; gap:6px; font-size:11.5px;">
+            <strong>${esc(l.pc.name)} &harr; ${esc(l.npc.name)}</strong>
+            <span class="badge ${l.delta >= 0 ? 'emerald' : 'rose'}">S${l.session} (${formatSigned(l.delta)})</span>
+          </div>
+          <div style="font-size:11px; color:var(--muted); margin-top:4px; font-style:italic;">"${esc(l.note)}"</div>
+        </div>`).join("") : '<p style="font-size:12px; color:var(--dim);">Click any cell in the Affinity Grid to log memories.</p>'}
+    </div>`;
+}
+
+function quickStepCell(pcId, npcId, delta, ev) {
+  ev.stopPropagation();
+  const c = getActiveCampaign();
+  const rel = getRelEntry(c, pcId, npcId);
+  rel.score = Math.max(-10, Math.min(10, rel.score + delta));
+  persistState(); renderMatrixGrid();
+}
+
+function renderMatrixGrid() {
+  const c = getActiveCampaign();
+  const fSel = document.getElementById("matrix-faction-filter");
+  const curF = fSel.value;
+  const fNames = [...new Set(c.npcs.map(n => n.faction).filter(Boolean))].sort();
+  fSel.innerHTML = `<option value="ALL">Faction: All</option>` + fNames.map(f => `<option value="${esc(f)}" ${f === curF ? 'selected' : ''}>${esc(f)}</option>`).join("");
+
+  const q = (document.getElementById("matrix-search").value || "").trim().toLowerCase();
+  const stF = document.getElementById("matrix-standing-filter").value;
+  const sortBy = document.getElementById("matrix-sort-by").value;
+  const visF = document.getElementById("matrix-visibility-filter").value;
+
+  let npcs = c.npcs.filter(n => {
+    if (curF !== "ALL" && n.faction !== curF) return false;
+    const vis = isNpcPlayerVisible(c, n);
+    if (visF === "VISIBLE" && !vis) return false;
+    if (visF === "HIDDEN" && vis) return false;
+    const avg = getNpcPartyAverage(c, n.id);
+    if (stF === "ALLY" && avg < 4) return false;
+    if (stF === "WARM" && (avg < 1 || avg > 3)) return false;
+    if (stF === "NEUTRAL" && avg !== 0) return false;
+    if (stF === "HOSTILE" && avg >= 0) return false;
+    if (q && !`${n.name} ${n.title} ${n.faction} ${n.location} ${n.motivation}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if (sortBy === "HIGH_LOW") npcs.sort((a, b) => getNpcPartyAverage(c, b.id) - getNpcPartyAverage(c, a.id));
+  else if (sortBy === "LOW_HIGH") npcs.sort((a, b) => getNpcPartyAverage(c, a.id) - getNpcPartyAverage(c, b.id));
+  else if (sortBy === "NAME") npcs.sort((a, b) => a.name.localeCompare(b.name));
+
+  document.getElementById("matrix-table-head").innerHTML = `<tr>
+    <th class="sticky-col" style="text-align:left;">Named NPC / Faction</th>
+    ${c.pcs.map(p => `<th style="text-align:center;"><div>${esc(p.name)}</div><div style="font-family:var(--font-body); font-size:10px; text-transform:none; color:var(--muted);">${esc(p.classRace)}</div></th>`).join("")}
+    <th style="text-align:center;">Party Standing</th>
+  </tr>`;
+
+  document.getElementById("matrix-table-body").innerHTML = npcs.length ? npcs.map(npc => {
+    const avg = getNpcPartyAverage(c, npc.id);
+    const avgM = getStandingMeta(avg);
+    const rObj = getRankObj(npc.nobilityRank);
+    const vis = isNpcPlayerVisible(c, npc);
+    return `<tr style="${vis ? '' : 'opacity:0.7;'}">
+      <td class="sticky-col">
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+          <div>
+            <div style="font-family:var(--font-display); font-weight:700; color:var(--gold2);">${esc(npc.name)}</div>
+            <div style="font-size:11px; color:var(--muted);">${rObj.id !== 'commoner' ? esc(rObj.title) + ' · ' : ''}${esc(npc.title)}</div>
+            <div style="margin-top:4px; display:flex; gap:5px; flex-wrap:wrap;">
+              <span class="badge violet">${esc(npc.faction)}</span>
+              ${npc.location ? `<span style="font-size:10.5px; color:var(--dim);">${esc(npc.location)}</span>` : ''}
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:4px; align-items:flex-end;">
+            <button type="button" class="btn sm ${vis ? '' : 'rose'}" onclick="toggleNpcVis('${npc.id}')">${vis ? 'Shown' : 'Hidden'}</button>
+            <button type="button" class="btn sm" onclick="openNpcModal('${npc.id}')">Edit</button>
+          </div>
+        </div>
+      </td>
+      ${c.pcs.map(pc => {
+        const rel = getRelEntry(c, pc.id, npc.id);
+        const m = getStandingMeta(rel.score);
+        return `<td>
+          <div class="cell-box" style="background:${m.bg}; border-color:${m.border};" onclick="openCellModal('${pc.id}','${npc.id}')">
+            <div class="cell-controls">
+              <button type="button" class="step-btn" onclick="quickStepCell('${pc.id}','${npc.id}',-1,event)">-</button>
+              <span style="font-family:var(--font-mono); font-size:14px; font-weight:700; color:${m.color};">${formatSigned(rel.score)}</span>
+              <button type="button" class="step-btn" onclick="quickStepCell('${pc.id}','${npc.id}',1,event)">+</button>
+            </div>
+            <div style="font-size:10px; font-weight:600; color:${m.color}; margin-top:3px;">${m.label}${(rel.logs && rel.logs.length) ? ' *' : ''}</div>
+          </div>
+        </td>`;
+      }).join("")}
+      <td>
+        <div class="cell-box" style="background:${avgM.bg}; border-color:${avgM.border}; cursor:default;">
+          <div style="font-family:var(--font-mono); font-weight:700; color:${avgM.color};">${formatSigned(avg)} · ${avgM.label}</div>
+          <div style="font-size:10px; color:var(--muted); margin-top:2px;">${avgM.mod}</div>
+        </div>
+      </td>
+    </tr>`;
+  }).join("") : `<tr><td colspan="${c.pcs.length + 2}" style="text-align:center; padding:28px; color:var(--dim);">No NPCs match the active filter.</td></tr>`;
+}
+
+// =========================================================================
+// MODULE 2: NOBILITIES
+// =========================================================================
+function selectNobilityRegion(r) { selectedNobilityRegion = r; renderNobilitiesView(); }
+function renderNobilitiesView() {
+  const c = getActiveCampaign();
+  const regs = getCampaignRegions(c);
+  if (selectedNobilityRegion !== "ALL" && !regs.some(r => r.name === selectedNobilityRegion)) selectedNobilityRegion = "ALL";
+  document.getElementById("nobility-region-select").innerHTML = `<option value="ALL">All Regions (${regs.length})</option>` +
+    regs.map(r => `<option value="${esc(r.name)}" ${r.name === selectedNobilityRegion ? 'selected' : ''}>${esc(r.name)}</option>`).join("");
+  const isAll = selectedNobilityRegion === "ALL";
+  document.getElementById("btn-edit-region").style.display = isAll ? "none" : "inline-flex";
+  document.getElementById("btn-delete-region").style.display = isAll ? "none" : "inline-flex";
+
+  const activeReg = isAll ? null : regs.find(r => r.name === selectedNobilityRegion);
+  const nobles = c.npcs.filter(n => n.nobilityRank !== "commoner" && (isAll || n.region === selectedNobilityRegion));
+  const noblePcs = c.pcs.filter(p => p.nobilityRank && p.nobilityRank !== "commoner" && (isAll || p.region === selectedNobilityRegion));
+
+  let html = activeReg ? `<div class="panel-box" style="border-color:var(--gold);"><strong style="font-family:var(--font-display); color:var(--gold2);">${esc(activeReg.name)}</strong><p style="font-size:12px; color:var(--muted); margin-top:4px;">${esc(activeReg.notes || "No regional notes.")}</p></div>` : "";
+  const groups = NOBILITY_RANKS.filter(r => r.id !== "commoner").map(rDef => {
+    const nHere = nobles.filter(n => n.nobilityRank === rDef.id);
+    const pHere = noblePcs.filter(p => p.nobilityRank === rDef.id);
+    if (!nHere.length && !pHere.length) return "";
+    return `<div class="panel-box">
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:8px; border-bottom:1px solid var(--line-soft); padding-bottom:10px; margin-bottom:12px;">
+        <div><span class="badge">${rDef.rankLabel}</span><h3 style="font-family:var(--font-display); font-size:16px; color:var(--gold2); margin-top:4px;">${rDef.title}</h3></div>
+        <span style="font-size:11px; color:var(--muted);">${rDef.desc}</span>
+      </div>
+      <div class="grid-3">
+        ${pHere.map(pc => `<div class="sub-card" style="border-color:var(--gold);">
+          <div style="display:flex; justify-content:space-between;"><span class="badge emerald">PLAYER PC${pc.honorary ? ' · HONORARY' : ''}</span><button type="button" class="btn sm" onclick="openPcModal('${pc.id}')">Edit</button></div>
+          <div style="font-family:var(--font-display); font-size:15px; font-weight:700; margin-top:6px;">${esc(pc.name)}</div>
+          <div style="font-size:11.5px; color:var(--muted);">${esc(pc.classRace)} · ${esc(pc.region)}</div>
+        </div>`).join("")}
+        ${nHere.map(npc => {
+          const avg = getNpcPartyAverage(c, npc.id);
+          const vis = isNpcPlayerVisible(c, npc);
+          return `<div class="sub-card" style="${vis ? '' : 'opacity:0.7;'}">
+            <div style="display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+              <span class="badge violet">${esc(npc.family || npc.faction)}${npc.honorary ? ' · HONORARY' : ''}</span>
+              <span class="badge ${avg >= 0 ? 'emerald' : 'rose'}">Party: ${formatSigned(avg)}</span>
+            </div>
+            <div style="font-family:var(--font-display); font-size:15px; font-weight:700; color:var(--gold2); margin-top:6px;">${esc(npc.name)}</div>
+            <div style="font-size:11.5px; color:var(--ink);">${esc(npc.title || rDef.title)}</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:2px;">${esc(npc.region)}${npc.location ? ' · ' + esc(npc.location) : ''}</div>
+            ${npc.motivation ? `<p style="font-size:11.5px; color:var(--muted); font-style:italic; margin-top:8px; padding-top:6px; border-top:1px solid var(--line-soft);">${esc(npc.motivation)}</p>` : ''}
+            <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:8px;">
+              <button type="button" class="btn sm ${vis ? '' : 'rose'}" onclick="toggleNpcVis('${npc.id}')">${vis ? 'Shown' : 'Hidden'}</button>
+              <button type="button" class="btn sm" onclick="openNpcModal('${npc.id}')">Edit</button>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>`;
+  }).join("");
+  document.getElementById("nobility-region-roster").innerHTML = html + (groups || '<div class="panel-box" style="text-align:center; color:var(--dim);">No nobles introduced in this region yet.</div>');
+}
+
+// =========================================================================
+// MODULE 3: FACTIONS
+// =========================================================================
+function applyBulkFactionShift(fName, delta) {
+  const c = getActiveCampaign();
+  const members = c.npcs.filter(n => n.faction === fName);
+  members.forEach(npc => c.pcs.forEach(pc => {
+    const rel = getRelEntry(c, pc.id, npc.id);
+    rel.score = Math.max(-10, Math.min(10, rel.score + delta));
+    rel.logs.unshift({ session: c.sessionNum || 1, delta, newScore: rel.score, note: `Faction-wide shift (${fName})` });
+  }));
+  persistState(); renderFactionsView();
+  showToast(`Applied ${formatSigned(delta)} to ${members.length} member(s) of ${fName}`);
+}
+
+function toggleFactionVis(fName) {
+  const c = getActiveCampaign();
+  c.hiddenFactions = c.hiddenFactions || [];
+  const i = c.hiddenFactions.indexOf(fName);
+  if (i >= 0) { c.hiddenFactions.splice(i, 1); c.npcs.forEach(n => { if (n.faction === fName) n.playerVisible = true; }); }
+  else { c.hiddenFactions.push(fName); c.npcs.forEach(n => { if (n.faction === fName) n.playerVisible = false; }); }
+  persistState(); renderCurrentView();
+}
+
+function toggleNpcVis(npcId) {
+  const c = getActiveCampaign();
+  const n = c.npcs.find(x => x.id === npcId);
+  if (!n) return;
+  n.playerVisible = !(n.playerVisible !== false);
+  persistState(); renderCurrentView();
+}
+
+function renderFactionsView() {
+  const c = getActiveCampaign();
+  const facs = getCampaignFactions(c);
+  document.getElementById("factions-directory-output").innerHTML = facs.length ? facs.map(fObj => {
+    const members = c.npcs.filter(n => n.faction === fObj.name);
+    const avg = members.length ? Math.round((members.reduce((s, m) => s + getNpcPartyAverage(c, m.id), 0) / members.length) * 10) / 10 : 0;
+    const m = getStandingMeta(avg);
+    const fVis = isFactionPlayerVisible(c, fObj.name);
+    const fEsc = fObj.name.replace(/'/g, "\\'");
+    return `<div class="panel-box" style="margin:0; display:flex; flex-direction:column; justify-content:space-between; gap:12px; ${fVis ? '' : 'opacity:0.75;'}">
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; border-bottom:1px solid var(--line-soft); padding-bottom:10px; margin-bottom:10px;">
+          <div>
+            <h3 style="font-family:var(--font-display); font-size:17px; color:var(--rose);">${esc(fObj.name)}</h3>
+            <div style="font-size:11px; color:var(--muted);">${members.length} Member(s) · ${fObj.activeInCampaign !== false ? 'Active in Campaign' : 'Inactive / World Reserve'}</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn sm ${fVis ? '' : 'rose'}" onclick="toggleFactionVis('${fEsc}')">${fVis ? 'Shown' : 'Hidden'}</button>
+            <span class="badge" style="background:${m.bg}; border-color:${m.border}; color:${m.color};">Avg: ${formatSigned(avg)}</span>
+          </div>
+        </div>
+        ${fObj.desc ? `<p style="font-size:12px; color:var(--muted); margin-bottom:10px;">${esc(fObj.desc)}</p>` : ''}
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          ${members.length ? members.map(mb => {
+            const ma = getNpcPartyAverage(c, mb.id);
+            return `<div class="sub-card" style="padding:8px 10px; display:flex; justify-content:space-between; align-items:center;">
+              <div><strong>${esc(mb.name)}</strong> <span style="font-size:11px; color:var(--muted);">· ${esc(mb.title || 'Member')}</span></div>
+              <span class="badge ${ma >= 0 ? 'emerald' : 'rose'}">${formatSigned(ma)}</span>
+            </div>`;
+          }).join("") : '<div style="font-size:11.5px; color:var(--dim); font-style:italic;">No named NPCs assigned yet.</div>'}
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid var(--line-soft);">
+        <span style="font-size:11px; color:var(--muted);">Faction-Wide Ripple:</span>
+        <div class="btn-row">
+          <button type="button" class="btn rose sm" onclick="applyBulkFactionShift('${fEsc}',-1)">-1 All</button>
+          <button type="button" class="btn sm" onclick="applyBulkFactionShift('${fEsc}',1)">+1 All</button>
+        </div>
+      </div>
+    </div>`;
+  }).join("") : '<div class="panel-box" style="grid-column:1/-1; text-align:center; color:var(--dim);">No factions yet.</div>';
+}
+
+// =========================================================================
+// MODULE 4: CAMPAIGN & ACTIVE FACTIONS
+// =========================================================================
+function toggleCampaignFactionActive(idx) {
+  const c = getActiveCampaign();
+  const facs = getCampaignFactions(c);
+  if (!facs[idx]) return;
+  facs[idx].activeInCampaign = !(facs[idx].activeInCampaign !== false);
+  persistState(); renderCampaignView(); updateLandingStats();
+}
+function deleteCampaignFaction(idx) {
+  const c = getActiveCampaign();
+  getCampaignFactions(c).splice(idx, 1);
+  persistState(); renderCampaignView(); updateLandingStats();
+}
+function selectActiveCampaign(id) { state.activeCampaignId = id; selectedNobilityRegion = "ALL"; persistState(); renderCurrentView(); }
+function deleteCampaign(id) {
+  if (state.campaigns.length <= 1) return;
+  state.campaigns = state.campaigns.filter(x => x.id !== id);
+  if (state.activeCampaignId === id) state.activeCampaignId = state.campaigns[0].id;
+  persistState(); renderCurrentView();
+}
+
+function renderCampaignView() {
+  const c = getActiveCampaign();
+  document.getElementById("campaigns-list-grid").innerHTML = state.campaigns.map(camp => {
+    const active = camp.id === state.activeCampaignId;
+    return `<div class="panel-box" style="margin:0; ${active ? 'border-color:var(--gold2);' : ''}">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h3 style="font-family:var(--font-display); font-size:16px; color:var(--gold2);">${esc(camp.name)}</h3>
+        ${active ? '<span class="badge emerald">ACTIVE</span>' : ''}
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin:6px 0 10px;">${esc(camp.description || 'No description.')}</p>
+      <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--dim); margin-bottom:12px;">
+        ${camp.pcs.length} PCs · ${camp.npcs.length} NPCs · ${getCampaignFactions(camp).filter(f => f.activeInCampaign !== false).length} Active Factions · Session #${camp.sessionNum || 1}
+      </div>
+      <div style="display:flex; justify-content:space-between; gap:8px;">
+        <button type="button" class="btn primary sm" onclick="selectActiveCampaign('${camp.id}'); switchView('matrix');">Open Matrix &rarr;</button>
+        ${state.campaigns.length > 1 ? `<button type="button" class="btn rose sm" onclick="deleteCampaign('${camp.id}')">Delete</button>` : ''}
+      </div>
+    </div>`;
+  }).join("");
+
+  const facs = getCampaignFactions(c);
+  document.getElementById("campaign-factions-grid").innerHTML = facs.map((f, idx) => {
+    const isAct = f.activeInCampaign !== false;
+    const count = c.npcs.filter(n => n.faction === f.name).length;
+    return `<div class="sub-card" style="${isAct ? 'border-color:var(--sky-line);' : 'opacity:0.6;'}">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+        <strong style="font-family:var(--font-display); color:var(--sky);">${esc(f.name)}</strong>
+        <span class="badge ${isAct ? 'emerald' : ''}">${isAct ? 'In Campaign' : 'Reserve'}</span>
+      </div>
+      <div style="font-size:11px; color:var(--muted); margin:4px 0 8px;">${count} NPC(s) ${f.desc ? '· ' + esc(f.desc) : ''}</div>
+      <div style="display:flex; justify-content:space-between; gap:6px;">
+        <button type="button" class="btn sm" onclick="toggleCampaignFactionActive(${idx})">${isAct ? 'Move to Reserve' : 'Add to Campaign'}</button>
+        <button type="button" class="btn rose sm" onclick="deleteCampaignFaction(${idx})">&times;</button>
+      </div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("cast-pcs-grid").innerHTML = c.pcs.map(pc => `
+    <div class="sub-card">
+      <div style="font-family:var(--font-display); font-weight:700;">${esc(pc.name)}</div>
+      <div style="font-size:11.5px; color:var(--muted);">${esc(pc.classRace)}</div>
+      <div style="font-size:11px; color:var(--gold2); margin-top:4px;">${esc(getRankObj(pc.nobilityRank).title)}${pc.honorary ? ' (Honorary)' : ''}</div>
+      <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:8px;">
+        <button type="button" class="btn sm" onclick="openPcModal('${pc.id}')">Edit</button>
+        ${c.pcs.length > 1 ? `<button type="button" class="btn rose sm" onclick="deletePc('${pc.id}')">&times;</button>` : ''}
+      </div>
+    </div>`).join("");
+
+  document.getElementById("cast-npcs-grid").innerHTML = c.npcs.map(npc => {
+    const avg = getNpcPartyAverage(c, npc.id);
+    const m = getStandingMeta(avg);
+    return `<div class="sub-card">
+      <div style="display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+        <span class="badge violet">${esc(npc.faction)}</span>
+        <span class="badge" style="background:${m.bg}; border-color:${m.border}; color:${m.color};">${formatSigned(avg)}</span>
+      </div>
+      <div style="font-family:var(--font-display); font-weight:700; color:var(--gold2); margin-top:6px;">${esc(npc.name)}</div>
+      <div style="font-size:11px; color:var(--muted);">${esc(npc.title)} · ${esc(npc.region || npc.location)}</div>
+      <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:8px;">
+        <button type="button" class="btn sm" onclick="openNpcModal('${npc.id}')">Edit</button>
+        <button type="button" class="btn rose sm" onclick="deleteNpc('${npc.id}')">&times;</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// =========================================================================
+// MODALS & FORMS
+// =========================================================================
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+function openCellModal(pcId, npcId) {
+  const c = getActiveCampaign();
+  const pc = c.pcs.find(p => p.id === pcId), npc = c.npcs.find(n => n.id === npcId);
+  if (!pc || !npc) return;
+  activeModalCell = { pcId, npcId };
+  const rel = getRelEntry(c, pcId, npcId);
+  document.getElementById("cell-modal-title").textContent = `${pc.name} ↔ ${npc.name}`;
+  document.getElementById("cell-score-slider").value = rel.score;
+  document.getElementById("cell-memory-session").value = c.sessionNum || 1;
+  document.getElementById("cell-memory-note").value = "";
+  document.getElementById("cell-faction-ripple").checked = false;
+  const others = c.npcs.filter(n => n.id !== npc.id && n.faction === npc.faction).length;
+  document.getElementById("cell-ripple-wrapper").style.display = others > 0 ? "flex" : "none";
+  document.getElementById("cell-ripple-label").textContent = `Also ripple ±1 standing to ${others} other member(s) of ${npc.faction}`;
+  syncModalScorePreview(rel.score);
+  document.getElementById("cell-history-list").innerHTML = (rel.logs && rel.logs.length) ? rel.logs.map(l => `
+    <div class="sub-card" style="padding:7px 9px; display:flex; justify-content:space-between; gap:8px; font-size:11px;">
+      <span><strong>S${l.session}:</strong> ${esc(l.note)}</span>
+      <span class="badge ${l.delta >= 0 ? 'emerald' : 'rose'}">${formatSigned(l.delta)} &rarr; ${formatSigned(l.newScore)}</span>
+    </div>`).join("") : '<div style="font-size:11px; color:var(--dim);">No memory events recorded yet.</div>';
+  openModal("cell-modal");
+}
+function nudgeModalScore(d) {
+  const sl = document.getElementById("cell-score-slider");
+  sl.value = Math.max(-10, Math.min(10, (parseInt(sl.value) || 0) + d));
+  syncModalScorePreview(sl.value);
+}
+function syncModalScorePreview(val) {
+  const s = parseInt(val) || 0, m = getStandingMeta(s);
+  const b = document.getElementById("cell-tier-badge");
+  b.textContent = `${formatSigned(s)} · ${m.label}`;
+  b.style.background = m.bg; b.style.borderColor = m.border; b.style.color = m.color;
+  document.getElementById("cell-social-effect").textContent = `Table Effect: ${m.mod}`;
+}
+function saveCellModal() {
+  if (!activeModalCell) return;
+  const c = getActiveCampaign(), { pcId, npcId } = activeModalCell;
+  const rel = getRelEntry(c, pcId, npcId);
+  const oldS = rel.score, newS = parseInt(document.getElementById("cell-score-slider").value) || 0, delta = newS - oldS;
+  const sess = Math.max(1, parseInt(document.getElementById("cell-memory-session").value) || c.sessionNum || 1);
+  const note = document.getElementById("cell-memory-note").value.trim();
+  rel.score = newS;
+  if (note || delta !== 0) rel.logs.unshift({ session: sess, delta, newScore: newS, note: note || (delta > 0 ? "Standing improved" : "Standing worsened") });
+  if (document.getElementById("cell-faction-ripple").checked && delta !== 0) {
+    const src = c.npcs.find(n => n.id === npcId), step = delta > 0 ? 1 : -1;
+    c.npcs.forEach(o => { if (o.id !== npcId && o.faction === src.faction) { const r2 = getRelEntry(c, pcId, o.id); r2.score = Math.max(-10, Math.min(10, r2.score + step)); r2.logs.unshift({ session: sess, delta: step, newScore: r2.score, note: `Faction ripple from ${src.name}` }); } });
+  }
+  persistState(); closeModal("cell-modal"); renderCurrentView(); showToast(`Saved standing (${formatSigned(newS)})`);
+}
+
+function populateSelects(selReg = "") {
+  const rankOpts = NOBILITY_RANKS.map(r => `<option value="${r.id}">${r.rankLabel} — ${r.title}</option>`).join("");
+  document.getElementById("npc-nobility-rank").innerHTML = rankOpts;
+  document.getElementById("pc-nobility-rank").innerHTML = rankOpts;
+  const c = getActiveCampaign();
+  const regOpts = `<option value="">Unassigned Region</option>` + getCampaignRegions(c).map(r => `<option value="${esc(r.name)}" ${r.name === selReg ? 'selected' : ''}>${esc(r.name)}</option>`).join("");
+  document.getElementById("npc-region").innerHTML = regOpts;
+  document.getElementById("pc-region").innerHTML = regOpts;
+  document.getElementById("faction-datalist").innerHTML = getCampaignFactions(c).map(f => `<option value="${esc(f.name)}"></option>`).join("");
+}
+
+function openRegionModal(editName = null) {
+  const c = getActiveCampaign(), ex = (editName && editName !== "ALL") ? getCampaignRegions(c).find(r => r.name === editName) : null;
+  document.getElementById("region-modal-title").textContent = ex ? `Edit Region: ${ex.name}` : "Add New Region";
+  document.getElementById("region-edit-old-name").value = ex ? ex.name : "";
+  document.getElementById("region-name-input").value = ex ? ex.name : "";
+  document.getElementById("region-notes-input").value = ex ? (ex.notes || "") : "";
+  openModal("region-modal");
+}
+function saveRegionForm(e) {
+  e.preventDefault();
+  const c = getActiveCampaign(), regs = getCampaignRegions(c);
+  const oldN = document.getElementById("region-edit-old-name").value, newN = document.getElementById("region-name-input").value.trim(), notes = document.getElementById("region-notes-input").value.trim();
+  if (!newN) return;
+  if (oldN) {
+    const r = regs.find(x => x.name === oldN); if (r) { r.name = newN; r.notes = notes; }
+    c.npcs.forEach(n => { if (n.region === oldN) n.region = newN; });
+    c.pcs.forEach(p => { if (p.region === oldN) p.region = newN; });
+  } else if (!regs.some(x => x.name.toLowerCase() === newN.toLowerCase())) regs.push({ name: newN, notes });
+  selectedNobilityRegion = newN; persistState(); closeModal("region-modal"); renderCurrentView(); showToast(`Saved region "${newN}"`);
+}
+function deleteSelectedRegion() {
+  if (selectedNobilityRegion === "ALL") return;
+  const c = getActiveCampaign(), rem = selectedNobilityRegion;
+  c.regions = getCampaignRegions(c).filter(r => r.name !== rem);
+  selectedNobilityRegion = "ALL"; persistState(); renderCurrentView(); showToast(`Removed region "${rem}"`);
+}
+
+function openFactionModal() { document.getElementById("fac-name-input").value = ""; document.getElementById("fac-desc-input").value = ""; document.getElementById("fac-visible-input").checked = true; openModal("faction-modal"); }
+function saveFactionForm(e) {
+  e.preventDefault();
+  const c = getActiveCampaign(), name = document.getElementById("fac-name-input").value.trim(), desc = document.getElementById("fac-desc-input").value.trim();
+  if (!name) return;
+  const facs = getCampaignFactions(c);
+  if (!facs.some(f => f.name.toLowerCase() === name.toLowerCase())) facs.push({ name, desc, activeInCampaign: true });
+  if (!document.getElementById("fac-visible-input").checked) { c.hiddenFactions = c.hiddenFactions || []; if (!c.hiddenFactions.includes(name)) c.hiddenFactions.push(name); }
+  persistState(); closeModal("faction-modal"); renderCurrentView(); showToast(`Added faction "${name}"`);
+}
+
+function openNpcModal(npcId = null, defNoble = false) {
+  const c = getActiveCampaign(), ex = npcId ? c.npcs.find(n => n.id === npcId) : null;
+  populateSelects(ex ? ex.region : (selectedNobilityRegion !== "ALL" ? selectedNobilityRegion : (getCampaignRegions(c)[0]?.name || "")));
+  document.getElementById("npc-modal-title").textContent = ex ? `Edit NPC: ${ex.name}` : "Add Named NPC";
+  document.getElementById("npc-edit-id").value = ex ? ex.id : "";
+  document.getElementById("npc-name").value = ex ? ex.name : "";
+  document.getElementById("npc-family").value = ex ? (ex.family || "") : "";
+  document.getElementById("npc-title").value = ex ? (ex.title || "") : "";
+  document.getElementById("npc-faction").value = ex ? (ex.faction || "Independent") : (defNoble ? "Royal Court" : "Adventurer Guild");
+  document.getElementById("npc-nobility-rank").value = ex ? (ex.nobilityRank || "commoner") : (defNoble ? "rank_5_lower" : "commoner");
+  document.getElementById("npc-location").value = ex ? (ex.location || "") : "";
+  document.getElementById("npc-motivation").value = ex ? (ex.motivation || "") : "";
+  document.getElementById("npc-honorary").checked = ex ? !!ex.honorary : false;
+  document.getElementById("npc-player-visible").checked = ex ? (ex.playerVisible !== false) : true;
+  document.getElementById("npc-initial-score-wrap").style.display = ex ? "none" : "block";
+  document.getElementById("npc-initial-score").value = 0;
+  openModal("npc-modal");
+}
+function saveNpcForm(e) {
+  e.preventDefault();
+  const c = getActiveCampaign(), id = document.getElementById("npc-edit-id").value;
+  const obj = {
+    name: document.getElementById("npc-name").value.trim(),
+    family: document.getElementById("npc-family").value.trim(),
+    title: document.getElementById("npc-title").value.trim(),
+    faction: document.getElementById("npc-faction").value.trim() || "Independent",
+    nobilityRank: document.getElementById("npc-nobility-rank").value,
+    region: document.getElementById("npc-region").value,
+    location: document.getElementById("npc-location").value.trim(),
+    honorary: document.getElementById("npc-honorary").checked,
+    playerVisible: document.getElementById("npc-player-visible").checked,
+    motivation: document.getElementById("npc-motivation").value.trim()
+  };
+  if (id) { const ex = c.npcs.find(n => n.id === id); if (ex) Object.assign(ex, obj); }
+  else {
+    const nid = "npc_" + Date.now(), initS = Math.max(-10, Math.min(10, parseInt(document.getElementById("npc-initial-score").value) || 0));
+    c.npcs.push({ id: nid, ...obj });
+    c.pcs.forEach(p => { c.relations[`${p.id}::${nid}`] = { score: initS, logs: initS ? [{ session: c.sessionNum || 1, delta: initS, newScore: initS, note: "Initial impression" }] : [] }; });
+  }
+  getCampaignFactions(c); persistState(); closeModal("npc-modal"); renderCurrentView(); showToast(`Saved NPC "${obj.name}"`);
+}
+function deleteNpc(id) { const c = getActiveCampaign(); c.npcs = c.npcs.filter(n => n.id !== id); persistState(); renderCurrentView(); }
+
+function openPcModal(pcId = null) {
+  const c = getActiveCampaign(), ex = pcId ? c.pcs.find(p => p.id === pcId) : null;
+  populateSelects(ex ? ex.region : (getCampaignRegions(c)[0]?.name || ""));
+  document.getElementById("pc-modal-title").textContent = ex ? `Edit PC: ${ex.name}` : "Add Player Character";
+  document.getElementById("pc-edit-id").value = ex ? ex.id : "";
+  document.getElementById("pc-name").value = ex ? ex.name : "";
+  document.getElementById("pc-family").value = ex ? (ex.family || "") : "";
+  document.getElementById("pc-player").value = ex ? (ex.player || "") : "";
+  document.getElementById("pc-class").value = ex ? (ex.classRace || "") : "";
+  document.getElementById("pc-nobility-rank").value = ex ? (ex.nobilityRank || "commoner") : "commoner";
+  document.getElementById("pc-honorary").checked = ex ? !!ex.honorary : false;
+  openModal("pc-modal");
+}
+function savePcForm(e) {
+  e.preventDefault();
+  const c = getActiveCampaign(), id = document.getElementById("pc-edit-id").value;
+  const obj = {
+    name: document.getElementById("pc-name").value.trim(),
+    family: document.getElementById("pc-family").value.trim(),
+    player: document.getElementById("pc-player").value.trim(),
+    classRace: document.getElementById("pc-class").value.trim() || "Adventurer",
+    nobilityRank: document.getElementById("pc-nobility-rank").value,
+    region: document.getElementById("pc-region").value,
+    honorary: document.getElementById("pc-honorary").checked
+  };
+  if (id) { const ex = c.pcs.find(p => p.id === id); if (ex) Object.assign(ex, obj); }
+  else c.pcs.push({ id: "pc_" + Date.now(), ...obj });
+  persistState(); closeModal("pc-modal"); renderCurrentView(); showToast(`Saved PC "${obj.name}"`);
+}
+function deletePc(id) { const c = getActiveCampaign(); if (c.pcs.length <= 1) return; c.pcs = c.pcs.filter(p => p.id !== id); persistState(); renderCurrentView(); }
+
+function openCampaignModal() { document.getElementById("camp-name").value = ""; document.getElementById("camp-desc").value = ""; openModal("campaign-modal"); }
+function saveCampaignForm(e) {
+  e.preventDefault();
+  const name = document.getElementById("camp-name").value.trim(), description = document.getElementById("camp-desc").value.trim();
+  const tpl = getActiveCampaign();
+  const nc = {
+    id: "camp_" + Date.now(), name, description, sessionNum: 1,
+    regions: [{ name: "Capital Territory", notes: "" }],
+    factions: tpl ? JSON.parse(JSON.stringify(getCampaignFactions(tpl))) : [],
+    hiddenFactions: [], pcs: tpl ? JSON.parse(JSON.stringify(tpl.pcs)) : [{ id: "pc_1", name: "Hero 1", classRace: "Adventurer", nobilityRank: "commoner" }],
+    npcs: [], relations: {}
+  };
+  state.campaigns.push(nc); state.activeCampaignId = nc.id;
+  persistState(); closeModal("campaign-modal"); renderCurrentView(); showToast(`Created campaign "${name}"`);
+}
+
+function buildFilteredPlayerPayload() {
+  return {
+    activeCampaignId: state.activeCampaignId,
+    syncedAt: Date.now(),
+    campaigns: state.campaigns.map(c => {
+      const visNpcs = (c.npcs || []).filter(n => isNpcPlayerVisible(c, n)).map(n => ({
+        id: n.id, name: n.name, family: n.family, title: n.title, faction: n.faction,
+        nobilityRank: n.nobilityRank, honorary: n.honorary, region: n.region, location: n.location
+      }));
+      const visFactions = getCampaignFactions(c).filter(f => f.activeInCampaign !== false && isFactionPlayerVisible(c, f.name)).map(f => ({
+        name: f.name, desc: f.desc
+      }));
+      const ids = new Set(visNpcs.map(n => n.id));
+      const rels = {};
+      Object.entries(c.relations || {}).forEach(([k, v]) => { if (ids.has(k.split("::")[1])) rels[k] = v; });
+      return {
+        id: c.id, name: c.name, description: c.description, sessionNum: c.sessionNum || 1,
+        regions: c.regions || [], factions: visFactions, pcs: c.pcs || [], npcs: visNpcs, relations: rels
+      };
+    })
+  };
+}
+function openJsonModal() { document.getElementById("json-textarea").value = JSON.stringify(state, null, 2); openModal("json-modal"); }
+function copyJsonCode() { const t = document.getElementById("json-textarea"); t.select(); document.execCommand("copy"); showToast("Copied Full DM JSON!"); }
+function copyFilteredPlayerJson() { const t = document.getElementById("json-textarea"); t.value = JSON.stringify(buildFilteredPlayerPayload(), null, 2); t.select(); document.execCommand("copy"); showToast("Copied Filtered Player View JSON!"); }
+function importJsonCode() {
+  try {
+    const p = JSON.parse(document.getElementById("json-textarea").value);
+    if (!p || !Array.isArray(p.campaigns)) throw new Error("Invalid format");
+    state = p; persistState(); closeModal("json-modal"); renderCurrentView(); showToast("Loaded JSON!");
+  } catch (err) { showToast("Invalid JSON: " + err.message); }
+}
+function restoreSampleMatrix() { state = createSampleData(); persistState(); closeModal("json-modal"); renderCurrentView(); showToast("Restored sample data"); }
+
+// Boot
+(() => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_MATRIX);
+    if (raw) { const p = JSON.parse(raw); if (p && Array.isArray(p.campaigns) && p.campaigns.length) state = p; else state = createSampleData(); }
+    else state = createSampleData();
+  } catch (e) { state = createSampleData(); }
+  persistState();
+  updateLandingStats();
+})();
+</script>
+</body>
+</html>

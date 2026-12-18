@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#161119">
+<title>Inventory — Nexus Chronicles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#161119;
+  --ink:#f4eef6;
+  --muted:#b4a3bc;
+  --amethyst:#c992d6;
+  --amethyst2:#e6c0ef;
+  --gold:#e8c47c;
+  --line:rgba(201,146,214,.26);
+  --line-soft:rgba(201,146,214,.14);
+  --danger:#e06c75;
+  --ok:#6ed49c;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:Manrope,system-ui,sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+/* Amethyst Satchel Night Gradient (matches Portal 03) */
+body:before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-2;
+  background:
+    radial-gradient(ellipse at 50% 18%,rgba(128,68,142,.22),transparent 46%),
+    radial-gradient(ellipse at 14% 82%,rgba(92,50,104,.16),transparent 36%),
+    linear-gradient(180deg,#221626 0%,#161119 65%,#0f0c12 100%);
+}
+#starfield{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.8}
+nav,main,footer{position:relative;z-index:1}
+
+/* Unified Top-Nav */
+nav{
+  height:76px;max-width:1240px;margin:auto;padding:0 28px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid rgba(201,146,214,.15);
+}
+.brand{
+  font-family:'Cinzel',Georgia,serif;letter-spacing:.16em;font-size:13px;
+  font-weight:500;color:#f0d8a4;text-decoration:none;text-transform:uppercase;
+}
+.brand:hover{color:#fff3d6}
+.nav-right{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.nav-right a{
+  color:#b4a3bc;text-decoration:none;font-size:10px;font-weight:600;
+  letter-spacing:.16em;text-transform:uppercase;transition:color .2s;
+}
+.nav-right a:hover,.nav-right a.active{color:var(--amethyst2)}
+
+.wrap{max-width:1200px;margin:0 auto;padding:32px 28px 90px}
+.eyebrow{color:var(--amethyst);font-size:10px;letter-spacing:.3em;text-transform:uppercase;margin-bottom:8px}
+
+.page-head{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;
+  margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--line-soft);
+}
+.page-head h1{font:500 clamp(26px,3.6vw,40px) Cinzel,serif;letter-spacing:.06em;margin:0;color:#f7f1fa}
+.page-head p{color:var(--muted);font-size:13px;margin:8px 0 0;line-height:1.7}
+
+input[type="text"],input[type="number"],select{
+  background:rgba(13,9,16,.82);
+  border:1px solid rgba(201,146,214,.28);
+  color:var(--ink);font-family:Manrope,system-ui,sans-serif;
+  font-size:12.5px;padding:8px 10px;outline:none;transition:border-color .16s;width:100%;
+}
+input:focus,select:focus{border-color:var(--amethyst2)}
+select option{background:#1b131f;color:var(--ink)}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:9px 14px;font-family:Manrope,system-ui,sans-serif;
+  font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;
+  border:1px solid var(--line);background:rgba(201,146,214,.12);color:var(--amethyst2);
+  cursor:pointer;transition:all .16s;text-decoration:none;white-space:nowrap;
+}
+.btn:hover{background:rgba(201,146,214,.24);border-color:var(--amethyst)}
+.btn.primary{background:var(--amethyst);color:#17101b;border-color:var(--amethyst)}
+.btn.primary:hover{background:var(--amethyst2);border-color:var(--amethyst2)}
+.btn.gold{background:rgba(232,196,124,.12);color:#f3d89f;border-color:rgba(232,196,124,.45)}
+.btn.ghost{background:transparent;color:var(--muted);border-color:rgba(255,255,255,.16)}
+.btn.danger{background:rgba(224,108,117,.10);color:#f39ca3;border-color:rgba(224,108,117,.4)}
+.btn.sm{padding:5px 9px;font-size:9px}
+
+/* Coin Purse */
+.coin-strip{display:grid;grid-template-columns:repeat(5,1fr) 1.2fr;gap:10px;margin-bottom:18px}
+.coin-card{background:rgba(16,11,19,.78);border:1px solid var(--line-soft);padding:10px;text-align:center}
+.coin-card label{display:block;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--amethyst);margin-bottom:5px;font-weight:600}
+.coin-card input{text-align:center;font-weight:700;padding:5px}
+.coin-total{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  background:linear-gradient(145deg,rgba(62,36,70,.72),rgba(24,16,28,.9));border:1px solid var(--line);
+}
+.coin-total strong{font:600 18px Cinzel,serif;color:var(--gold)}
+
+/* 3 Storage Containers */
+.container-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.container-card{
+  position:relative;overflow:hidden;padding:20px 18px;text-align:left;cursor:pointer;
+  background:linear-gradient(145deg,rgba(40,26,46,.9),rgba(22,16,25,.96));
+  border:1px solid var(--line-soft);color:var(--ink);font-family:inherit;transition:all .18s;
+}
+.container-card:hover{transform:translateY(-2px);border-color:rgba(201,146,214,.55)}
+.container-card.active{
+  background:linear-gradient(145deg,rgba(78,44,88,.92),rgba(32,20,38,.98));
+  border-color:var(--amethyst2);box-shadow:0 12px 32px rgba(0,0,0,.32),0 0 22px rgba(201,146,214,.14);
+}
+.container-card:after{
+  content:"";position:absolute;width:120px;height:120px;border:1px solid rgba(201,146,214,.13);
+  border-radius:50%;right:-45px;top:-45px;pointer-events:none;
+}
+.c-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.c-icon{
+  width:38px;height:38px;border:1px solid var(--line);border-radius:3px;
+  display:grid;place-items:center;color:var(--amethyst2);background:rgba(201,146,214,.10);flex-shrink:0;
+}
+.c-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.container-card h3{font:500 17px Cinzel,serif;margin:0;color:#f7f1fa}
+.container-card .c-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.container-card .c-stat{font-size:12px;color:var(--amethyst2);font-weight:600}
+
+/* Main Panel */
+.panel{
+  background:linear-gradient(145deg,rgba(36,24,42,.94),rgba(20,14,23,.98));
+  border:1px solid var(--line);padding:20px 22px;
+}
+.status-bar{
+  display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;
+  padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--line-soft);
+}
+.enc-wrap{flex:1;min-width:240px}
+.enc-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:#d6c4dd}
+.enc-track{height:8px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;margin-top:6px}
+.enc-fill{height:100%;background:linear-gradient(90deg,#7bd2d4,#c992d6);transition:width .25s}
+.enc-fill.over{background:linear-gradient(90deg,#e28b4d,#e06c75)}
+
+/* Instant Inline "Type & Add" Bar */
+.inline-add-bar{
+  display:grid;
+  grid-template-columns:2fr 1fr 72px 78px 1.4fr auto;
+  gap:8px;
+  padding:14px;
+  margin-bottom:16px;
+  background:rgba(72,40,82,.28);
+  border:1px solid rgba(201,146,214,.42);
+}
+
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.filter-bar input{flex:1;min-width:200px}
+.filter-bar select{width:auto;min-width:170px}
+
+.inv-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.inv-table th{
+  text-align:left;padding:10px 8px;font-size:9px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--amethyst);border-bottom:1px solid var(--line);
+}
+.inv-table td{padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:middle}
+.tag{
+  display:inline-block;padding:2px 7px;font-size:9px;letter-spacing:.12em;text-transform:uppercase;
+  border:1px solid var(--line);color:var(--amethyst2);background:rgba(201,146,214,.10);white-space:nowrap;
+}
+.qty-ctrl{display:inline-flex;align-items:center;gap:5px}
+.qty-btn{
+  width:22px;height:22px;border:1px solid var(--line);background:rgba(201,146,214,.10);
+  color:var(--amethyst2);cursor:pointer;font-weight:700;display:grid;place-items:center;
+}
+.qty-btn:hover{background:rgba(201,146,214,.26)}
+
+#toast{
+  position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);
+  z-index:100;padding:12px 18px;background:rgba(26,17,31,.96);border:1px solid var(--amethyst);
+  color:var(--ink);font-size:12.5px;box-shadow:0 16px 44px rgba(0,0,0,.55);
+  opacity:0;pointer-events:none;transition:all .22s ease;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast strong{color:var(--amethyst2);font-family:Cinzel,serif}
+
+footer{
+  border-top:1px solid var(--line-soft);
+  padding:24px;text-align:center;color:#84738c;font-size:9.5px;letter-spacing:.14em;
+}
+footer strong{font:500 10px Cinzel,serif;color:var(--amethyst)}
+
+@media(max-width:960px){
+  .container-grid{grid-template-columns:1fr}
+  .inline-add-bar{grid-template-columns:1fr 1fr}
+  .coin-strip{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:640px){
+  nav{height:auto;padding:14px 18px;gap:10px;flex-wrap:wrap}
+  .wrap{padding:22px 14px 70px}
+  .coin-strip{grid-template-columns:1fr 1fr}
+  .inv-table{display:block;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<canvas id="starfield" aria-hidden="true"></canvas>
+
+<nav>
+  <a class="brand" href="index.html">NEXUS CHRONICLES</a>
+  <div class="nav-right">
+    <a href="player-sheet.html">← Advanced Character Sheet</a>
+    <a href="player-sheet-create.html">Create Character</a>
+    <a href="player-sheet-preview.html">Campaign Sheet</a>
+    <a href="player-sheet-inventory.html" class="active">Inventory</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Gear &amp; Encumbrance</div>
+      <h1>Adventurer's Inventory</h1>
+      <p>Type any item to add it immediately, edit existing belongings inline, and organize gear across On Person, Adventurer's Bag, and Bag of Holding.</p>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <select id="char-select" style="width:auto;min-width:230px" onchange="selectChar(this.value)"></select>
+      <a class="btn gold" id="open-sheet-link" href="player-sheet-preview.html">Open Character Sheet →</a>
+    </div>
+  </div>
+
+  <!-- Coin Purse -->
+  <div class="coin-strip" id="coin-strip"></div>
+
+  <!-- 3 Container Tabs -->
+  <div class="container-grid" id="container-grid"></div>
+
+  <!-- Main Panel -->
+  <section class="panel">
+    <div class="status-bar" id="status-bar"></div>
+
+    <!-- Instant Inline Type & Add Bar (No Popup!) -->
+    <div class="inline-add-bar">
+      <input id="q-name" type="text" placeholder="Type item name and press Enter..." onkeydown="if(event.key==='Enter')quickAddItem()">
+      <select id="q-cat">
+        <option>Gear</option><option>Weapon</option><option>Armor</option><option>Shield</option>
+        <option>Consumable</option><option>Magic Item</option><option>Quest</option>
+      </select>
+      <input id="q-qty" type="number" min="1" value="1" title="Quantity">
+      <input id="q-wt" type="number" step="0.1" min="0" value="1" title="Weight (lbs)">
+      <input id="q-notes" type="text" placeholder="Short notes / bonus..." onkeydown="if(event.key==='Enter')quickAddItem()">
+      <button type="button" class="btn primary" onclick="quickAddItem()">+ Add Item</button>
+    </div>
+
+    <div class="filter-bar">
+      <input id="search-input" type="text" placeholder="Filter items in this container..." oninput="renderItems()">
+      <select id="cat-filter" onchange="renderItems()">
+        <option value="ALL">All Categories</option>
+        <option value="Weapon">Weapon</option>
+        <option value="Armor">Armor</option>
+        <option value="Shield">Shield</option>
+        <option value="Gear">Gear</option>
+        <option value="Consumable">Consumable</option>
+        <option value="Magic Item">Magic Item</option>
+        <option value="Quest">Quest</option>
+      </select>
+    </div>
+
+    <div id="items-root"></div>
+  </section>
+</main>
+
+<footer><strong>NEXUS CHRONICLES</strong> &nbsp;·&nbsp; ADVENTURER'S INVENTORY &nbsp;·&nbsp; Synced directly with your 5-Page Character Folio.</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ==========================================================================
+   1. LIVING CONSTELLATION STARFIELD
+   ========================================================================== */
+(() => {
+  const c = document.getElementById('starfield'); if (!c) return;
+  const ctx = c.getContext('2d');
+  const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w=0, h=0, dpr=1, stars=[];
+  const rand=(a,b)=>Math.random()*(b-a)+a;
+  function resize(){
+    dpr=Math.min(window.devicePixelRatio||1,2); w=window.innerWidth; h=window.innerHeight;
+    c.width=Math.round(w*dpr); c.height=Math.round(h*dpr); c.style.width=w+'px'; c.style.height=h+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    stars=Array.from({length:Math.max(36,Math.min(85,Math.round(w*h/14500)))},()=>({x:rand(0,w),y:rand(0,h),vx:rand(-0.1,0.1),vy:rand(-0.08,0.08),r:rand(0.65,1.5),ph:rand(0,6.28)}));
+    draw();
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h); const t=performance.now()*0.001;
+    for(const s of stars){
+      if(!rm){s.x+=s.vx;s.y+=s.vy;if(s.x<-6)s.x=w+6;if(s.x>w+6)s.x=-6;if(s.y<-6)s.y=h+6;if(s.y>h+6)s.y=-6;}
+      const a=0.45+0.45*(0.58+0.42*Math.sin(t*1.2+s.ph));
+      ctx.beginPath(); ctx.fillStyle=`rgba(245,232,250,${a})`; ctx.arc(s.x,s.y,s.r,0,6.28); ctx.fill();
+    }
+    if(!rm) requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',resize,{passive:true}); resize();
+})();
+
+/* ==========================================================================
+   2. SHARED STORAGE & INVENTORY LOGIC
+   ========================================================================== */
+const STORAGE_KEY = 'nc_sheets_v1';
+let store = { characters: [], deities: [], orgs: [], talents: [] };
+let activeCharId = null;
+let activeContainer = 'person';
+let editingItemId = null;
+
+function makeSampleChar() {
+  return {
+    id: 'template_sorlock',
+    name: 'Vespera Nightflame',
+    level: 6,
+    baseAbilities: { STR:8, DEX:14, CON:16, INT:12, WIS:10, CHA:16 },
+    coins: { pp:2, gp:120, ep:0, sp:34, cp:8 },
+    inventory: [
+      { id:'i1', name:'Rod of the Pact Keeper +1', category:'Magic Item', container:'person', qty:1, weight:2, equipped:true, attuned:true, notes:'+1 Spell Atk & DC' },
+      { id:'i2', name:'Dagger of Embers', category:'Weapon', container:'person', qty:1, weight:1, equipped:true, attuned:false, notes:'1d4 Piercing + 1d4 Fire' },
+      { id:'i3', name:'Potion of Greater Healing', category:'Consumable', container:'bag', qty:2, weight:0.5, equipped:false, attuned:false, notes:'Restores 4d4 + 4 HP' },
+      { id:'i4', name:'Silk Rope (50 ft.)', category:'Gear', container:'bag', qty:1, weight:5, equipped:false, attuned:false, notes:'Lightweight climbing rope' },
+      { id:'i5', name:'Eclipse Grimoire', category:'Quest', container:'holding', qty:1, weight:3, equipped:false, attuned:false, notes:'Bound in violet leather' }
+    ]
+  };
+}
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      store = { ...p, characters: p.characters || [] };
+    }
+  } catch (e) {}
+  if (!store.characters.length) {
+    store.characters = [makeSampleChar()];
+    saveStore();
+  }
+  const paramChar = new URLSearchParams(window.location.search).get('char');
+  activeCharId = (paramChar && store.characters.some(c => c.id === paramChar))
+    ? paramChar
+    : store.characters[0].id;
+}
+function saveStore() { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); }
+const getChar = () => store.characters.find(c => c.id === activeCharId) || store.characters[0];
+const modOf = s => Math.floor((Number(s || 10) - 10) / 2);
+
+function selectChar(id) { activeCharId = id; editingItemId = null; renderAll(); }
+function setContainer(c) { activeContainer = c; editingItemId = null; renderAll(); }
+
+function renderAll() {
+  const c = getChar();
+  if (!c) return;
+  c.coins = c.coins || { pp:0, gp:0, ep:0, sp:0, cp:0 };
+  c.inventory = c.inventory || [];
+
+  document.getElementById('char-select').innerHTML = store.characters.map(ch =>
+    `<option value="${ch.id}" ${ch.id===activeCharId?'selected':''}>${escapeHtml(ch.name)} (Lv ${ch.level||1})</option>`
+  ).join('');
+
+  const gpTotal = (c.coins.pp||0)*10 + (c.coins.gp||0) + (c.coins.ep||0)*0.5 + (c.coins.sp||0)*0.1 + (c.coins.cp||0)*0.01;
+  document.getElementById('coin-strip').innerHTML = `
+    ${[['pp','Platinum (PP)'],['gp','Gold (GP)'],['ep','Electrum (EP)'],['sp','Silver (SP)'],['cp','Copper (CP)']].map(([k,l]) => `
+      <div class="coin-card">
+        <label>${l}</label>
+        <input type="number" min="0" value="${c.coins[k]||0}" onchange="setCoin('${k}',this.value)">
+      </div>
+    `).join('')}
+    <div class="coin-card coin-total">
+      <label style="color:var(--gold)">Total Wealth</label>
+      <strong>${gpTotal.toFixed(gpTotal % 1 === 0 ? 0 : 2)} GP</strong>
+    </div>
+  `;
+
+  const wOf = ct => c.inventory.filter(i => i.container === ct).reduce((s,i) => s + Number(i.weight||0)*Number(i.qty||1), 0);
+  const cntOf = ct => c.inventory.filter(i => i.container === ct).length;
+  const pWt = wOf('person'), bWt = wOf('bag'), hWt = wOf('holding');
+
+  document.getElementById('container-grid').innerHTML = `
+    <button type="button" class="container-card ${activeContainer==='person'?'active':''}" onclick="setContainer('person')">
+      <div class="c-head">
+        <div class="c-icon"><svg viewBox="0 0 24 24"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"/></svg></div>
+        <div><h3>On Person</h3><div class="c-sub">Worn gear, weapons &amp; belt</div></div>
+      </div>
+      <div class="c-stat">${cntOf('person')} items &nbsp;·&nbsp; ${pWt.toFixed(1)} lbs</div>
+    </button>
+
+    <button type="button" class="container-card ${activeContainer==='bag'?'active':''}" onclick="setContainer('bag')">
+      <div class="c-head">
+        <div class="c-icon"><svg viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-8Z"/><path d="M9 6V5a3 3 0 0 1 6 0v1"/><path d="M5 13h14"/></svg></div>
+        <div><h3>Adventurer's Bag</h3><div class="c-sub">Backpack, rations &amp; supplies</div></div>
+      </div>
+      <div class="c-stat">${cntOf('bag')} items &nbsp;·&nbsp; ${bWt.toFixed(1)} lbs</div>
+    </button>
+
+    <button type="button" class="container-card ${activeContainer==='holding'?'active':''}" onclick="setContainer('holding')">
+      <div class="c-head">
+        <div class="c-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/></svg></div>
+        <div><h3>Bag of Holding</h3><div class="c-sub">Extradimensional · Weightless</div></div>
+      </div>
+      <div class="c-stat">${cntOf('holding')} items &nbsp;·&nbsp; ${hWt.toFixed(1)} / 500 lbs</div>
+    </button>
+  `;
+
+  const str = Number(c.baseAbilities?.STR || 10);
+  const conMod = modOf(c.baseAbilities?.CON || 10);
+  const maxCarry = str * 15;
+  const maxAtt = Math.max(1, 3 + conMod);
+  const carried = pWt + bWt;
+  const pct = Math.min(100, Math.round((carried / Math.max(1, maxCarry)) * 100));
+  const attuned = c.inventory.filter(i => i.attuned).length;
+
+  document.getElementById('status-bar').innerHTML = `
+    <div class="enc-wrap">
+      <div class="enc-meta">
+        <span>Carried Weight (On Person + Bag): <strong style="color:${carried>maxCarry?'var(--danger)':'var(--amethyst2)'}">${carried.toFixed(1)} / ${maxCarry} lbs</strong></span>
+        <span>Attuned Items (3 + CON ${conMod>=0?'+'+conMod:conMod}): <strong style="color:${attuned>maxAtt?'var(--danger)':'var(--gold)'}">${attuned} / ${maxAtt}</strong></span>
+      </div>
+      <div class="enc-track"><div class="enc-fill ${carried>maxCarry?'over':''}" style="width:${pct}%"></div></div>
+    </div>
+  `;
+
+  renderItems();
+}
+
+function renderItems() {
+  const c = getChar();
+  const q = (document.getElementById('search-input').value || '').toLowerCase();
+  const cat = document.getElementById('cat-filter').value;
+  const items = c.inventory.filter(i =>
+    i.container === activeContainer &&
+    (cat === 'ALL' || i.category === cat) &&
+    (i.name.toLowerCase().includes(q) || (i.notes || '').toLowerCase().includes(q))
+  );
+
+  if (!items.length) {
+    document.getElementById('items-root').innerHTML = `
+      <p style="text-align:center;color:var(--muted);padding:24px 10px;font-size:13px">
+        No items in this container yet — type an item name in the bar above and press <strong>Enter</strong>.
+      </p>
+    `;
+    return;
+  }
+
+  document.getElementById('items-root').innerHTML = `
+    <table class="inv-table">
+      <thead>
+        <tr>
+          <th>Item &amp; Notes</th>
+          <th>Category</th>
+          <th>Qty</th>
+          <th>Weight</th>
+          <th>Container</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${items.map(it => {
+          if (editingItemId === it.id) {
+            return `
+              <tr style="background:rgba(201,146,214,.09)">
+                <td>
+                  <input id="ed-name" type="text" value="${escapeAttr(it.name)}" style="margin-bottom:5px">
+                  <input id="ed-notes" type="text" value="${escapeAttr(it.notes||'')}" placeholder="Notes...">
+                </td>
+                <td>
+                  <select id="ed-cat">${['Gear','Weapon','Armor','Shield','Consumable','Magic Item','Quest'].map(k=>`<option ${it.category===k?'selected':''}>${k}</option>`).join('')}</select>
+                </td>
+                <td><input id="ed-qty" type="number" min="1" value="${it.qty}" style="width:62px"></td>
+                <td><input id="ed-wt" type="number" step="0.1" min="0" value="${it.weight}" style="width:68px"></td>
+                <td>
+                  <select id="ed-cont">
+                    <option value="person" ${it.container==='person'?'selected':''}>On Person</option>
+                    <option value="bag" ${it.container==='bag'?'selected':''}>Adventurer's Bag</option>
+                    <option value="holding" ${it.container==='holding'?'selected':''}>Bag of Holding</option>
+                  </select>
+                </td>
+                <td style="font-size:11px;color:var(--muted)">Editing...</td>
+                <td style="white-space:nowrap">
+                  <button type="button" class="btn sm primary" onclick="saveEditItem('${it.id}')">Save</button>
+                  <button type="button" class="btn sm ghost" onclick="editingItemId=null;renderItems()">Cancel</button>
+                </td>
+              </tr>
+            `;
+          }
+          return `
+            <tr>
+              <td>
+                <strong>${escapeHtml(it.name)}</strong>
+                ${it.notes ? `<div style="font-size:11px;color:var(--muted);margin-top:2px">${escapeHtml(it.notes)}</div>` : ''}
+              </td>
+              <td><span class="tag">${escapeHtml(it.category || 'Gear')}</span></td>
+              <td>
+                <div class="qty-ctrl">
+                  <button type="button" class="qty-btn" onclick="adjQty('${it.id}',-1)">−</button>
+                  <span style="min-width:18px;text-align:center">${it.qty}</span>
+                  <button type="button" class="qty-btn" onclick="adjQty('${it.id}',1)">+</button>
+                </div>
+              </td>
+              <td>${(Number(it.weight || 0) * Number(it.qty || 1)).toFixed(1)} lb</td>
+              <td>
+                <select style="width:auto;padding:4px 7px;font-size:11px" onchange="moveItem('${it.id}',this.value)">
+                  <option value="person" ${it.container==='person'?'selected':''}>On Person</option>
+                  <option value="bag" ${it.container==='bag'?'selected':''}>Adventurer's Bag</option>
+                  <option value="holding" ${it.container==='holding'?'selected':''}>Bag of Holding</option>
+                </select>
+              </td>
+              <td style="white-space:nowrap;font-size:11.5px">
+                <label style="margin-right:8px;cursor:pointer"><input type="checkbox" ${it.equipped?'checked':''} onchange="toggleFlag('${it.id}','equipped',this.checked)"> Eq</label>
+                <label style="cursor:pointer"><input type="checkbox" ${it.attuned?'checked':''} onchange="toggleFlag('${it.id}','attuned',this.checked)"> Att</label>
+              </td>
+              <td style="white-space:nowrap">
+                <button type="button" class="btn sm gold" onclick="editingItemId='${it.id}';renderItems()">Edit</button>
+                <button type="button" class="btn sm danger" onclick="deleteItem('${it.id}')">×</button>
+              </td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function quickAddItem() {
+  const inp = document.getElementById('q-name');
+  const name = inp.value.trim();
+  if (!name) return;
+  getChar().inventory.push({
+    id: 'it_' + Date.now(),
+    name,
+    category: document.getElementById('q-cat').value,
+    qty: Math.max(1, Number(document.getElementById('q-qty').value || 1)),
+    weight: Math.max(0, Number(document.getElementById('q-wt').value || 0)),
+    container: activeContainer,
+    equipped: activeContainer === 'person',
+    attuned: false,
+    notes: document.getElementById('q-notes').value.trim()
+  });
+  inp.value = '';
+  document.getElementById('q-notes').value = '';
+  document.getElementById('q-qty').value = 1;
+  saveStore(); renderAll();
+  showToast(`Added <strong>${escapeHtml(name)}</strong> to ${activeContainer==='person'?'On Person':activeContainer==='bag'?'Adventurer\'s Bag':'Bag of Holding'}.`);
+  inp.focus();
+}
+
+function saveEditItem(id) {
+  const it = getChar().inventory.find(x => x.id === id); if (!it) return;
+  const nm = document.getElementById('ed-name').value.trim(); if (!nm) return;
+  it.name = nm;
+  it.notes = document.getElementById('ed-notes').value.trim();
+  it.category = document.getElementById('ed-cat').value;
+  it.qty = Math.max(1, Number(document.getElementById('ed-qty').value || 1));
+  it.weight = Math.max(0, Number(document.getElementById('ed-wt').value || 0));
+  it.container = document.getElementById('ed-cont').value;
+  editingItemId = null;
+  saveStore(); renderAll();
+  showToast(`Updated <strong>${escapeHtml(nm)}</strong>.`);
+}
+
+function setCoin(k, v) { getChar().coins[k] = Math.max(0, Number(v || 0)); saveStore(); renderAll(); }
+function adjQty(id, d) { const it = getChar().inventory.find(x => x.id === id); if (it) { it.qty = Math.max(1, Number(it.qty || 1) + d); saveStore(); renderAll(); } }
+function moveItem(id, dest) { const it = getChar().inventory.find(x => x.id === id); if (it) { it.container = dest; if (dest !== 'person') it.equipped = false; saveStore(); renderAll(); } }
+function toggleFlag(id, key, val) { const it = getChar().inventory.find(x => x.id === id); if (it) { it[key] = val; saveStore(); renderAll(); } }
+function deleteItem(id) { const c = getChar(); c.inventory = c.inventory.filter(x => x.id !== id); if (editingItemId === id) editingItemId = null; saveStore(); renderAll(); }
+
+let toastTimer = null;
+function showToast(html) {
+  const el = document.getElementById('toast');
+  el.innerHTML = html; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const escapeAttr = s => escapeHtml(s).replace(/`/g, '&#96;');
+
+loadStore();
+renderAll();
+</script>
+<script>
+/* Stored items and notes from player-sheet-create.html */
+(() => {
+  const draw = renderAll, box = document.createElement('section');
+  box.style.cssText = 'max-width:1200px;margin:20px auto;padding:18px;border:1px solid var(--line-soft);white-space:pre-line';
+  (document.querySelector('main') || document.body).appendChild(box);
+  const esc = v => String(v || '').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  renderAll = () => {
+    draw(); const ch = getChar(), id = encodeURIComponent(ch.id);
+    const stored = (ch.inventory || []).filter(i => i.container === 'stored').map(i => `${esc(i.name)} ×${i.qty}`).join('\n');
+    box.innerHTML = [['Stored Items', stored], ['Additional Treasure', esc(ch.extraTreasure)], ['Quest Items', esc(ch.questItems)]].map(([h, t]) => `<h3>${h}</h3><div>${t || '—'}</div>`).join('');
+    document.querySelectorAll('a[href^="player-sheet-"]').forEach(a => { const f = a.getAttribute('href').split('?')[0]; if (!f.includes('create')) a.setAttribute('href', `${f}?${f.includes('create') ? 'edit' : 'char'}=${id}`); });
+    history.replaceState(null, '', `?char=${id}`);
+  };
+  renderAll();
+  addEventListener('storage', () => location.reload());
+  addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+})();
+</script>
+</body>
+</html>

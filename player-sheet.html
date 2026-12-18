@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17120f">
+<title>Advanced Character Sheet — Nexus Chronicles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#17120f;--ink:#f4eee3;--muted:#b9aa98;--gold:#e4b96f;--line:rgba(226,177,112,.23);--danger:#e06c75}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% 30%,rgba(164,87,42,.19),transparent 42%),radial-gradient(ellipse at 12% 80%,rgba(100,57,34,.15),transparent 35%),linear-gradient(180deg,#211813 0%,#17120f 65%,#100e0d 100%)}
+#starfield{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.8}
+nav,main,footer{position:relative;z-index:1}
+
+nav{height:76px;max-width:1180px;margin:auto;padding:0 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(226,177,112,.13)}
+.brand{font-family:Cinzel,serif;letter-spacing:.16em;font-size:13px;color:#f0d8a4;text-decoration:none;font-weight:500;text-transform:uppercase}
+.nav-right{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.nav-right a{color:#bba994;text-decoration:none;font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;transition:color .2s}
+.nav-right a:hover,.nav-right a.active{color:#f2cf97}
+
+.hero{max-width:900px;margin:auto;padding:64px 28px 30px;text-align:center}
+.eyebrow{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#dba96d;margin-bottom:14px}
+h1{font:500 clamp(30px,4.6vw,50px) Cinzel,serif;letter-spacing:.08em;margin:0;color:#f6eee1}
+.intro{max-width:600px;margin:20px auto 0;color:#bcae9e;font-size:13px;line-height:1.9}
+
+/* Three option cards */
+.tools{max-width:1120px;margin:auto;padding:20px 28px 40px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tool{--accent:#f3c66f;--soft:rgba(243,198,111,.12);--aline:rgba(243,198,111,.42);position:relative;overflow:hidden;min-height:260px;padding:25px 24px 22px;text-decoration:none;color:inherit;display:flex;flex-direction:column;border:1px solid var(--aline);transition:transform .25s,border-color .25s,box-shadow .25s}
+.tool:hover{transform:translateY(-5px);border-color:var(--accent);box-shadow:0 16px 42px rgba(0,0,0,.28),0 0 28px var(--soft)}
+.tool:before{content:"";position:absolute;width:180px;height:180px;border:1px solid var(--aline);border-radius:50%;right:-78px;top:-80px;box-shadow:0 0 0 16px var(--soft),0 0 0 34px rgba(255,255,255,.015)}
+.tool.create{background:linear-gradient(145deg,rgba(68,53,27,.95),rgba(34,27,21,.98))}
+.tool.inventory{--accent:#c992d6;--soft:rgba(201,146,214,.13);--aline:rgba(201,146,214,.42);background:linear-gradient(145deg,rgba(58,36,66,.95),rgba(29,21,33,.98))}
+.tool.campaign{--accent:#8bc9f2;--soft:rgba(82,163,219,.14);--aline:rgba(112,190,235,.42);background:linear-gradient(145deg,rgba(29,55,78,.96),rgba(21,30,43,.99))}
+.tool-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.icon-wrap{width:48px;height:48px;border:1px solid var(--aline);background:var(--soft);display:grid;place-items:center;color:var(--accent);box-shadow:0 0 22px var(--soft)}
+.icon-wrap svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.number{font:11px Cinzel,serif;color:var(--accent);letter-spacing:.14em}
+.tool h3{font:500 19px Cinzel,serif;line-height:1.35;margin:0 0 10px}
+.tool p{margin:0;color:#bcae9e;font-size:12.5px;line-height:1.75}
+.tool-foot{margin-top:auto;padding-top:16px;border-top:1px solid var(--aline);display:flex;justify-content:space-between;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:600}
+
+/* Campaign section */
+.camp{max-width:1120px;margin:auto;padding:30px 28px 90px;scroll-margin-top:20px}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid rgba(139,201,242,.18)}
+.section-head h2{font:500 26px Cinzel,serif;margin:0;letter-spacing:.05em}
+.section-head p{font-size:12px;color:#a99987;margin:6px 0 0;line-height:1.7}
+.new-party{display:flex;gap:8px;flex-wrap:wrap}
+input[type=text],select{background:rgba(13,12,16,.82);border:1px solid rgba(139,201,242,.3);color:var(--ink);font:12.5px Manrope,system-ui,sans-serif;padding:9px 11px;outline:none}
+input[type=text]:focus,select:focus{border-color:#bfe3fa}
+select option{background:#16202b;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:9px 14px;font:700 10px Manrope,system-ui,sans-serif;letter-spacing:.15em;text-transform:uppercase;border:1px solid rgba(139,201,242,.4);background:rgba(82,163,219,.14);color:#bfe3fa;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .16s}
+.btn:hover{background:rgba(82,163,219,.28)}
+.btn.sm{padding:6px 10px;font-size:9px}
+.btn.gold{border-color:rgba(243,198,111,.4);background:rgba(243,198,111,.1);color:#f5dfa9}
+.btn.gold:hover{background:rgba(243,198,111,.22)}
+.btn.danger{border-color:rgba(224,108,117,.4);background:rgba(224,108,117,.08);color:#f0a0a6}
+
+.group{margin-bottom:22px;border:1px solid rgba(139,201,242,.2);background:linear-gradient(145deg,rgba(26,40,56,.9),rgba(19,23,30,.96))}
+.group.solo{border-color:rgba(226,177,112,.22);background:linear-gradient(145deg,rgba(45,35,27,.9),rgba(25,20,17,.96))}
+.group-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.07)}
+.group-head h3{font:500 17px Cinzel,serif;margin:0;letter-spacing:.04em}
+.group-head h3 small{font:600 10px Manrope,sans-serif;letter-spacing:.14em;color:var(--muted);margin-left:8px;text-transform:uppercase}
+.group-actions{display:flex;gap:6px}
+.chars{display:flex;flex-direction:column;padding:6px 18px 10px}
+.char{display:grid;grid-template-columns:minmax(160px,1.5fr) minmax(150px,1.2fr) minmax(130px,170px) auto;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.char:last-child{border-bottom:0}
+.char strong{font:600 15px Cinzel,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.char .sub{font-size:12px;color:var(--muted)}
+.char .row{display:flex;gap:6px;flex-wrap:wrap}
+.char select{padding:6px 8px;font-size:11px;width:100%}
+.char .assign{min-width:0}
+@media(max-width:860px){.char{grid-template-columns:1fr 1fr;gap:8px 14px}.char strong{white-space:normal}.char .assign{grid-column:1/-1}.char .row.links{grid-column:1/-1}}
+.empty{padding:20px 18px;color:var(--muted);font-size:12.5px;line-height:1.7}
+.empty a{color:#f2cf97}
+
+footer{text-align:center;padding:30px 20px 40px;font-size:10px;letter-spacing:.2em;color:#8f8070;text-transform:uppercase}
+footer strong{color:#d9b878;font-weight:600}
+
+@media(max-width:860px){.grid{grid-template-columns:1fr}.tool{min-height:0}}
+@media(prefers-reduced-motion:reduce){.tool{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="starfield" aria-hidden="true"></canvas>
+<nav>
+  <a class="brand" href="index.html">NEXUS CHRONICLES</a>
+  <div class="nav-right">
+    <a href="player-campfire.html">← Campfire</a>
+    <a href="player-sheet.html" class="active">Advanced Character Sheet</a>
+    <a href="player-sheet-create.html">Create Character</a>
+    <a href="player-sheet-inventory.html">Inventory</a>
+  </div>
+</nav>
+
+<main>
+  <section class="hero">
+    <div class="eyebrow">Player's Campfire</div>
+    <h1>Advanced Character Sheet</h1>
+    <p class="intro">Forge a new hero, check what they carry, or gather your characters into parties for each campaign. Everything is saved right here in your browser.</p>
+  </section>
+
+  <section class="tools">
+    <div class="grid">
+      <a class="tool create" href="player-sheet-create.html">
+        <div class="tool-top"><div class="icon-wrap"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M19 7v6M16 10h6"/></svg></div><span class="number">01 / 03</span></div>
+        <h3>Create a New Character</h3>
+        <p>Choose a race, class and background, assign abilities, and build a brand-new hero from the ground up.</p>
+        <div class="tool-foot"><span>Forge a hero</span><span>→</span></div>
+      </a>
+      <a class="tool inventory" href="player-sheet-inventory.html">
+        <div class="tool-top"><div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M6 8h12l1.5 12h-15z"/><path d="M9 8V6a3 3 0 0 1 6 0v2M9 13h6"/></svg></div><span class="number">02 / 03</span></div>
+        <h3>Character Inventory</h3>
+        <p>Open a character's satchel. Manage equipment, attunement, weight, stored items and treasure.</p>
+        <div class="tool-foot"><span>Check the satchel</span><span>→</span></div>
+      </a>
+      <a class="tool campaign" href="#campaign" id="campaign-card">
+        <div class="tool-top"><div class="icon-wrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.5"/><circle cx="5" cy="17" r="2.5"/><circle cx="19" cy="17" r="2.5"/><path d="m10.8 8.3-4.4 6.6m6.8-6.6 4.4 6.6"/></svg></div><span class="number">03 / 03</span></div>
+        <h3>Campaign</h3>
+        <p>Sort your characters into parties for each campaign, or keep them as solo adventurers.</p>
+        <div class="tool-foot"><span>Gather your party</span><span>↓</span></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="camp" id="campaign">
+    <div class="section-head">
+      <div>
+        <h2>Campaign Parties</h2>
+        <p>Create a party, then assign each character to it using the dropdown on their card.</p>
+      </div>
+      <form class="new-party" id="party-form" autocomplete="off">
+        <input type="text" id="party-name" placeholder="New party or campaign name" maxlength="60" aria-label="New party name">
+        <button class="btn" type="submit">+ Add Party</button>
+      </form>
+    </div>
+    <div id="groups"></div>
+  </section>
+</main>
+
+<footer><strong>NEXUS CHRONICLES</strong> &nbsp;·&nbsp; ADVANCED CHARACTER SHEET &nbsp;·&nbsp; Every hero needs a story</footer>
+
+<script>
+// ---- Data (characters come from the same storage the other sheet pages use) ----
+const CHAR_KEY = 'nc_sheets_v1';
+const PARTY_KEY = 'nc_parties_v1';
+const CLASS_NAMES = {artificer:'Artificer',barbarian:'Barbarian',bard:'Bard',cleric:'Cleric',druid:'Druid',fighter:'Fighter',monk:'Monk',paladin:'Paladin',ranger:'Ranger',rogue:'Rogue',sorcerer:'Sorcerer',warlock:'Warlock',wizard:'Wizard'};
+const RACE_NAMES = {human:'Human',elf:'Elf',tiefling:'Tiefling','half-elf':'Half-Elf'};
+
+const pretty = id => RACE_NAMES[id] || CLASS_NAMES[id] || String(id || '').replace(/[-_]/g,' ').replace(/\b\w/g,m => m.toUpperCase());
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const enc = encodeURIComponent;
+
+function loadChars() {
+  try {
+    const p = JSON.parse(localStorage.getItem(CHAR_KEY) || '{}');
+    return (p.characters || []).filter(c => c && c.id && !String(c.id).startsWith('template_'));
+  } catch (e) { return []; }
+}
+let parties = [];
+function loadParties() {
+  try { parties = JSON.parse(localStorage.getItem(PARTY_KEY) || '[]'); if (!Array.isArray(parties)) parties = []; }
+  catch (e) { parties = []; }
+}
+function saveParties() { try { localStorage.setItem(PARTY_KEY, JSON.stringify(parties)); } catch (e) {} }
+
+// ---- Rendering ----
+function charCard(c, partyId) {
+  const classes = [c.classId, ...((c.multiclasses || []).map(m => m.classId))].filter(Boolean).map(pretty).join(' / ');
+  const opts = `<option value="">Solo</option>` + parties.map(p => `<option value="${esc(p.id)}"${p.id === partyId ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
+  return `<article class="char">
+    <strong>${esc(c.name || 'Unnamed Hero')}</strong>
+    <div class="sub">Lv ${Number(c.level) || 1} · ${esc([pretty(c.raceId), classes].filter(Boolean).join(' · '))}</div>
+    <div class="assign"><select data-assign="${esc(c.id)}" aria-label="Party for ${esc(c.name || 'character')}">${opts}</select></div>
+    <div class="row links">
+      <a class="btn gold sm" href="player-sheet-preview.html?char=${enc(c.id)}">Sheet</a>
+      <a class="btn sm" href="player-sheet-inventory.html?char=${enc(c.id)}">Inventory</a>
+      <a class="btn sm" href="player-sheet-create.html?edit=${enc(c.id)}">Edit</a>
+    </div>
+  </article>`;
+}
+
+function render() {
+  const chars = loadChars();
+  const byId = Object.fromEntries(chars.map(c => [c.id, c]));
+  const assigned = new Set();
+  let html = '';
+
+  parties.forEach(p => {
+    const members = (p.members || []).filter(id => byId[id]);
+    members.forEach(id => assigned.add(id));
+    html += `<div class="group">
+      <div class="group-head">
+        <h3>${esc(p.name)}<small>${members.length} ${members.length === 1 ? 'member' : 'members'}</small></h3>
+        <div class="group-actions">
+          <button class="btn sm" type="button" data-rename="${esc(p.id)}">Rename</button>
+          <button class="btn sm danger" type="button" data-delete="${esc(p.id)}">Delete</button>
+        </div>
+      </div>
+      ${members.length ? `<div class="chars">${members.map(id => charCard(byId[id], p.id)).join('')}</div>` : `<div class="empty">No one has joined this party yet. Use the dropdown on a character below to add them.</div>`}
+    </div>`;
+  });
+
+  const solo = chars.filter(c => !assigned.has(c.id));
+  html += `<div class="group solo">
+    <div class="group-head"><h3>Solo Adventurers<small>${solo.length} ${solo.length === 1 ? 'character' : 'characters'}</small></h3></div>
+    ${solo.length ? `<div class="chars">${solo.map(c => charCard(c, '')).join('')}</div>`
+      : chars.length ? `<div class="empty">Every character belongs to a party.</div>`
+      : `<div class="empty">No characters yet. <a href="player-sheet-create.html">Create your first hero →</a></div>`}
+  </div>`;
+
+  document.getElementById('groups').innerHTML = html;
+}
+
+// ---- Actions ----
+document.getElementById('party-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const input = document.getElementById('party-name');
+  const name = input.value.trim();
+  if (!name) { input.focus(); return; }
+  parties.push({ id: 'party_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, members: [] });
+  input.value = '';
+  saveParties(); render();
+});
+
+document.getElementById('groups').addEventListener('change', e => {
+  const sel = e.target.closest('[data-assign]');
+  if (!sel) return;
+  const charId = sel.dataset.assign;
+  parties.forEach(p => { p.members = (p.members || []).filter(id => id !== charId); });
+  const target = parties.find(p => p.id === sel.value);
+  if (target) target.members.push(charId);
+  saveParties(); render();
+});
+
+// Rename / delete use an in-page confirm step (browser pop-ups are avoided)
+document.getElementById('groups').addEventListener('click', e => {
+  const ren = e.target.closest('[data-rename]');
+  const del = e.target.closest('[data-delete]');
+  if (ren) {
+    const p = parties.find(x => x.id === ren.dataset.rename);
+    const head = ren.closest('.group-head').querySelector('h3');
+    head.innerHTML = `<input type="text" value="${esc(p.name)}" maxlength="60" data-rename-input="${esc(p.id)}" aria-label="Party name"> <button class="btn sm" type="button" data-rename-save="${esc(p.id)}">Save</button>`;
+    head.querySelector('input').focus();
+  } else if (e.target.closest('[data-rename-save]')) {
+    const id = e.target.closest('[data-rename-save]').dataset.renameSave;
+    const val = e.target.closest('h3').querySelector('input').value.trim();
+    const p = parties.find(x => x.id === id);
+    if (p && val) { p.name = val; saveParties(); }
+    render();
+  } else if (del) {
+    if (del.dataset.armed) {
+      parties = parties.filter(p => p.id !== del.dataset.delete);
+      saveParties(); render();
+    } else {
+      del.dataset.armed = '1';
+      del.textContent = 'Click again to confirm';
+      setTimeout(() => { if (del.isConnected) { delete del.dataset.armed; del.textContent = 'Delete'; } }, 3500);
+    }
+  }
+});
+document.getElementById('groups').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches('[data-rename-input]')) {
+    e.preventDefault();
+    e.target.closest('h3').querySelector('[data-rename-save]').click();
+  }
+});
+
+// Keep in sync if characters change in another tab, or when returning via the back button
+addEventListener('storage', () => { loadParties(); render(); });
+addEventListener('pageshow', () => { loadParties(); render(); });
+loadParties(); render();
+
+// ---- Drifting starfield (same look as the Campfire page) ----
+(() => {
+  const canvas = document.getElementById('starfield');
+  const ctx = canvas.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w = 0, h = 0, stars = [];
+  const rand = (a, b) => Math.random() * (b - a) + a;
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    w = innerWidth; h = innerHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.max(38, Math.min(100, Math.round(w * h / 12500)));
+    stars = Array.from({ length: n }, () => ({ x: rand(0, w), y: rand(0, h), vx: rand(-.13, .13), vy: rand(-.11, .11), r: rand(.65, 1.6), p: rand(0, 6.28) }));
+  }
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    const t = performance.now() * .001, link = w < 700 ? 100 : 140;
+    stars.forEach(s => {
+      if (!reduce) { s.x += s.vx; s.y += s.vy; if (s.x < -8) s.x = w + 8; if (s.x > w + 8) s.x = -8; if (s.y < -8) s.y = h + 8; if (s.y > h + 8) s.y = -8; }
+      s.a = .58 + .42 * Math.sin(t * 1.25 + s.p);
+    });
+    for (let i = 0; i < stars.length; i++) for (let j = i + 1; j < stars.length; j++) {
+      const a = stars[i], b = stars[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < link) { ctx.strokeStyle = `rgba(226,200,160,${(1 - d / link) * .13 * Math.min(a.a, b.a)})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    }
+    stars.forEach(s => { ctx.fillStyle = `rgba(245,225,190,${s.a * .8})`; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill(); });
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  addEventListener('resize', () => { resize(); if (reduce) frame(); });
+  resize(); frame();
+})();
+</script>
+</body>
+</html>

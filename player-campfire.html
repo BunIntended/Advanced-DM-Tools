@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17120f">
+<title>Player's Campfire — Nexus Chronicles</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap');
+:root{--bg:#17120f;--ink:#f4eee3;--muted:#b9aa98;--gold:#e4b96f;--ember:#e28b4d;--wood:#9b6745;--line:rgba(226,177,112,.23);--panel:#211a16;--panel2:#2a211b}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,Arial,sans-serif;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% 35%,rgba(164,87,42,.19),transparent 42%),radial-gradient(ellipse at 12% 80%,rgba(100,57,34,.15),transparent 35%),linear-gradient(180deg,#211813 0%,#17120f 65%,#100e0d 100%)}
+#starfield{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.82}
+nav,main,footer{position:relative;z-index:1}
+nav{height:76px;max-width:1180px;margin:auto;padding:0 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(226,177,112,.13)}
+.brand{font-family:Cinzel,serif;letter-spacing:.16em;font-size:13px;color:#f0d8a4;text-decoration:none;font-weight:500}
+.nav-right{display:flex;align-items:center;gap:22px}.nav-right a{color:#bba994;text-decoration:none;font-size:10px;letter-spacing:.15em;text-transform:uppercase}.nav-right a:hover{color:#f2cf97}
+.hero{max-width:1100px;margin:auto;padding:76px 28px 45px;text-align:center}
+.eyebrow{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#dba96d;margin-bottom:15px}
+.campfire-mark{width:76px;height:76px;border:1px solid rgba(226,177,112,.35);border-radius:50%;margin:0 auto 22px;display:grid;place-items:center;background:radial-gradient(circle,rgba(221,123,57,.16),transparent 68%);box-shadow:0 0 45px rgba(220,117,49,.09)}
+.campfire-mark svg{width:37px;height:37px;stroke:#f0bd79;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+h1{font:500 clamp(36px,6vw,64px) Cinzel,serif;letter-spacing:.08em;margin:0;color:#f6eee1}
+.hero .tagline{font:400 13px Cinzel,serif;letter-spacing:.23em;color:#e4b978;text-transform:uppercase;margin:15px 0 0}
+.intro{max-width:650px;margin:22px auto 0;color:#bcae9e;font-size:13px;line-height:1.9}
+.fire-divider{display:flex;align-items:center;justify-content:center;gap:12px;margin:28px auto 0;color:#d79a5c;font-size:10px;letter-spacing:.2em;text-transform:uppercase}
+.fire-divider:before,.fire-divider:after{content:"";width:65px;height:1px;background:linear-gradient(90deg,transparent,rgba(224,169,105,.6))}
+.fire-divider:after{transform:scaleX(-1)}
+.tools{max-width:1120px;margin:auto;padding:36px 28px 92px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:23px}
+.section-head h2{font:500 25px Cinzel,serif;margin:0;letter-spacing:.05em}
+.section-head p{font-size:11px;color:#a99987;margin:0;line-height:1.7;text-align:right;max-width:350px}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.tool{grid-column:span 2;min-height:250px;position:relative;padding:25px 24px 22px;overflow:hidden;text-decoration:none;color:inherit;border:1px solid rgba(226,177,112,.19);background:linear-gradient(145deg,rgba(53,39,29,.93),rgba(31,24,20,.97));display:flex;flex-direction:column;transition:transform .25s,border-color .25s,box-shadow .25s}
+.tool:hover{transform:translateY(-5px)}
+
+/* Individual tool identities: distinct hues, unified campfire-night treatment. */
+.tool.matrix{--accent:#55d98b;--accent-soft:rgba(85,217,139,.11);--accent-line:rgba(85,217,139,.4);--accent-glow:rgba(85,217,139,.09);background:linear-gradient(145deg,rgba(25,59,48,.94),rgba(21,34,31,.98));border-color:rgba(85,217,139,.23)}
+.tool.guild{--accent:#f0c66e;--accent-soft:rgba(240,198,110,.12);--accent-line:rgba(240,198,110,.42);--accent-glow:rgba(240,198,110,.10);background:linear-gradient(145deg,rgba(68,53,27,.95),rgba(34,27,21,.98));border-color:rgba(240,198,110,.26)}
+.tool.guild .icon-wrap{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft);box-shadow:0 0 22px var(--accent-glow)}
+.tool.guild .number{color:var(--accent)}
+.tool.guild .tool-foot{border-top-color:var(--accent-line)}
+.tool.guild .tool-foot span:first-child,.tool.guild .arrow{color:var(--accent)}
+.tool.guild:before{border-color:var(--accent-line);box-shadow:0 0 0 16px var(--accent-soft),0 0 0 34px var(--accent-glow)}
+.tool.guild:hover{border-color:var(--accent);box-shadow:0 16px 42px rgba(0,0,0,.28),0 0 28px var(--accent-glow)}
+.tool.cookbook{--accent:#ffad63;--accent-soft:rgba(255,145,66,.12);--accent-line:rgba(255,165,92,.42);--accent-glow:rgba(255,145,66,.10);background:linear-gradient(145deg,rgba(76,43,27,.95),rgba(39,28,24,.98));border-color:rgba(255,165,92,.25)}
+.tool.wagon{--accent:#d58ba5;--accent-soft:rgba(154,64,94,.18);--accent-line:rgba(190,104,135,.46);--accent-glow:rgba(154,64,94,.12);background:linear-gradient(145deg,rgba(65,31,47,.96),rgba(32,23,32,.99));border-color:rgba(190,104,135,.29)}
+.tool.naval{--accent:#8bc9f2;--accent-soft:rgba(82,163,219,.14);--accent-line:rgba(112,190,235,.46);--accent-glow:rgba(82,163,219,.12);background:linear-gradient(145deg,rgba(29,55,78,.96),rgba(21,30,43,.99));border-color:rgba(112,190,235,.28)}
+.tool.matrix .icon-wrap,.tool.cookbook .icon-wrap,.tool.wagon .icon-wrap,.tool.naval .icon-wrap{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft);box-shadow:0 0 22px var(--accent-glow)}
+.tool.matrix .number,.tool.cookbook .number,.tool.wagon .number,.tool.naval .number{color:var(--accent)}
+.tool.matrix .tool-foot,.tool.cookbook .tool-foot,.tool.wagon .tool-foot,.tool.naval .tool-foot{border-top-color:var(--accent-line)}
+.tool.matrix .tool-foot span:first-child,.tool.cookbook .tool-foot span:first-child,.tool.wagon .tool-foot span:first-child,.tool.naval .tool-foot span:first-child,.tool.matrix .arrow,.tool.cookbook .arrow,.tool.wagon .arrow,.tool.naval .arrow{color:var(--accent)}
+.tool.matrix:before,.tool.cookbook:before,.tool.wagon:before,.tool.naval:before{border-color:var(--accent-line);box-shadow:0 0 0 16px var(--accent-soft),0 0 0 34px var(--accent-glow)}
+.tool.matrix:hover,.tool.cookbook:hover,.tool.wagon:hover,.tool.naval:hover{border-color:var(--accent);box-shadow:0 16px 42px rgba(0,0,0,.28),0 0 28px var(--accent-glow)}
+
+.tool:before{content:"";position:absolute;width:180px;height:180px;border:1px solid rgba(225,173,107,.10);border-radius:50%;right:-78px;top:-80px;box-shadow:0 0 0 16px rgba(225,173,107,.025),0 0 0 34px rgba(225,173,107,.018)}
+.tool-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.icon-wrap{width:48px;height:48px;border:1px solid rgba(229,177,112,.32);background:rgba(221,145,76,.08);display:grid;place-items:center;color:#e7b779}
+.icon-wrap svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.number{font:11px Cinzel,serif;color:#9c7958;letter-spacing:.14em}
+.tool h3{font:500 19px Cinzel,serif;line-height:1.35;margin:0 0 10px;letter-spacing:.015em}
+.tool p{font-size:11px;line-height:1.8;color:#b4a594;margin:0 0 22px;max-width:300px}
+.tool-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(226,177,112,.14);padding-top:13px}
+.tool-foot span:first-child{font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:#dfb77f}
+.arrow{font-size:18px;color:#e9bd82;transition:transform .2s}.tool:hover .arrow{transform:translateX(5px)}
+.camp-note{max-width:1064px;margin:0 auto 80px;padding:22px 26px;border:1px solid rgba(226,177,112,.14);background:linear-gradient(90deg,rgba(86,54,34,.22),rgba(41,30,23,.28));display:flex;align-items:center;gap:17px}
+.note-icon{color:#e2ae70;font-size:21px}.camp-note p{margin:0;color:#b7a795;font-size:11px;line-height:1.8}.camp-note strong{color:#e8c18d;font-weight:600}
+footer{border-top:1px solid rgba(226,177,112,.12);padding:25px;text-align:center;color:#867565;font-size:9px;letter-spacing:.14em}footer strong{font:500 10px Cinzel,serif;color:#c49b6b}
+@media(max-width:760px){nav{height:66px;padding:0 19px}.nav-right{gap:13px}.nav-right a{font-size:9px}.hero{padding:60px 20px 30px}.tools{padding:30px 19px 65px}.grid{grid-template-columns:1fr 1fr}.tool{grid-column:auto;min-height:245px}.section-head{display:block}.section-head p{text-align:left;margin-top:9px}.camp-note{margin:0 19px 60px}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.tool{min-height:220px}.nav-right a:first-child{display:none}.tool{padding:22px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* === NEXUS CHRONICLES UNIFIED TOP-NAV & CONTINUITY OVERRIDE === */
+nav.top-nav, header.top-nav {
+  min-height: 76px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+nav.top-nav .top-nav-inner {
+  height: 76px !important;
+}
+.brand, .nav-brand {
+  font-family: 'Cinzel', Georgia, serif !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.16em !important;
+  color: #f0d8a4 !important;
+  text-decoration: none !important;
+  text-transform: uppercase !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+.brand:hover, .nav-brand:hover {
+  color: #fff3d6 !important;
+}
+.nav-brand-dot {
+  display: none !important;
+}
+header.top-nav .nav-link,
+nav.top-nav .nav-btn,
+nav .nav-right a,
+nav .nav-links a {
+  font-family: 'Manrope', system-ui, sans-serif !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+}
+/* === NEXUS CHRONICLES COMING-SOON TOAST === */
+#nc-coming-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translate(-50%, 18px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 13px 18px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(217, 185, 120, 0.42);
+  background: rgba(18, 22, 34, 0.94);
+  color: #f2eee4;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+#nc-coming-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+#nc-coming-toast strong {
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 600;
+  color: #f0d8a4;
+  letter-spacing: 0.04em;
+}
+
+</style>
+</head>
+<body>
+<canvas id="starfield" aria-hidden="true"></canvas>
+<nav>
+  <a class="brand" href="index.html">NEXUS CHRONICLES</a>
+  <div class="nav-right"><a href="index.html">← Main Gateway</a><a href="#campfire-tools">Campfire Menu</a></div>
+</nav>
+<main>
+<section class="hero">
+  <div class="campfire-mark" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M12.2 2.8c.7 3.1-1.1 4.4-2.4 6.1-1.1 1.4-1.6 2.6-1.2 4.1.4 1.4 1.5 2.2 3 2.2 2.1 0 3.5-1.6 3.3-3.8 2.1 1.7 3.2 3.7 3.2 5.8A6.1 6.1 0 0 1 12 23a6.1 6.1 0 0 1-6.1-5.9c-.1-3.1 1.8-5.3 3.6-7.4 1.2-1.4 2.3-3.4 2.7-6.9Z"/><path d="M4.1 20.8 7 19.7m13 1.1-2.9-1.1M6.2 22l1.4-2.4m10.2 2.4-1.4-2.4"/></svg>
+  </div>
+  <div class="eyebrow">A place to rest · A place to prepare</div>
+  <h1>PLAYER'S CAMPFIRE</h1>
+  <div class="tagline">Warm your hands. Ready your next adventure.</div>
+  <p class="intro">Gather around the fire. Prepare your character, manage your belongings, explore your connections, and keep everything your adventures demand close at hand.</p>
+  <div class="fire-divider">Your tools by the fire</div>
+</section>
+<section class="tools" id="campfire-tools">
+  <div class="section-head"><h2>Gather Your Essentials</h2><p>Six useful corners of your adventuring life, all gathered around one campfire.</p></div>
+  <div class="grid">
+    <a class="tool" href="player-sheet.html" data-coming-soon="Advanced Character Sheet">
+      <div class="tool-top"><div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/><path d="m9 9 1.2 1.2L13 7.5"/></svg></div><span class="number">01 / 06</span></div>
+      <h3>Advanced Character Sheet</h3><p>Your hero, fully at your fingertips. Track abilities, equipment, features, spells, and every detail that makes your character yours.</p>
+      <div class="tool-foot"><span>Shape your character</span><span class="arrow">→</span></div>
+    </a>
+    <a class="tool matrix" href="player-matrix.html">
+      <div class="tool-top"><div class="icon-wrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="m10.8 7.2-4.5 8.5m6.9-8.5 4.5 8.5M7.5 18h9"/><path d="M12 10.5v3"/></svg></div><span class="number">02 / 06</span></div>
+      <h3>Relationship Matrix</h3><p>Allies, rivals, old friends, uneasy truces. Keep track of the bonds and tensions that shape your place in the world.</p>
+      <div class="tool-foot"><span>Know your connections</span><span class="arrow">→</span></div>
+    </a>
+    <a class="tool guild" href="player-guild.html">
+      <div class="tool-top"><div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"/><path d="M9 12l2 2 4-4"/></svg></div><span class="number">03 / 06</span></div>
+      <h3>Guild Ranks &amp; Reps</h3><p>Track your guild standings, accumulated points, stacked passive perks, and active contracts across all Major Guilds.</p>
+      <div class="tool-foot"><span>Check your standing</span><span class="arrow">→</span></div>
+    </a>
+    <a class="tool cookbook" href="player-cookbook.html" data-coming-soon="Player's Cookbook">
+      <div class="tool-top"><div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M4 3v7m4-7v7M6 3v18M18 3c-2.2 2.2-3 4.3-3 7v2h4V3m-2 9v9"/><path d="M3 10h6"/></svg></div><span class="number">04 / 06</span></div>
+      <h3>Player's Cookbook</h3><p>Recipes for the road and feasts by the fire. Discover ingredients, meals, and culinary creations from across the realms.</p>
+      <div class="tool-foot"><span>Find something to cook</span><span class="arrow">→</span></div>
+    </a>
+    <a class="tool wagon" href="player-wagon.html">
+      <div class="tool-top"><div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M3 14V8a2 2 0 0 1 2-2h10l4 5v3"/><path d="M2 14h20v4H2zM7 18v2m10-2v2M15 6v5h4"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></div><span class="number">05 / 06</span></div>
+      <h3>Wagon Garage</h3><p>Your travelling home deserves care. Manage your wagon, upgrades, cargo, and the comforts you bring along the way.</p>
+      <div class="tool-foot"><span>Prepare your transport</span><span class="arrow">→</span></div>
+    </a>
+    <a class="tool naval" href="player-ship.html">
+      <div class="tool-top"><div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M3 16.5 5 8h14l2 8.5-4 3H7z"/><path d="M12 3v12m0-12 5 5h-5M5 12h14M2 22c2-1.2 3.5-1.2 5.5 0s3.5 1.2 5.5 0 3.5-1.2 5.5 0 3.5 1.2 5.5 0"/></svg></div><span class="number">06 / 06</span></div>
+      <h3>Naval Drydocks</h3><p>For journeys beyond the shoreline. Keep your vessels, ship fittings, crew, and seafaring preparations in order.</p>
+      <div class="tool-foot"><span>Set sail when ready</span><span class="arrow">→</span></div>
+    </a>
+  </div>
+</section>
+<aside class="camp-note"><div class="note-icon">✦</div><p><strong>A small reminder from the firekeeper</strong><br>Your adventure is more than battles and quests. Take a moment to prepare, share a meal, check on your companions, and enjoy the road together.</p></aside>
+</main>
+<footer><strong>NEXUS CHRONICLES</strong> &nbsp;·&nbsp; PLAYER'S CAMPFIRE &nbsp;·&nbsp; The road is long. Rest here awhile.</footer>
+<script>
+
+// Living constellation: softly drifting stars and cursor-reactive connections.
+(() => {
+  const canvas = document.getElementById('starfield');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pointer = { x: -1000, y: -1000, active: false };
+  let width = 0, height = 0, dpr = 1, stars = [], raf = 0;
+  const rand = (min, max) => Math.random() * (max - min) + min;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.max(38, Math.min(105, Math.round(width * height / 12500)));
+    stars = Array.from({ length: count }, () => ({
+      x: rand(0, width), y: rand(0, height),
+      vx: rand(-0.13, 0.13), vy: rand(-0.11, 0.11),
+      r: rand(0.65, 1.65), phase: rand(0, Math.PI * 2), twinkle: rand(0.006, 0.018)
+    }));
+    draw();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, width, height);
+    const time = performance.now() * 0.001;
+    const linkDistance = width < 700 ? 105 : 145;
+    const cursorDistance = width < 700 ? 0 : 190;
+
+    for (const star of stars) {
+      if (!reduceMotion) {
+        star.x += star.vx;
+        star.y += star.vy;
+        if (star.x < -8) star.x = width + 8;
+        if (star.x > width + 8) star.x = -8;
+        if (star.y < -8) star.y = height + 8;
+        if (star.y > height + 8) star.y = -8;
+      }
+      const pulse = 0.58 + 0.42 * Math.sin(time * 1.25 + star.phase);
+      star.alpha = pulse;
+    }
+
+    // Fine links between nearby stars form a slowly shifting constellation mesh.
+    for (let i = 0; i < stars.length; i++) {
+      const a = stars[i];
+      for (let j = i + 1; j < stars.length; j++) {
+        const b = stars[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < linkDistance) {
+          const alpha = (1 - dist / linkDistance) * 0.15 * Math.min(a.alpha, b.alpha);
+          ctx.strokeStyle = `rgba(196, 213, 235, ${alpha})`;
+          ctx.lineWidth = 0.65;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+    }
+
+    // The cursor acts like a moving point of energy, linking nearby stars.
+    if (pointer.active && cursorDistance) {
+      const nearby = stars.map(star => ({ star, dist: Math.hypot(star.x - pointer.x, star.y - pointer.y) }))
+        .filter(item => item.dist < cursorDistance)
+        .sort((a, b) => a.dist - b.dist)
+        .slice(0, 12);
+      for (const item of nearby) {
+        const alpha = (1 - item.dist / cursorDistance) * 0.48;
+        ctx.strokeStyle = `rgba(226, 235, 249, ${alpha})`;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.moveTo(pointer.x, pointer.y); ctx.lineTo(item.star.x, item.star.y); ctx.stroke();
+      }
+      const glow = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 95);
+      glow.addColorStop(0, 'rgba(205, 222, 246, 0.075)');
+      glow.addColorStop(1, 'rgba(205, 222, 246, 0)');
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 95, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Star points, with a restrained white-blue glow.
+    for (const star of stars) {
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(238, 244, 255, ${0.48 + star.alpha * 0.48})`;
+      ctx.shadowBlur = 7 * star.alpha;
+      ctx.shadowColor = 'rgba(206, 225, 255, 0.72)';
+      ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    if (!reduceMotion) raf = requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('pointermove', event => {
+    pointer.x = event.clientX; pointer.y = event.clientY; pointer.active = true;
+    if (reduceMotion) draw();
+  }, { passive: true });
+  window.addEventListener('pointerleave', () => { pointer.active = false; if (reduceMotion) draw(); });
+  resize();
+})();
+
+</script>
+
+<div id="nc-coming-toast" role="status" aria-live="polite">
+  <span style="color:#f0d8a4;font-size:15px;">&#10023;</span>
+  <span id="nc-coming-toast-text"></span>
+</div>
+<script>
+(() => {
+  const toast = document.getElementById('nc-coming-toast');
+  const text = document.getElementById('nc-coming-toast-text');
+  let timer = null;
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-coming-soon]');
+    if (!a) return;
+    e.preventDefault();
+    const label = a.getAttribute('data-coming-soon') || 'This page';
+    text.innerHTML = '<strong>' + label + '</strong> &mdash; Coming soon (ready to be linked next).';
+    toast.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(() => toast.classList.remove('show'), 3200);
+  });
+})();
+</script>
+
+</body>
+</html>

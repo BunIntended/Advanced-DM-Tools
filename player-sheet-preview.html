@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0c1019">
+<title>Character Sheet Folio — Nexus Chronicles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --artificer-gradient: linear-gradient(135deg, #713B24, #C16A35, #F0B66A);
+  --barbarian-gradient: linear-gradient(135deg, #680F18, #C62828, #FF7043);
+  --bard-gradient: linear-gradient(135deg, #591D55, #B83F83, #F2A0B9);
+  --cleric-gradient: linear-gradient(135deg, #45515F, #A8B7C8, #F5F3E9);
+  --druid-gradient: linear-gradient(135deg, #173F30, #39834B, #A5C96A);
+  --fighter-gradient: linear-gradient(135deg, #303C4B, #68798C, #C28B57);
+  --monk-gradient: linear-gradient(135deg, #124C69, #268DAA, #8DE2D1);
+  --paladin-gradient: linear-gradient(135deg, #765019, #D5A52F, #FFF0A6);
+  --ranger-gradient: linear-gradient(135deg, #35402B, #78834A, #C1B77A);
+  --rogue-gradient: linear-gradient(135deg, #252631, #555467, #B5A65C);
+  --sorcerer-gradient: linear-gradient(135deg, #701C32, #C23A54, #FF9B64);
+  --warlock-gradient: linear-gradient(135deg, #291D52, #6843A5, #B48AE8);
+  --wizard-gradient: linear-gradient(135deg, #142D65, #315FC0, #83B9FF);
+  --nexus-gradient: linear-gradient(135deg, #233047, #8a6e3e, #f0d8a4);
+
+  --class-grad: var(--sorcerer-gradient);
+  --accent: #FF9B64;
+  --accent2: #B48AE8;
+  --glow1: rgba(194,58,84,.24);
+  --glow2: rgba(104,67,165,.22);
+  --bg-top: #17131e;
+  --bg-mid: #100f14;
+
+  --ink:#f4f0e8;
+  --muted:#aca6b4;
+  --gold:#e8c47c;
+  --line:rgba(255,255,255,.16);
+  --line-soft:rgba(255,255,255,.09);
+  --ok:#6ed49c;
+  --danger:#e06c75;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg-mid);color:var(--ink);
+  font-family:Manrope,system-ui,sans-serif;min-height:100vh;overflow-x:hidden;
+}
+body:before{
+  content:"";position:fixed;inset:0;z-index:-2;
+  background:
+    radial-gradient(ellipse at 25% 12%, var(--glow1), transparent 48%),
+    radial-gradient(ellipse at 82% 22%, var(--glow2), transparent 46%),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 65%, #090a0f 100%);
+  transition:background .3s ease;
+}
+#starfield{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.75}
+nav,main,footer{position:relative;z-index:1}
+
+/* Unified Top-Nav */
+nav{
+  height:76px;max-width:1380px;margin:auto;padding:0 26px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--line-soft);
+}
+.brand{
+  font-family:'Cinzel',Georgia,serif;letter-spacing:.16em;font-size:13px;
+  font-weight:500;color:#f0d8a4;text-decoration:none;text-transform:uppercase;
+}
+.nav-right{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.nav-right a{
+  color:var(--muted);text-decoration:none;font-size:10px;font-weight:600;
+  letter-spacing:.16em;text-transform:uppercase;transition:color .2s;
+}
+.nav-right a:hover,.nav-right a.active{color:var(--accent)}
+
+.wrap{max-width:1360px;margin:0 auto;padding:24px 24px 90px}
+.eyebrow{color:var(--accent);font-size:10px;letter-spacing:.28em;text-transform:uppercase;margin-bottom:5px}
+
+/* Buttons & Inputs */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:8px 13px;font-family:Manrope,system-ui,sans-serif;
+  font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);
+  cursor:pointer;transition:all .16s;text-decoration:none;
+}
+.btn:hover{border-color:var(--accent);background:rgba(255,255,255,.14)}
+.btn.primary{background:var(--class-grad);color:#fff;border-color:transparent;text-shadow:0 1px 4px rgba(0,0,0,.48)}
+.btn.primary:hover{filter:brightness(1.12)}
+.btn.gold{background:rgba(232,196,124,.12);color:#f3d89f;border-color:rgba(232,196,124,.45)}
+.btn.danger{background:rgba(224,108,117,.12);color:#f5a2a8;border-color:rgba(224,108,117,.45)}
+.btn.ghost{background:transparent;color:var(--muted);border-color:rgba(255,255,255,.16)}
+.btn.sm{padding:5px 9px;font-size:9px}
+
+input[type="text"],input[type="number"],select,textarea{
+  background:rgba(10,10,15,.82);border:1px solid rgba(255,255,255,.18);
+  color:var(--ink);font-family:Manrope,system-ui,sans-serif;
+  font-size:12.5px;padding:7px 9px;outline:none;transition:border-color .16s;width:100%;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+select option{background:#15131c;color:var(--ink)}
+
+/* Top Mode Bar + 3-Way Theme Toggle */
+.mode-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line-soft);
+}
+.mode-tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mode-tab{
+  padding:8px 15px;background:rgba(16,15,22,.82);border:1px solid var(--line-soft);
+  color:var(--muted);font-family:Cinzel,serif;font-size:10.5px;letter-spacing:.15em;
+  text-transform:uppercase;cursor:pointer;
+}
+.mode-tab.active{background:var(--class-grad);border-color:transparent;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.45)}
+
+.theme-toggle{
+  display:inline-flex;align-items:center;gap:3px;padding:3px;
+  background:rgba(10,10,15,.78);border:1px solid var(--line-soft);
+}
+.theme-toggle button{
+  border:0;background:transparent;color:var(--muted);padding:5px 10px;
+  font-size:9px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;cursor:pointer;
+}
+.theme-toggle button.active{background:var(--class-grad);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+
+/* Hero Banner */
+.sheet-hero{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
+  padding:20px 24px;margin-bottom:14px;position:relative;overflow:hidden;
+  background:linear-gradient(145deg,rgba(24,22,32,.95),rgba(14,13,19,.98));
+  border:1px solid var(--line);
+}
+.sheet-hero:before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--class-grad)}
+.sheet-id{display:flex;align-items:center;gap:16px}
+.sheet-portrait{width:74px;height:74px;border-radius:4px;padding:2px;background:var(--class-grad);display:grid;place-items:center;flex-shrink:0}
+.sheet-portrait-inner{
+  width:100%;height:100%;background:#121018;border-radius:3px;
+  display:grid;place-items:center;overflow:hidden;
+  font-family:Cinzel,serif;font-size:26px;color:#fff;letter-spacing:.08em;
+}
+.sheet-portrait-inner img{width:100%;height:100%;object-fit:cover}
+.sheet-id h1{font:500 clamp(22px,3vw,32px) Cinzel,serif;margin:0;letter-spacing:.05em;color:#f8f4ec}
+.class-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:2px;
+  background:var(--class-grad);color:#fff;font-size:10px;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;text-shadow:0 1px 3px rgba(0,0,0,.5);margin-top:5px;
+}
+
+/* 5-Page Folio Nav */
+.folio-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}
+.folio-btn{
+  padding:10px 12px;text-align:left;cursor:pointer;position:relative;overflow:hidden;
+  background:rgba(18,16,24,.88);border:1px solid var(--line-soft);color:var(--muted);font-family:inherit;
+}
+.folio-btn:hover{border-color:var(--accent);color:var(--ink)}
+.folio-btn.active{border-color:var(--accent);color:#fff;background:rgba(28,24,36,.95)}
+.folio-btn.active:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--class-grad)}
+.folio-btn span{display:block;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.folio-btn strong{display:block;font:500 12px Cinzel,serif;margin-top:2px}
+
+/* Boxes & 3-Column Page 1 Grid */
+.box{
+  background:linear-gradient(145deg,rgba(23,21,30,.94),rgba(15,14,20,.97));
+  border:1px solid var(--line);padding:16px 18px;margin-bottom:14px;
+}
+.box h4{
+  font:600 10.5px Cinzel,serif;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 12px;padding-bottom:7px;
+  border-bottom:1px solid var(--line-soft);
+  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.box h4 small{font-family:Manrope,sans-serif;font-size:10px;letter-spacing:.05em;color:var(--muted);font-weight:500;text-transform:none}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid-6{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.sheet-3col{display:grid;grid-template-columns:285px 1fr 310px;gap:14px;align-items:start}
+
+/* Abilities, Skills & Proficiencies */
+.ab-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ab-card{background:rgba(10,10,15,.72);border:1px solid var(--line-soft);padding:9px 6px;text-align:center;cursor:pointer}
+.ab-card:hover{border-color:var(--accent)}
+.ab-card .name{font:600 10px Cinzel,serif;letter-spacing:.15em;color:var(--accent)}
+.ab-card .mod{font:600 21px Cinzel,serif;color:#fff;margin:2px 0}
+.ab-card .score{font-size:10px;color:var(--muted)}
+.ab-card .save{font-size:9.5px;color:var(--gold);margin-top:3px;padding-top:3px;border-top:1px solid rgba(255,255,255,.06)}
+
+.skill-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:5px 8px;margin-bottom:3.5px;background:rgba(10,10,15,.55);
+  border:1px solid rgba(255,255,255,.04);font-size:11.5px;cursor:pointer;
+}
+.skill-row:hover{border-color:var(--accent)}
+.skill-row.prof{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.05)}
+.skill-row strong{color:var(--accent);font-family:Cinzel,serif}
+
+.prof-group{margin-bottom:10px;font-size:11.5px;line-height:1.65}
+.prof-group:last-child{margin-bottom:0}
+.prof-group strong{display:block;font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+
+/* Center Vitals, Temp HP, Identity, Attacks */
+.vitals-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+.vital{background:rgba(10,10,15,.72);border:1px solid var(--line-soft);padding:9px 5px;text-align:center}
+.vital.click{cursor:pointer}.vital.click:hover{border-color:var(--accent)}
+.vital span{display:block;font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.vital strong{display:block;font:600 18px Cinzel,serif;color:#fff;margin-top:2px}
+
+.id-cell{background:rgba(10,10,15,.65);border:1px solid var(--line-soft);padding:7px 8px;text-align:center}
+.id-cell span{display:block;font-size:8px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.id-cell strong{font-size:12px;color:#f5f0e6}
+
+.hp-panel{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:12px 14px;background:rgba(10,10,15,.75);border:1px solid var(--line-soft);
+}
+.hp-bar{height:7px;width:190px;max-width:100%;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;margin-top:5px}
+.hp-fill{height:100%;background:var(--class-grad);transition:width .22s}
+.temp-hp-box{
+  display:flex;align-items:center;gap:5px;
+  padding:6px 9px;background:rgba(232,196,124,.08);border:1px solid rgba(232,196,124,.32);
+}
+.temp-hp-box label{font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--gold);font-weight:700;white-space:nowrap}
+.temp-hp-box input{width:52px;text-align:center;padding:4px;font-weight:700;color:var(--gold)}
+
+.atk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.atk-card{background:rgba(10,10,15,.72);border:1px solid var(--line-soft);padding:12px;cursor:pointer}
+.atk-card:hover{border-color:var(--accent)}
+
+.tag{
+  display:inline-block;padding:2px 7px;font-size:9px;letter-spacing:.11em;text-transform:uppercase;
+  border:1px solid var(--line);color:var(--ink);background:rgba(255,255,255,.07);white-space:nowrap;margin:2px 3px 2px 0;
+}
+.tag.gold{border-color:rgba(232,196,124,.45);color:#f3d89f;background:rgba(232,196,124,.10)}
+.tag.ok{border-color:rgba(110,212,156,.45);color:#8be4b3;background:rgba(110,212,156,.10)}
+.tag.res{border-color:rgba(131,185,255,.45);color:#b7d6ff;background:rgba(131,185,255,.10)}
+.tag.imm{border-color:rgba(224,108,117,.45);color:#f7b0b5;background:rgba(224,108,117,.10)}
+
+.trait-item{padding:9px 11px;margin-bottom:7px;background:rgba(10,10,15,.58);border-left:2px solid var(--accent)}
+.trait-item strong{font-size:12px;color:#f5efe6}
+.trait-item p{margin:3px 0 0;font-size:11.5px;line-height:1.6;color:#cbc5d2}
+.right-scroll{max-height:760px;overflow-y:auto;padding-right:4px}
+
+/* Org & NPC Initials / Portraits */
+.emblem-box{
+  width:54px;height:54px;border-radius:4px;border:1px solid var(--accent);
+  background:linear-gradient(145deg,rgba(32,26,44,.95),rgba(14,12,20,.98));
+  display:grid;place-items:center;overflow:hidden;flex-shrink:0;
+  font-family:Cinzel,serif;font-weight:600;font-size:15px;letter-spacing:.1em;color:var(--gold);
+}
+.emblem-box img{width:100%;height:100%;object-fit:cover;display:block}
+.npc-row{display:flex;gap:12px;align-items:center;padding:10px 12px;margin-bottom:8px;background:rgba(10,10,15,.65);border:1px solid var(--line-soft)}
+
+/* Page 2 Spells */
+.slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px;margin-bottom:14px}
+.slot-card{background:rgba(10,10,15,.7);border:1px solid var(--line-soft);padding:9px 10px}
+.slot-card strong{display:block;font:600 10px Cinzel,serif;color:var(--gold);letter-spacing:.12em;margin-bottom:6px}
+.slot-pip{width:14px;height:14px;border:1px solid var(--accent);display:inline-block;margin-right:4px;cursor:pointer;background:var(--class-grad)}
+.slot-pip.used{background:transparent;border-color:rgba(255,255,255,.2)}
+.spell-level-head{font:600 12px Cinzel,serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid rgba(232,196,124,.22)}
+.spell-card{background:rgba(10,10,15,.62);border:1px solid var(--line-soft);padding:11px 14px;margin-bottom:8px}
+
+/* Page 3 Creatures */
+.creature-card{background:rgba(11,10,16,.84);border:1px solid var(--line);padding:16px;margin-bottom:14px}
+.creature-top{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.stat-mini{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0}
+.stat-mini div{background:rgba(255,255,255,.04);border:1px solid var(--line-soft);padding:6px 4px;text-align:center;font-size:11px}
+.stat-mini span{display:block;font-size:8.5px;color:var(--accent);font-family:Cinzel,serif}
+
+/* Page 4: BG3 Paper-Doll */
+.bg3-stage{display:grid;grid-template-columns:1fr 300px 1fr;gap:16px;align-items:start}
+.silhouette-pedestal{
+  position:sticky;top:20px;background:linear-gradient(180deg,rgba(24,20,34,.96),rgba(12,11,17,.98));
+  border:1px solid var(--line);padding:20px 16px;text-align:center;overflow:hidden;
+}
+.silhouette-aura{position:relative;width:230px;height:335px;margin:8px auto 12px;display:grid;place-items:center}
+.silhouette-aura:before{content:"";position:absolute;inset:22px 18px;border-radius:50%;background:var(--class-grad);filter:blur(46px);opacity:.34;pointer-events:none}
+.silhouette-aura:after{content:"";position:absolute;width:200px;height:200px;border-radius:50%;border:1px solid rgba(255,255,255,.12);box-shadow:0 0 0 18px rgba(255,255,255,.02);pointer-events:none}
+.silhouette-svg{position:relative;z-index:2;width:195px;height:325px;filter:drop-shadow(0 0 18px rgba(0,0,0,.75))}
+.gender-toggle{display:inline-flex;gap:4px;margin-top:8px;padding:3px;background:rgba(10,10,15,.75);border:1px solid var(--line-soft)}
+.gender-toggle button{border:0;background:transparent;color:var(--muted);padding:5px 12px;font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.gender-toggle button.active{background:var(--class-grad);color:#fff}
+
+.bg3-slot{background:rgba(10,10,15,.74);border:1px solid var(--line-soft);padding:10px 11px;margin-bottom:9px}
+.bg3-slot.disabled{opacity:.48;border-style:dashed}
+.bg3-slot-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}
+.bg3-slot-title{font:600 10px Cinzel,serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.bg3-inputs{display:grid;grid-template-columns:1.15fr 1fr;gap:6px}
+
+/* Page 5 Inventory */
+.inline-bar{display:grid;gap:8px;padding:12px;margin-bottom:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.inv-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.inv-tab{padding:11px 13px;text-align:left;cursor:pointer;background:rgba(12,11,18,.78);border:1px solid var(--line-soft);color:var(--ink);font-family:inherit}
+.inv-tab.active{border-color:var(--accent);background:rgba(255,255,255,.08)}
+.inv-tab strong{display:block;font:500 13.5px Cinzel,serif;color:#fff}
+.inv-tab span{font-size:11px;color:var(--muted)}
+.inv-table{width:100%;border-collapse:collapse;font-size:12px}
+.inv-table th{text-align:left;padding:9px 8px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);border-bottom:1px solid var(--line)}
+.inv-table td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:middle}
+
+.roster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.char-card{background:linear-gradient(145deg,rgba(25,22,34,.95),rgba(14,13,19,.98));border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:12px}
+
+.view{display:none}.view.active{display:block}
+#toast{
+  position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);
+  z-index:100;padding:12px 18px;background:rgba(16,14,22,.96);border:1px solid var(--accent);
+  color:var(--ink);font-size:12.5px;box-shadow:0 18px 48px rgba(0,0,0,.6);
+  opacity:0;pointer-events:none;transition:all .22s ease;max-width:min(540px,calc(100vw - 32px));
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast strong{color:var(--accent);font-family:Cinzel,serif}
+
+footer{border-top:1px solid var(--line-soft);padding:22px;text-align:center;color:var(--muted);font-size:9.5px;letter-spacing:.14em}
+footer strong{font:500 10px Cinzel,serif;color:var(--gold)}
+
+@media(max-width:1180px){
+  .sheet-3col{grid-template-columns:280px 1fr}
+  .right-col-wrap{grid-column:1 / -1}
+  .bg3-stage{grid-template-columns:1fr}
+  .silhouette-pedestal{position:static;order:-1}
+}
+@media(max-width:860px){
+  .sheet-3col,.grid-2,.atk-grid{grid-template-columns:1fr}
+  .folio-nav{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:640px){
+  nav{height:auto;padding:14px 16px;gap:10px;flex-wrap:wrap}
+  .wrap{padding:16px 12px 70px}
+  .vitals-grid,.grid-6,.inv-tabs,.grid-3{grid-template-columns:1fr 1fr}
+}
+.moves{display:grid;grid-template-columns:repeat(4,52px);gap:4px;margin-top:5px}
+.move{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0;background:none;border:1px solid transparent;border-radius:20px 20px 4px 4px;color:var(--muted);opacity:.35;font:600 12px Cinzel,serif}
+.move svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.move small{font:600 8px Manrope,sans-serif}
+.move.on{opacity:1;color:var(--accent);border-color:var(--line-soft);cursor:pointer}
+.move.on.fly,.move.on.swim{color:var(--teal);border-color:var(--teal);background:radial-gradient(circle at 50% 30%,rgba(90,200,200,.22),transparent 70%)}
+.move.locked{opacity:.65;border-style:dashed;cursor:pointer}
+.move.on.fly svg{animation:hover-wing 2.4s ease-in-out infinite}
+.move.on.swim svg{animation:drift-wave 2.8s ease-in-out infinite}
+@keyframes hover-wing{50%{transform:translateY(-3px)}}
+@keyframes drift-wave{50%{transform:translateX(3px)}}
+</style>
+</head>
+<body>
+<canvas id="starfield" aria-hidden="true"></canvas>
+
+<nav>
+  <a class="brand" href="index.html">NEXUS CHRONICLES</a>
+  <div class="nav-right">
+    <a href="player-sheet.html">← Advanced Character Sheet</a>
+    <a href="player-sheet-create.html">Create Character</a>
+    <a href="player-sheet-preview.html" class="active">Campaign Sheet</a>
+    <a href="player-sheet-inventory.html">Inventory</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <div class="mode-bar">
+    <div class="mode-tabs">
+      <button type="button" class="mode-tab active" id="btn-mode-sheet" onclick="setMode('sheet')">5-Page Character Sheet</button>
+      <button type="button" class="mode-tab" id="btn-mode-roster" onclick="setMode('roster')">Campaign Roster (<span id="roster-count">0</span>)</button>
+      <!-- 3-Way Theme Toggle -->
+      <div class="theme-toggle" id="theme-toggle" title="Switch Sheet Color Theme">
+        <button type="button" data-theme="multiclass" onclick="setThemeMode('multiclass')">Multiclass</button>
+        <button type="button" data-theme="main" onclick="setThemeMode('main')">Main Class</button>
+        <button type="button" data-theme="nexus" onclick="setThemeMode('nexus')">Nexus Theme</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <select id="char-switcher" style="width:auto;min-width:230px" onchange="switchChar(this.value)"></select>
+      <a class="btn primary sm" href="./player-sheet-create.html">+ New Hero</a>
+    </div>
+  </div>
+
+  <section id="view-sheet" class="view active">
+    <div id="sheet-hero-root"></div>
+    <div class="folio-nav" id="folio-nav">
+      <button type="button" class="folio-btn active" onclick="setPage(1)"><span>Page 01</span><strong>Hero, Traits &amp; Guilds</strong></button>
+      <button type="button" class="folio-btn" onclick="setPage(2)"><span>Page 02</span><strong>Spells (0 – 9th)</strong></button>
+      <button type="button" class="folio-btn" onclick="setPage(3)"><span>Page 03</span><strong>Allies &amp; Summons</strong></button>
+      <button type="button" class="folio-btn" onclick="setPage(4)"><span>Page 04</span><strong>Equipment &amp; Accessories</strong></button>
+      <button type="button" class="folio-btn" onclick="setPage(5)"><span>Page 05</span><strong>Inventory &amp; Packs</strong></button>
+    </div>
+    <div id="folio-page-root"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:16px">
+      <button type="button" class="btn ghost" id="prev-page-btn" onclick="setPage(activePage-1)">← Previous Page</button>
+      <button type="button" class="btn primary" id="next-page-btn" onclick="setPage(activePage+1)">Next Page →</button>
+    </div>
+  </section>
+
+  <section id="view-roster" class="view">
+    <div class="roster-grid" id="roster-grid"></div>
+  </section>
+</main>
+
+<footer><strong>NEXUS CHRONICLES</strong> &nbsp;·&nbsp; DYNAMIC CLASS FOLIO &nbsp;·&nbsp; Built for every level of play.</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ==========================================================================
+   1. CONSTELLATION STARFIELD
+   ========================================================================== */
+(() => {
+  const c = document.getElementById('starfield'); if (!c) return;
+  const ctx = c.getContext('2d');
+  const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w=0, h=0, dpr=1, stars=[];
+  const rand=(a,b)=>Math.random()*(b-a)+a;
+  function resize(){
+    dpr=Math.min(window.devicePixelRatio||1,2); w=window.innerWidth; h=window.innerHeight;
+    c.width=Math.round(w*dpr); c.height=Math.round(h*dpr); c.style.width=w+'px'; c.style.height=h+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    stars=Array.from({length:Math.max(36,Math.min(85,Math.round(w*h/14500)))},()=>({x:rand(0,w),y:rand(0,h),vx:rand(-0.1,0.1),vy:rand(-0.08,0.08),r:rand(0.65,1.5),ph:rand(0,6.28)}));
+    draw();
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h); const t=performance.now()*0.001;
+    for(const s of stars){
+      if(!rm){s.x+=s.vx;s.y+=s.vy;if(s.x<-6)s.x=w+6;if(s.x>w+6)s.x=-6;if(s.y<-6)s.y=h+6;if(s.y>h+6)s.y=-6;}
+      const a=0.45+0.45*(0.58+0.42*Math.sin(t*1.2+s.ph));
+      ctx.beginPath(); ctx.fillStyle=`rgba(244,238,248,${a})`; ctx.arc(s.x,s.y,s.r,0,6.28); ctx.fill();
+    }
+    if(!rm) requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',resize,{passive:true}); resize();
+})();
+
+/* ==========================================================================
+   2. 13-CLASS PALETTES + 3-WAY THEME ENGINE (MULTICLASS / MAIN CLASS / NEXUS)
+   ========================================================================== */
+const CLASS_COLORS = {
+  artificer: { stops:['#713B24','#C16A35','#F0B66A'], accent:'#F0B66A', rgb:'193,106,53' },
+  barbarian: { stops:['#680F18','#C62828','#FF7043'], accent:'#FF7043', rgb:'198,40,40' },
+  bard:      { stops:['#591D55','#B83F83','#F2A0B9'], accent:'#F2A0B9', rgb:'184,63,131' },
+  cleric:    { stops:['#45515F','#A8B7C8','#F5F3E9'], accent:'#F5F3E9', rgb:'168,183,200' },
+  druid:     { stops:['#173F30','#39834B','#A5C96A'], accent:'#A5C96A', rgb:'57,131,75' },
+  fighter:   { stops:['#303C4B','#68798C','#C28B57'], accent:'#C28B57', rgb:'104,121,140' },
+  monk:      { stops:['#124C69','#268DAA','#8DE2D1'], accent:'#8DE2D1', rgb:'38,141,170' },
+  paladin:   { stops:['#765019','#D5A52F','#FFF0A6'], accent:'#FFF0A6', rgb:'213,165,47' },
+  ranger:    { stops:['#35402B','#78834A','#C1B77A'], accent:'#C1B77A', rgb:'120,131,74' },
+  rogue:     { stops:['#252631','#555467','#B5A65C'], accent:'#B5A65C', rgb:'85,84,103' },
+  sorcerer:  { stops:['#701C32','#C23A54','#FF9B64'], accent:'#FF9B64', rgb:'194,58,84' },
+  warlock:   { stops:['#291D52','#6843A5','#B48AE8'], accent:'#B48AE8', rgb:'104,67,165' },
+  wizard:    { stops:['#142D65','#315FC0','#83B9FF'], accent:'#83B9FF', rgb:'49,95,192' }
+};
+
+function applyTheme(c) {
+  const mode = themeMode || 'multiclass';
+  const root = document.documentElement.style;
+  document.querySelectorAll('#theme-toggle button').forEach(b => b.classList.toggle('active', b.dataset.theme === mode));
+
+  if (mode === 'nexus') {
+    root.setProperty('--class-grad', 'linear-gradient(135deg, #24324a, #947642, #f0d8a4)');
+    root.setProperty('--accent', '#f0d8a4');
+    root.setProperty('--accent2', '#82c7c0');
+    root.setProperty('--glow1', 'rgba(76,100,140,.22)');
+    root.setProperty('--glow2', 'rgba(137,92,58,.14)');
+    root.setProperty('--bg-top', '#111827');
+    root.setProperty('--bg-mid', '#0c1019');
+    return;
+  }
+
+  const classes = [c.classId, ...((c.multiclasses || []).map(m => m.classId))].filter(id => CLASS_COLORS[id]);
+  const primary = CLASS_COLORS[classes[0]] || CLASS_COLORS.wizard;
+  const secondary = (mode === 'multiclass' && classes.length > 1) ? CLASS_COLORS[classes[1]] : null;
+  const grad = !secondary
+    ? `linear-gradient(135deg, ${primary.stops.join(', ')})`
+    : `linear-gradient(135deg, ${[primary.stops[0], primary.stops[1], secondary.stops[1], secondary.stops[2], primary.stops[2]].join(', ')})`;
+
+  root.setProperty('--class-grad', grad);
+  root.setProperty('--accent', primary.accent);
+  root.setProperty('--accent2', secondary ? secondary.accent : primary.accent);
+  root.setProperty('--glow1', `rgba(${primary.rgb}, .25)`);
+  root.setProperty('--glow2', `rgba(${(secondary || primary).rgb}, .20)`);
+  root.setProperty('--bg-top', '#17131e');
+  root.setProperty('--bg-mid', '#100f14');
+}
+
+function getGenderSilhouetteSVG(genderMode) {
+  const isFemale = String(genderMode || '').toLowerCase().startsWith('f');
+  const bodyPath = isFemale
+    ? `M103 78 L117 78 L120 93 L148 106 L158 184 L145 188 L139 130 L127 170 C138 194, 142 216, 134 242 L126 330 L114 330 L110 236 L106 330 L94 330 L86 242 C78 216, 82 194, 93 170 L81 130 L75 188 L62 184 L72 106 L100 93 Z`
+    : `M100 78 L120 78 L124 94 L160 108 L170 192 L154 196 L147 132 L134 198 L138 248 L129 330 L114 330 L110 240 L106 330 L91 330 L82 248 L86 198 L73 132 L66 196 L50 192 L60 108 L96 94 Z`;
+  return `
+    <svg class="silhouette-svg" viewBox="0 0 220 355" aria-label="${isFemale ? 'Female' : 'Male'} Silhouette">
+      <defs>
+        <linearGradient id="silGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.34"/>
+          <stop offset="50%" stop-color="#191622" stop-opacity="0.96"/>
+          <stop offset="100%" stop-color="var(--accent2)" stop-opacity="0.42"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="110" cy="54" rx="${isFemale?16.5:18.5}" ry="22" fill="url(#silGrad)" stroke="var(--accent)" stroke-opacity=".65" stroke-width="1.4"/>
+      <path d="${bodyPath}" fill="url(#silGrad)" stroke="var(--accent)" stroke-opacity=".68" stroke-width="1.4" stroke-linejoin="round"/>
+      <circle cx="110" cy="134" r="7" fill="none" stroke="var(--accent2)" stroke-width="1.2" opacity=".75"/>
+      <circle cx="110" cy="134" r="2.2" fill="var(--accent)"/>
+      <ellipse cx="110" cy="338" rx="68" ry="10" fill="none" stroke="var(--accent)" stroke-opacity=".45" stroke-width="1.2"/>
+    </svg>
+  `;
+}
+
+function getInitials(name) {
+  const words = String(name || '?').trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return '?';
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return words.slice(0, 3).map(w => w[0].toUpperCase()).join('');
+}
+
+/* ==========================================================================
+   3. REFERENCE DATA & SORCERER-WARLOCK TEMPLATE
+   ========================================================================== */
+const STORAGE_KEY = 'nc_sheets_v1';
+const ABILITIES = ['STR','DEX','CON','INT','WIS','CHA'];
+const SKILLS = [
+  ['Acrobatics','DEX'],['Animal Handling','WIS'],['Arcana','INT'],['Athletics','STR'],
+  ['Deception','CHA'],['History','INT'],['Insight','WIS'],['Intimidation','CHA'],
+  ['Investigation','INT'],['Medicine','WIS'],['Nature','INT'],['Perception','WIS'],
+  ['Performance','CHA'],['Persuasion','CHA'],['Religion','INT'],['Sleight of Hand','DEX'],
+  ['Stealth','DEX'],['Survival','WIS']
+];
+const RACE_MAP = {
+  human:{name:'Human',speed:30,asi:{STR:1,DEX:1,CON:1,INT:1,WIS:1,CHA:1},traits:[['Versatile','Adaptable across every realm.']]},
+  elf:{name:'Elf',speed:30,asi:{DEX:2},traits:[['Fey Ancestry','Advantage vs. charmed; immune to magical sleep.'],['Trance','4-hour meditation instead of sleep.']]},
+  tiefling:{name:'Tiefling',speed:30,asi:{CHA:2,INT:1},traits:[['Darkvision (60 ft.)','See in dim light as bright light, darkness as dim light.'],['Hellish Resistance','Resistance to fire damage.'],['Infernal Legacy','Innate Thaumaturgy, Hellish Rebuke, and Darkness.']]},
+  'half-elf':{name:'Half-Elf',speed:30,asi:{CHA:2,DEX:1,CON:1},traits:[['Fey Ancestry','Advantage vs. charmed; immune to magical sleep.'],['Skill Versatility','Proficiency in two extra skills.']]}
+};
+const CLASS_MAP = {
+  artificer:{name:'Artificer',hd:8,saves:['CON','INT'],armor:'Light, Medium, Shields',weapons:'Simple',spellAbility:'INT'},
+  barbarian:{name:'Barbarian',hd:12,saves:['STR','CON'],armor:'Light, Medium, Shields',weapons:'Simple, Martial',spellAbility:null},
+  bard:{name:'Bard',hd:8,saves:['DEX','CHA'],armor:'Light',weapons:'Simple, Rapiers, Longswords',spellAbility:'CHA'},
+  cleric:{name:'Cleric',hd:8,saves:['WIS','CHA'],armor:'Light, Medium, Shields',weapons:'Simple',spellAbility:'WIS'},
+  druid:{name:'Druid',hd:8,saves:['INT','WIS'],armor:'Light, Medium (Nonmetal), Shields',weapons:'Clubs, Daggers, Scimitars, Staffs',spellAbility:'WIS'},
+  fighter:{name:'Fighter',hd:10,saves:['STR','CON'],armor:'All Armor, Shields',weapons:'Simple, Martial',spellAbility:null},
+  monk:{name:'Monk',hd:8,saves:['STR','DEX'],armor:'None',weapons:'Simple, Shortswords',spellAbility:null},
+  paladin:{name:'Paladin',hd:10,saves:['WIS','CHA'],armor:'All Armor, Shields',weapons:'Simple, Martial',spellAbility:'CHA'},
+  ranger:{name:'Ranger',hd:10,saves:['STR','DEX'],armor:'Light, Medium, Shields',weapons:'Simple, Martial',spellAbility:'WIS'},
+  rogue:{name:'Rogue',hd:8,saves:['DEX','INT'],armor:'Light',weapons:'Simple, Rapiers, Shortswords',spellAbility:null},
+  sorcerer:{name:'Sorcerer',hd:6,saves:['CON','CHA'],armor:'None',weapons:'Daggers, Darts, Slings, Quarterstaffs, Light Crossbows',spellAbility:'CHA'},
+  warlock:{name:'Warlock',hd:8,saves:['WIS','CHA'],armor:'Light Armor',weapons:'Simple Weapons',spellAbility:'CHA'},
+  wizard:{name:'Wizard',hd:6,saves:['INT','WIS'],armor:'None',weapons:'Daggers, Darts, Slings, Quarterstaffs, Light Crossbows',spellAbility:'INT'}
+};
+const SPELL_LIB = {
+  'eldritch-blast':{name:'Eldritch Blast',level:0,school:'Evocation',time:'1 Action',range:'120 ft.',desc:'2 beams dealing 1d10 + CHA force damage each.'},
+  'fire-bolt':{name:'Fire Bolt',level:0,school:'Evocation',time:'1 Action',range:'120 ft.',desc:'Hurl crimson fire for 2d10 fire damage.'},
+  'hex':{name:'Hex',level:1,school:'Enchantment',time:'1 Bonus Action',range:'90 ft.',desc:'+1d6 necrotic damage whenever you hit the cursed target.'},
+  'shield':{name:'Shield',level:1,school:'Abjuration',time:'1 Reaction',range:'Self',desc:'+5 AC until the start of your next turn.'},
+  'misty-step':{name:'Misty Step',level:2,school:'Conjuration',time:'1 Bonus Action',range:'Self',desc:'Teleport 30 ft. in a burst of violet ash.'}
+};
+
+function makeSorlockTemplate() {
+  return {
+    id:'template_sorlock', name:'Vespera Nightflame', playerName:'Player One', gender:'Female', silhouetteGender:'female',
+    alignment:'Chaotic Neutral', level:6, xp:14000, deityId:'raven-queen', portrait:'',
+    rules:{ avgHp:true, extraFeats:true, multiclass:true, customAsi:false, customLang:false, customProf:false, firearms:false },
+    raceId:'tiefling', subrace:'Asmodeus Bloodline', classId:'sorcerer', subclass:'Draconic Bloodline',
+    multiclasses:[{ classId:'warlock', level:2 }],
+    baseAbilities:{ STR:8, DEX:14, CON:16, INT:12, WIS:10, CHA:16 },
+    customAsi:{ STR:0, DEX:0, CON:0, INT:0, WIS:0, CHA:0 },
+    hpCurrent:48, hpTemp:6, slotsUsed:{},
+    languages:['Common','Infernal','Abyssal','Draconic'],
+    skills:{ Arcana:'p', Deception:'e', Intimidation:'p', Persuasion:'p' },
+    toolProfs:['Thieves\' Tools', 'Alchemist\'s Supplies', 'Playing Card Set'],
+    customSkills:['Planar Lore (+6)', 'Black-Market Appraisal (+7)'],
+    resistances:['Fire', 'Necrotic'],
+    immunities:['Charmed (while Bladesong/Pact active)'],
+    classTraits:[
+      { name:'Draconic Resilience', desc:'Unarmored AC equals 13 + DEX; +1 Max HP per Sorcerer level.' },
+      { name:'Metamagic (Quickened & Twinned)', desc:'Spend Sorcery Points to bend spellcasting action economy.' },
+      { name:'Eldritch Invocations', desc:'Agonizing Blast (+CHA to Eldritch Blast) & Devil\'s Sight (120 ft. magical darkvision).' }
+    ],
+    raceTalents:[
+      { name:'Infernal Conduit', desc:'Once per short rest, convert any spell\'s damage into Fire or Necrotic.' }
+    ],
+    feats:['War Caster', 'Fey Touched'],
+    talents:['thread-touched','ember-pact'],
+    spellsKnown:['eldritch-blast','fire-bolt','hex','shield','misty-step'], customSpells:[],
+    guildRanks:[
+      { guild:'The Velvet Ledger', rank:'Rank III · Shadow Broker', rep:'Allied (580 pts)', perk:'Discounts on rare arcane components & intel.' },
+      { guild:'The Starlight Chronicles', rank:'Rank I · Seeker', rep:'Friendly (190 pts)', perk:'Library access to planar archives.' }
+    ],
+    appearance:{ age:'27', height:'5\'9"', weight:'138 lbs', eyes:'Molten Gold', skin:'Ashen Crimson', hair:'Obsidian Violet' },
+    additionalFeatures:'Sorcery Points: 4 / Long Rest · Pact Slots: 2 (Lv 1) / Short Rest.',
+    backstory:'Born beneath an eclipse of twin moons, Vespera carries both volatile draconic fire in her veins and a whispered pact forged beyond the Nexus veil.',
+    trinket:'A blackened silver coin that burns warm whenever magic is cast nearby.',
+    backgroundFeature:'Criminal Contact: A trusted liaison connects you to underground brokers in every port.',
+    notes:'Switch between Multiclass, Main Class, and Nexus Theme in the top bar!',
+    includeNotes:true, belongsToOrg:true, orgId:'starlight-chronicles', orgRank:'Seeker',
+    npcAllies:[
+      { id:'npc1', name:'Captain Darian', role:'Highwater Harbor Watch', notes:'Owes the party a favor.', image:'' },
+      { id:'npc2', name:'Master Oren', role:'Nexus Library Archivist', notes:'Planar lore specialist.', image:'' }
+    ],
+    summons:[
+      {
+        id:'sum_wolf', name:'Umbra', image:'', cr:'1/2', ac:14, hp:22, maxHp:22, speed:'40 ft.', initiative:'+3',
+        abilities:{ STR:14, DEX:16, CON:13, INT:6, WIS:12, CHA:8 },
+        skills:'Perception +3, Stealth +5', resistances:'Fire, Necrotic', immunities:'Charmed, Frightened',
+        senses:'Darkvision 60 ft.', languages:'Understands Common & Infernal',
+        traits:'Pack Tactics · Shadow Step (15 ft. bonus teleport in dim light).',
+        actions:'Shadow Bite: +5 to hit, 2d4 + 3 piercing + 1d4 necrotic.'
+      }
+    ],
+    bg3:{
+      bracerSplit:false, twoHanded:false,
+      slots:{
+        hat:{ name:'Crown of Cinder', bonus:'+1 Spell Attack', attuned:true },
+        armor:{ name:'Draconic Scales / Mage Robe', bonus:'AC 13 + DEX', acBase:13, armorType:'light', acBonus:0, attuned:false },
+        bracers:{ name:'Bracers of Violet Ash', bonus:'+1 Fire & Force Dmg', attuned:true },
+        bracerLeft:{ name:'', bonus:'', attuned:false }, bracerRight:{ name:'', bonus:'', attuned:false },
+        boots:{ name:'Boots of Nightstep', bonus:'+5 ft. Speed', attuned:false },
+        tunic:{ name:'Crimson Silk Tunic', bonus:'Under-layer', attuned:false },
+        socks:{ name:'Velvet Socks', bonus:'', attuned:false },
+        undergarment:{ name:'Dark Linen', bonus:'', attuned:false },
+        weapon:{ name:'Rod of the Pact Keeper +1', bonus:'+1 Spell Atk & DC', attuned:true },
+        offhand:{ name:'Dagger of Embers', bonus:'1d4 + 1d4 Fire', attuned:false },
+        shield:{ name:'', bonus:'', acBonus:0, attuned:false },
+        bow:{ name:'Light Crossbow', bonus:'1d8 Piercing', attuned:false },
+        arrows:{ name:'Silver Bolts', bonus:'Qty: 20', attuned:false },
+        instrument:{ name:'', bonus:'', attuned:false }
+      },
+      accessories:[
+        { type:'Amulet', name:'Pact Talisman of the Eclipse', bonus:'+1 Spell Save DC', acBonus:0, attuned:true },
+        { type:'Ring', name:'Ring of Protection', bonus:'+1 AC & Saves', acBonus:1, attuned:true },
+        { type:'Spellwrought Tattoo', name:'Tattoo of Shadow Step', bonus:'1/day Misty Step (No Slot)', acBonus:0, attuned:false },
+        { type:'Ring', name:'Velvet Signet', bonus:'Guild Seal', acBonus:0, attuned:false }
+      ]
+    },
+    attacks:[
+      { name:'Eldritch Blast (2 Beams)', kind:'Spell', bonus:'+8', dice:'1d10', dmgMod:'+4', dmgType:'Force', range:'120 ft.', notes:'Agonizing Blast · +1d6 Hex' },
+      { name:'Fire Bolt', kind:'Spell', bonus:'+8', dice:'2d10', dmgMod:'+1', dmgType:'Fire', range:'120 ft.', notes:'Quickened Spell' },
+      { name:'Dagger of Embers', kind:'Weapon', bonus:'+5', dice:'1d4', dmgMod:'+2', dmgType:'Piercing', range:'20/60 ft.', notes:'+1d4 Fire' },
+      { name:'Hellish Rebuke', kind:'Spell', bonus:'DC 16', dice:'3d10', dmgMod:'', dmgType:'Fire', range:'60 ft.', notes:'Reaction · DEX save' }
+    ],
+    coins:{ pp:2, gp:120, ep:0, sp:34, cp:8 },
+    inventory:[
+      { id:'i1', name:'Rod of the Pact Keeper +1', category:'Magic Item', container:'person', qty:1, weight:2, notes:'+1 Spell Atk & DC' },
+      { id:'i2', name:'Potion of Greater Healing', category:'Consumable', container:'bag', qty:2, weight:0.5, notes:'Restores 4d4 + 4 HP' },
+      { id:'i3', name:'Eclipse Grimoire', category:'Quest', container:'holding', qty:1, weight:3, notes:'Bound in violet leather' }
+    ]
+  };
+}
+
+let store = {
+  characters:[],
+  deities:[{id:'none',name:'None'},{id:'raven-queen',name:'The Raven Queen'}],
+  orgs:[{id:'starlight-chronicles',name:'The Starlight Chronicles',type:'Scholarly Guild',desc:'Keepers of world history and explorers of ancient Nexus ruins.',image:''}],
+  talents:[
+    {id:'thread-touched',name:'Thread-Touched',source:'Nexus Module',desc:'Once per long rest, reroll any failed d20 test.'},
+    {id:'ember-pact',name:'Ember Pact',source:'Nexus Module',desc:'When you cast a Fire or Force spell, gain +2 temporary HP.'}
+  ]
+};
+let activeId = null, activePage = 1, invCont = 'person', themeMode = 'multiclass', editingItemId = null, tempPetImg = '';
+
+const MOVE_ICONS = {
+  walk:'M8 3h6v10l6 3v4H8z M8 16h5',
+  fly:'M3 19C4 10 11 4 21 4c-1 3-3 4-5 5h3c-2 3-4 4-7 4h2c-3 4-7 5-11 6z',
+  swim:'M3 8q3-3 6 0t6 0 6 0 M3 13q3-3 6 0t6 0 6 0 M3 18q3-3 6 0t6 0 6 0',
+  climb:'M2 20 9 6l4 8 3-4 6 10z'
+};
+function speedTile(r, level) {
+  const moves = [['walk','Walk', r.speed ? `${r.speed} ft.` : ''], ['fly','Fly', r.flySpeed], ['swim','Swim', r.swimSpeed], ['climb','Climb', r.climbSpeed]];
+  return `<div class="vital" style="grid-column:1/-1"><span>Speed (ft)</span><div class="moves">${moves.map(([k, label, v]) => {
+    const text = String(v || ''), need = Number(text.match(/Lv (\d+)/)?.[1] || 0), locked = !!text && level < need;
+    const tip = text ? `${label}: ${text}${locked ? ` (unlocks at level ${need})` : ''}` : `No ${label.toLowerCase()} speed`;
+    return `<button type="button" class="move ${k} ${!text ? '' : locked ? 'locked' : 'on'}" title="${escapeAttr(tip)}" aria-label="${escapeAttr(tip)}" ${text ? `onclick="showToast('${escJs(escapeHtml(tip))}')"` : 'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MOVE_ICONS[k]}"/></svg>${locked ? `Lv ${need}` : parseInt(text, 10) || '—'}<small>${label}</small></button>`;
+  }).join('')}</div></div>`;
+}
+const escJs = v => String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+function blankBg3() {
+  return JSON.parse(JSON.stringify(makeSorlockTemplate().bg3), (k, v) => ['name','bonus','effect','notes','desc','damage'].includes(k) && typeof v === 'string' ? '' : k === 'acBonus' ? 0 : k === 'attuned' || k === 'twoHanded' ? false : v);
+}
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p.characters?.length) store.characters = p.characters;
+      if (p.deities?.length) store.deities = p.deities;
+      if (p.orgs?.length) store.orgs = p.orgs;
+      if (p.talents?.length) store.talents = p.talents;
+      if (p.themeMode) themeMode = p.themeMode;
+    }
+  } catch(e){}
+  if (!store.characters.some(c => c.id === 'template_sorlock')) {
+    store.characters.unshift(makeSorlockTemplate());
+    saveStore();
+  }
+  store.characters.forEach(c => {
+    if (!c.bg3 || (c.derived && JSON.stringify(c.bg3) === JSON.stringify(makeSorlockTemplate().bg3))) c.bg3 = blankBg3();
+    if (!c.bg3.accessories) {
+      // Migrate old rings/amulet into Accessories seamlessly
+      const acc = [];
+      if (c.bg3.slots?.amulet?.name) acc.push({ type:'Amulet', ...c.bg3.slots.amulet, acBonus:0 });
+      (c.bg3.rings || []).forEach(r => acc.push({ type:'Ring', ...r }));
+      c.bg3.accessories = acc.length ? acc : [
+        { type:'Amulet', name:'', bonus:'', acBonus:0, attuned:false },
+        { type:'Ring', name:'', bonus:'', acBonus:0, attuned:false },
+        { type:'Spellwrought Tattoo', name:'', bonus:'', acBonus:0, attuned:false }
+      ];
+    }
+    if (!c.npcAllies) c.npcAllies = [];
+    if (!c.silhouetteGender) c.silhouetteGender = String(c.gender||'').toLowerCase().startsWith('m') ? 'male' : 'female';
+  });
+  const want = new URLSearchParams(location.search).get('char');
+  activeId = store.characters.some(x => x.id === want) ? want : store.characters[0].id;
+}
+function saveStore() { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...store, themeMode })); }
+const getChar = () => store.characters.find(c => c.id === activeId) || store.characters[0];
+
+/* ==========================================================================
+   4. MATH HELPERS
+   ========================================================================== */
+const modOf = s => Math.floor((Number(s||10)-10)/2);
+const fmtMod = m => (m>=0 ? '+'+m : String(m));
+const pbOf = l => Math.ceil(Number(l||1)/4)+1;
+function getFinalAb(c) {
+  const r = RACE_MAP[c.raceId] || RACE_MAP.human, o = {};
+  for (const a of ABILITIES) o[a] = Number(c.baseAbilities?.[a]??10) + (c.rules?.customAsi ? Number(c.customAsi?.[a]||0) : Number(r.asi?.[a]||0));
+  return o;
+}
+const getMaxAttunements = c => Math.max(1, 3 + modOf(getFinalAb(c).CON));
+function getAttunedItems(c) {
+  const list = [], s = c.bg3?.slots || {};
+  Object.entries(s).forEach(([k,v]) => { if (v && v.name && v.attuned) list.push({ slot:k, name:v.name, bonus:v.bonus }); });
+  (c.bg3?.accessories || []).forEach(a => { if (a.name && a.attuned) list.push({ slot:a.type||'Accessory', name:a.name, bonus:a.bonus }); });
+  return list;
+}
+function getMaxHp(c) {
+  const cl = CLASS_MAP[c.classId] || CLASS_MAP.fighter, con = modOf(getFinalAb(c).CON), lvl = Math.max(1, Number(c.level||1));
+  return Math.max(1, cl.hd + con + (lvl-1)*Math.max(1, Math.floor(cl.hd/2)+1+con));
+}
+function getAc(c) {
+  const dex = modOf(getFinalAb(c).DEX); let ac = 10 + dex;
+  const arm = c.bg3?.slots?.armor;
+  if (arm && arm.name) {
+    const base = Number(arm.acBase || 12);
+    ac = arm.armorType === 'heavy' ? base : arm.armorType === 'medium' ? base + Math.min(2, dex) : base + dex;
+    ac += Number(arm.acBonus || 0);
+  }
+  if (!c.bg3?.twoHanded && c.bg3?.slots?.shield?.name) ac += 2 + Number(c.bg3.slots.shield.acBonus || 0);
+  (c.bg3?.accessories || []).forEach(a => { if (a.name && a.acBonus) ac += Number(a.acBonus); });
+  return ac;
+}
+
+/* ==========================================================================
+   5. RENDERING
+   ========================================================================== */
+function setThemeMode(m) { themeMode = m; saveStore(); renderAll(); }
+function setMode(m) {
+  document.getElementById('view-sheet').classList.toggle('active', m==='sheet');
+  document.getElementById('view-roster').classList.toggle('active', m==='roster');
+  document.getElementById('btn-mode-sheet').classList.toggle('active', m==='sheet');
+  document.getElementById('btn-mode-roster').classList.toggle('active', m==='roster');
+  if (m === 'roster') renderRoster(); else renderAll();
+}
+function switchChar(id) { activeId = id; editingItemId = null; renderAll(); }
+function setPage(p) { activePage = Math.max(1, Math.min(5, p)); editingItemId = null; renderAll(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+function renderAll() {
+  const c = getChar();
+  applyTheme(c);
+
+  document.getElementById('roster-count').textContent = store.characters.length;
+  document.getElementById('char-switcher').innerHTML = store.characters.map(ch => {
+    const mc = (ch.multiclasses||[]).map(m => CLASS_MAP[m.classId]?.name).join('/');
+    return `<option value="${ch.id}" ${ch.id===activeId?'selected':''}>${escapeHtml(ch.name)} (${CLASS_MAP[ch.classId]?.name}${mc?'/'+mc:''})</option>`;
+  }).join('');
+
+  const r = RACE_MAP[c.raceId] || RACE_MAP.human, cl = CLASS_MAP[c.classId] || CLASS_MAP.fighter;
+  const mcLabel = (c.multiclasses||[]).map(m => `${CLASS_MAP[m.classId]?.name||''} ${m.level}`).join(' / ');
+  const primaryLvl = c.level - (c.multiclasses||[]).reduce((s,m) => s + Number(m.level||0), 0);
+  const classSummary = mcLabel ? `${cl.name} ${primaryLvl} / ${mcLabel}` : `${cl.name} ${c.level}`;
+
+  document.getElementById('sheet-hero-root').innerHTML = `
+    <div class="sheet-hero">
+      <div class="sheet-id">
+        <div class="sheet-portrait"><div class="sheet-portrait-inner">${c.portrait?`<img src="${c.portrait}" alt="">`:escapeHtml(getInitials(c.name))}</div></div>
+        <div>
+          <div class="eyebrow">Page 0${activePage} of 05 · ${r.name} (${escapeHtml(c.subrace||'Standard')})</div>
+          <h1>${escapeHtml(c.name)}</h1>
+          <div class="class-pill">${escapeHtml(classSummary)}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn gold" href="player-sheet-create.html?edit=${encodeURIComponent(c.id)}">Edit Build</a>
+        <button class="btn ghost" onclick="window.print()">Print Page</button>
+      </div>
+    </div>
+  `;
+
+  document.querySelectorAll('#folio-nav .folio-btn').forEach((b,i) => b.classList.toggle('active', i+1===activePage));
+  document.getElementById('prev-page-btn').disabled = activePage === 1;
+  document.getElementById('next-page-btn').disabled = activePage === 5;
+
+  const root = document.getElementById('folio-page-root');
+  if (activePage === 1) renderPage1(c, root);
+  else if (activePage === 2) renderPage2(c, root);
+  else if (activePage === 3) renderPage3(c, root);
+  else if (activePage === 4) renderPage4(c, root);
+  else if (activePage === 5) renderPage5(c, root);
+}
+
+/* ---------- PAGE 1: 3-COLUMN HIGH-LEVEL LAYOUT ---------- */
+function renderPage1(c, root) {
+  const cl = CLASS_MAP[c.classId] || CLASS_MAP.fighter;
+  const race = RACE_MAP[c.raceId] || RACE_MAP.human;
+  const ab = getFinalAb(c), pb = pbOf(c.level), maxHp = getMaxHp(c), curHp = c.hpCurrent ?? maxHp;
+  const init = modOf(ab.DEX), pProf = c.skills?.Perception==='e'?pb*2:c.skills?.Perception==='p'?pb:0;
+  const passPerc = 10 + modOf(ab.WIS) + pProf;
+  const attacks = (c.attacks||[]).filter(a => a.name && a.name.trim());
+
+  root.innerHTML = `
+    <div class="sheet-3col">
+      <!-- LEFT COLUMN: ABILITIES, SKILLS & PROFICIENCIES -->
+      <div>
+        <div class="box">
+          <h4>Abilities &amp; Saves <small>Roll</small></h4>
+          <div class="ab-grid">
+            ${ABILITIES.map(a => {
+              const m = modOf(ab[a]), isS = cl.saves.includes(a), sm = m + (isS?pb:0);
+              return `<div class="ab-card" onclick="rollD20('${a} Check',${m})"><div class="name">${a}</div><div class="mod">${fmtMod(m)}</div><div class="score">Score ${ab[a]}</div><div class="save" onclick="event.stopPropagation();rollD20('${a} Save',${sm})">Save ${fmtMod(sm)} ${isS?'●':''}</div></div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="box">
+          <h4>Skills <small>● Prof · ✦ Exp</small></h4>
+          ${SKILLS.map(([sk,st]) => {
+            const lv = c.skills?.[sk]||'', val = modOf(ab[st]) + (lv==='p'?pb:lv==='e'?pb*2:0);
+            return `<div class="skill-row ${lv?'prof':''}" onclick="rollD20('${escapeAttr(sk)}',${val})"><span>${lv==='e'?'✦ ':lv==='p'?'● ':'○ '}${sk} <small style="color:var(--muted)">(${st})</small></span><strong>${fmtMod(val)}</strong></div>`;
+          }).join('')}
+        </div>
+
+        <!-- PROFICIENCIES UNDER SKILL CHECKS -->
+        <div class="box">
+          <h4>Proficiencies</h4>
+          <div class="prof-group">
+            <strong>Tools &amp; Custom Skills</strong>
+            <div>${(c.toolProfs||[]).map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join('') || '<span style="color:var(--muted)">None</span>'}</div>
+            ${(c.customSkills||[]).length ? `<div style="margin-top:4px">${c.customSkills.map(s=>`<span class="tag gold">${escapeHtml(s)}</span>`).join('')}</div>` : ''}
+          </div>
+          <div class="prof-group">
+            <strong>Languages</strong>
+            <div style="color:#d2ccd8">${(c.languages||[]).join(', ') || 'Common'}</div>
+          </div>
+          <div class="prof-group">
+            <strong>Armor &amp; Weapons</strong>
+            <div style="color:#d2ccd8"><b>Armor:</b> ${escapeHtml(cl.armor)}<br><b>Weapons:</b> ${escapeHtml(cl.weapons)}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTER COLUMN: COMBAT, ATTACKS, GUILDS, IDENTITY, BACKSTORY -->
+      <div>
+        <div class="box">
+          <h4>Combat Vitals</h4>
+          <div class="vitals-grid">
+            <div class="vital"><span>Armor Class</span><strong>${getAc(c)}</strong></div>
+            <div class="vital click" onclick="rollD20('Initiative',${init})"><span>Initiative</span><strong>${fmtMod(init)}</strong></div>
+            ${speedTile({ speed:c.speeds?.walk || race.speed || 30, flySpeed:c.speeds?.fly, swimSpeed:c.speeds?.swim, climbSpeed:c.speeds?.climb }, Number(c.level || 1))}
+            <div class="vital"><span>Proficiency</span><strong>+${pb}</strong></div>
+            <div class="vital"><span>Passive Perc</span><strong>${passPerc}</strong></div>
+          </div>
+          <div class="hp-panel">
+            <div>
+              <div style="font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)">Hit Points</div>
+              <div style="font:600 22px Cinzel,serif;color:#fff">${curHp} / ${maxHp} <small style="font-size:13px;color:var(--gold)">${c.hpTemp?`(+${c.hpTemp} Temp)`:''}</small></div>
+              <div class="hp-bar"><div class="hp-fill" style="width:${Math.min(100,Math.round(curHp/maxHp*100))}%"></div></div>
+            </div>
+            <div class="temp-hp-box">
+              <label>+Temp HP</label>
+              <button class="btn sm ghost" onclick="adjTempHp(-1)">−</button>
+              <input type="number" min="0" value="${c.hpTemp||0}" onchange="setTempHpVal(this.value)">
+              <button class="btn sm gold" onclick="adjTempHp(1)">+</button>
+            </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap">
+              <button class="btn sm danger" onclick="adjHp(-5)">-5</button>
+              <button class="btn sm danger" onclick="adjHp(-1)">-1</button>
+              <button class="btn sm primary" onclick="adjHp(1)">+1</button>
+              <button class="btn sm primary" onclick="adjHp(5)">+5</button>
+              <button class="btn sm gold" onclick="longRest()">Rest</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="box">
+          <h4>Attacks &amp; Spellcasting <small>Up to 4 · Click to Roll</small></h4>
+          <div class="atk-grid">
+            ${attacks.map(a => `
+              <div class="atk-card" onclick="rollAtk('${escapeAttr(a.name)}','${escapeAttr(a.bonus)}','${escapeAttr(a.dice)}','${escapeAttr(a.dmgMod)}','${escapeAttr(a.dmgType)}')">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                  <strong style="font-family:Cinzel,serif;font-size:13.5px">${escapeHtml(a.name)}</strong>
+                  <span class="tag gold">${escapeHtml(a.dmgType)}</span>
+                </div>
+                <div style="font-size:12px">Hit: <strong style="color:var(--accent)">${escapeHtml(a.bonus||'—')}</strong> · Dmg: <strong style="color:var(--gold)">${escapeHtml(a.dice||'—')}${escapeHtml(a.dmgMod||'')}</strong></div>
+                <div style="font-size:10.5px;color:var(--muted);margin-top:3px">${escapeHtml(a.range||'')} ${a.notes?'· '+escapeHtml(a.notes):''}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="box">
+          <h4>Guild Ranks &amp; Reputations</h4>
+          <div class="grid-2">
+            ${(c.guildRanks||[]).map(g => `
+              <div class="trait-item">
+                <strong>${escapeHtml(g.guild)}</strong> <span class="tag gold">${escapeHtml(g.rank)}</span>
+                <p><strong>Rep:</strong> ${escapeHtml(g.rep)} · ${escapeHtml(g.perk)}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="box">
+          <h4>Identity <small>Physical Appearance</small></h4>
+          <div class="grid-6">
+            ${[['age','Age'],['height','Height'],['weight','Weight'],['eyes','Eyes'],['skin','Skin'],['hair','Hair']].map(([k,l]) => `
+              <div class="id-cell"><span>${l}</span><strong>${escapeHtml(c.appearance?.[k] || '—')}</strong></div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="box">
+          <h4>Backstory, Trinket &amp; Notes</h4>
+          <p style="font-size:12.5px;line-height:1.7;color:#d2ccd8;margin:0 0 8px">${escapeHtml(c.backstory||'')}</p>
+          ${c.trinket ? `<p style="font-size:12px;color:var(--gold);margin:0 0 8px"><strong>Trinket:</strong> ${escapeHtml(c.trinket)}</p>` : ''}
+          ${c.backgroundFeature ? `<div class="trait-item"><strong>Background Feature</strong><p>${escapeHtml(c.backgroundFeature)}</p></div>` : ''}
+          ${c.includeNotes!==false && c.notes ? `<div class="trait-item"><strong>Notes</strong><p>${escapeHtml(c.notes)}</p></div>` : ''}
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: DEDICATED TRAITS, RESISTANCES, IMMUNITIES & TALENTS -->
+      <div class="right-col-wrap">
+        <div class="box">
+          <h4>Resistances &amp; Immunities</h4>
+          <div class="prof-group">
+            <strong>Resistances</strong>
+            <div>${(c.resistances||[]).map(x=>`<span class="tag res">${escapeHtml(x)}</span>`).join('') || '<span style="color:var(--muted)">None</span>'}</div>
+          </div>
+          <div class="prof-group">
+            <strong>Immunities</strong>
+            <div>${(c.immunities||[]).map(x=>`<span class="tag imm">${escapeHtml(x)}</span>`).join('') || '<span style="color:var(--muted)">None</span>'}</div>
+          </div>
+        </div>
+
+        <div class="box">
+          <h4>Features, Talents &amp; Traits <small>High-Level List</small></h4>
+          <div class="right-scroll">
+            <div class="prof-group"><strong>Racial Traits (${race.name})</strong></div>
+            ${(race.traits||[]).map(([t,d]) => `<div class="trait-item"><strong>${escapeHtml(t)}</strong><p>${escapeHtml(d)}</p></div>`).join('')}
+
+            <div class="prof-group" style="margin-top:12px"><strong>Class Traits</strong></div>
+            ${(c.classTraits||[]).map(t => `<div class="trait-item"><strong>${escapeHtml(t.name)}</strong><p>${escapeHtml(t.desc)}</p></div>`).join('')}
+
+            <div class="prof-group" style="margin-top:12px"><strong>Race &amp; Homebrew Talents</strong></div>
+            ${(c.raceTalents||[]).map(t => `<div class="trait-item"><strong>${escapeHtml(t.name)}</strong> <span class="tag">Race Talent</span><p>${escapeHtml(t.desc)}</p></div>`).join('')}
+            ${(c.talents||[]).map(tid => {
+              const t = store.talents.find(x => x.id === tid);
+              return t ? `<div class="trait-item"><strong>${escapeHtml(t.name)}</strong> <span class="tag gold">${escapeHtml(t.source)}</span><p>${escapeHtml(t.desc)}</p></div>` : '';
+            }).join('')}
+
+            <div class="prof-group" style="margin-top:12px"><strong>Feats &amp; Extra Features</strong></div>
+            ${(c.feats||[]).length ? `<div style="margin-bottom:8px">${c.feats.map(f=>`<span class="tag ok">${escapeHtml(f)}</span>`).join('')}</div>` : ''}
+            ${c.additionalFeatures ? `<div class="trait-item"><strong>Additional Features</strong><p>${escapeHtml(c.additionalFeatures)}</p></div>` : ''}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- PAGE 2: SPELLS ---------- */
+function renderPage2(c, root) {
+  const cl = CLASS_MAP[c.classId] || CLASS_MAP.wizard;
+  const ab = getFinalAb(c), pb = pbOf(c.level), spAb = cl.spellAbility || 'CHA', spMod = modOf(ab[spAb]);
+  const allSpells = [...(c.spellsKnown||[]).map(id => SPELL_LIB[id]).filter(Boolean), ...(c.customSpells||[])];
+
+  root.innerHTML = `
+    <div class="box">
+      <h4>Spellcasting Summary &amp; Slots (1st – 9th Level)</h4>
+      <div class="vitals-grid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="vital"><span>Casting Stat</span><strong>${spAb}</strong></div>
+        <div class="vital"><span>Spell Save DC</span><strong>${8+pb+spMod}</strong></div>
+        <div class="vital"><span>Spell Attack</span><strong>${fmtMod(pb+spMod)}</strong></div>
+        <div class="vital"><span>Known Spells</span><strong>${allSpells.length}</strong></div>
+      </div>
+      <div class="slot-grid">
+        ${[1,2,3,4,5,6,7,8,9].map(lvl => {
+          const count = lvl === 1 ? 4 : lvl === 2 ? 3 : lvl === 3 ? 2 : 0;
+          return `<div class="slot-card" style="opacity:${count?1:.4}"><strong>Level ${lvl}</strong><div>${count ? Array.from({length:count},(_,i)=>`<span class="slot-pip ${c.slotsUsed[`${lvl}_${i}`]?'used':''}" onclick="toggleSlot('${lvl}_${i}')"></span>`).join('') : '<span style="font-size:10px;color:var(--muted)">—</span>'}</div></div>`;
+        }).join('')}
+      </div>
+      <div class="inline-bar" style="grid-template-columns:1.5fr 110px 1fr 2fr auto">
+        <input id="sp-name" type="text" placeholder="Type spell name & hit Enter..." onkeydown="if(event.key==='Enter')addSpell()">
+        <select id="sp-lvl"><option value="0">Cantrip</option>${[1,2,3,4,5,6,7,8,9].map(l=>`<option value="${l}">Level ${l}</option>`).join('')}</select>
+        <input id="sp-time" type="text" placeholder="1 Action · 60 ft." onkeydown="if(event.key==='Enter')addSpell()">
+        <input id="sp-desc" type="text" placeholder="Short description..." onkeydown="if(event.key==='Enter')addSpell()">
+        <button class="btn primary" onclick="addSpell()">+ Add Spell</button>
+      </div>
+    </div>
+    <div class="box">
+      <h4>Grimoire (Cantrips – 9th Level)</h4>
+      ${[0,1,2,3,4,5,6,7,8,9].map(lvl => {
+        const list = allSpells.filter(s => Number(s.level) === lvl);
+        if (!list.length) return '';
+        return `<div class="spell-level-head">${lvl===0?'Cantrips (0 Level)':`Level ${lvl} Spells`}</div>` +
+          list.map(sp => `<div class="spell-card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong style="font-family:Cinzel,serif;color:var(--accent)">${escapeHtml(sp.name)}</strong><div><span class="tag">${escapeHtml(sp.school||'Arcane')}</span> <span class="tag gold">${escapeHtml(sp.time||'1 Action')}</span></div></div><p style="font-size:12px;color:#cfc9d6;margin:6px 0 0">${escapeHtml(sp.desc||'')}</p></div>`).join('');
+      }).join('')}
+    </div>
+  `;
+}
+function addSpell() {
+  const name = document.getElementById('sp-name').value.trim(); if (!name) return;
+  getChar().customSpells.push({ name, level:Number(document.getElementById('sp-lvl').value||0), school:'Custom', time:document.getElementById('sp-time').value.trim()||'1 Action', desc:document.getElementById('sp-desc').value.trim() });
+  saveStore(); renderAll();
+}
+
+/* ---------- PAGE 3: ALLIES & SUMMONS ---------- */
+function renderPage3(c, root) {
+  const org = store.orgs.find(o => o.id === c.orgId) || store.orgs[0];
+  root.innerHTML = `
+    <div class="grid-2">
+      <div class="box">
+        <h4>Organization Affiliation <small>Image or Initials</small></h4>
+        ${org ? `
+          <div style="display:flex;gap:14px;align-items:center;margin-bottom:12px">
+            <div class="emblem-box">${org.image ? `<img src="${org.image}" alt="">` : escapeHtml(getInitials(org.name))}</div>
+            <div style="flex:1">
+              <strong style="font-family:Cinzel,serif;font-size:16px;color:#fff">${escapeHtml(org.name)}</strong>
+              <span class="tag gold">${escapeHtml(c.orgRank||'Member')}</span>
+              <p style="font-size:12px;color:var(--muted);margin:5px 0 0">${escapeHtml(org.desc||'')}</p>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <label class="btn sm gold" style="cursor:pointer">Upload Org Image <input type="file" accept="image/*" style="display:none" onchange="uploadOrgImage('${org.id}',event)"></label>
+            ${org.image ? `<button class="btn sm ghost" onclick="clearOrgImage('${org.id}')">Use Initials (${escapeHtml(getInitials(org.name))})</button>` : ''}
+          </div>
+        ` : '<p style="color:var(--muted);font-size:12px">No organization linked.</p>'}
+      </div>
+
+      <div class="box">
+        <h4>1. NPC Allies &amp; Contacts <small>Image or Initials</small></h4>
+        <div class="inline-bar" style="grid-template-columns:1.2fr 1.2fr auto;padding:10px;margin-bottom:12px">
+          <input id="npc-name" type="text" placeholder="NPC Name..." onkeydown="if(event.key==='Enter')addNpcAlly()">
+          <input id="npc-role" type="text" placeholder="Role / Notes..." onkeydown="if(event.key==='Enter')addNpcAlly()">
+          <button class="btn primary sm" onclick="addNpcAlly()">+ Add NPC</button>
+        </div>
+        ${(c.npcAllies||[]).map(n => `
+          <div class="npc-row">
+            <div class="emblem-box" style="width:46px;height:46px;font-size:14px">${n.image ? `<img src="${n.image}" alt="">` : escapeHtml(getInitials(n.name))}</div>
+            <div style="flex:1">
+              <strong style="font-size:13.5px;color:#fff">${escapeHtml(n.name)}</strong>
+              ${n.role ? `<span class="tag">${escapeHtml(n.role)}</span>` : ''}
+              ${n.notes ? `<div style="font-size:11.5px;color:var(--muted);margin-top:2px">${escapeHtml(n.notes)}</div>` : ''}
+            </div>
+            <label class="btn sm ghost" style="cursor:pointer">Img <input type="file" accept="image/*" style="display:none" onchange="uploadNpcImage('${n.id}',event)"></label>
+            ${n.image ? `<button class="btn sm ghost" onclick="clearNpcImage('${n.id}')">Init</button>` : ''}
+            <button class="btn sm danger" onclick="delNpcAlly('${n.id}')">×</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="box">
+      <h4>2. Combat Allies, Summoned Creatures &amp; Pets</h4>
+      <div class="inline-bar" style="grid-template-columns:1fr;gap:10px;margin-bottom:16px">
+        <div class="grid-3">
+          <input id="cr-name" type="text" placeholder="Creature Name (e.g. Dire Wolf)">
+          <input id="cr-img-file" type="file" accept="image/*" style="font-size:11px" onchange="readPetImg(event)">
+          <input id="cr-cr" type="text" placeholder="CR (optional)">
+        </div>
+        <div class="grid-6">
+          <input id="cr-ac" type="number" placeholder="AC" value="13">
+          <input id="cr-hp" type="number" placeholder="Max HP" value="20">
+          <input id="cr-spd" type="text" placeholder="Speed" value="40 ft.">
+          <input id="cr-init" type="text" placeholder="Init" value="+2">
+          <input id="cr-senses" type="text" placeholder="Senses">
+          <input id="cr-lang" type="text" placeholder="Languages">
+        </div>
+        <div class="grid-6">${ABILITIES.map(a=>`<input id="cr-${a}" type="number" value="10" title="${a}">`).join('')}</div>
+        <div class="grid-3">
+          <input id="cr-skills" type="text" placeholder="Skills">
+          <input id="cr-res" type="text" placeholder="Resistances">
+          <input id="cr-imm" type="text" placeholder="Immunities">
+        </div>
+        <div class="grid-2">
+          <input id="cr-traits" type="text" placeholder="Traits">
+          <input id="cr-actions" type="text" placeholder="Actions (Attack & Damage)">
+        </div>
+        <div style="text-align:right"><button class="btn primary" onclick="addCombatCreature()">+ Add Combat Ally</button></div>
+      </div>
+
+      ${(c.summons||[]).map(s => `
+        <div class="creature-card">
+          <div class="creature-top">
+            <div class="emblem-box" style="width:64px;height:64px;font-size:18px">${s.image ? `<img src="${s.image}" alt="">` : escapeHtml(getInitials(s.name))}</div>
+            <div style="flex:1">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+                <div><strong style="font-family:Cinzel,serif;font-size:17px">${escapeHtml(s.name)}</strong> ${s.cr?`<span class="tag gold">CR ${escapeHtml(s.cr)}</span>`:''}</div>
+                <div style="display:flex;gap:5px"><button class="btn sm danger" onclick="adjSumHp('${s.id}',-1)">-1</button><button class="btn sm primary" onclick="adjSumHp('${s.id}',1)">+1</button><button class="btn sm danger" onclick="delSum('${s.id}')">×</button></div>
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px">AC <b>${s.ac}</b> · HP <b style="color:var(--ok)">${s.hp}/${s.maxHp}</b> · Speed <b>${escapeHtml(s.speed)}</b> · Init <b>${escapeHtml(s.initiative||'+0')}</b></div>
+            </div>
+          </div>
+          <div class="stat-mini">${ABILITIES.map(a=>`<div><span>${a}</span><b>${s.abilities?.[a]??10}</b> (${fmtMod(modOf(s.abilities?.[a]??10))})</div>`).join('')}</div>
+          ${s.traits?`<div class="trait-item"><strong>Traits</strong><p>${escapeHtml(s.traits)}</p></div>`:''}
+          ${s.actions?`<div class="trait-item"><strong>Actions</strong><p>${escapeHtml(s.actions)}</p></div>`:''}
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function uploadOrgImage(id,e){ const f=e.target.files?.[0]; if(!f)return; const r=new FileReader(); r.onload=ev=>{const o=store.orgs.find(x=>x.id===id);if(o){o.image=ev.target.result;saveStore();renderAll();}}; r.readAsDataURL(f); }
+function clearOrgImage(id){ const o=store.orgs.find(x=>x.id===id); if(o){o.image='';saveStore();renderAll();} }
+function addNpcAlly(){ const n=document.getElementById('npc-name').value.trim(); if(!n)return; getChar().npcAllies.push({id:'npc_'+Date.now(),name:n,role:document.getElementById('npc-role').value.trim(),notes:'',image:''}); saveStore(); renderAll(); }
+function uploadNpcImage(id,e){ const f=e.target.files?.[0]; if(!f)return; const r=new FileReader(); r.onload=ev=>{const n=getChar().npcAllies.find(x=>x.id===id);if(n){n.image=ev.target.result;saveStore();renderAll();}}; r.readAsDataURL(f); }
+function clearNpcImage(id){ const n=getChar().npcAllies.find(x=>x.id===id); if(n){n.image='';saveStore();renderAll();} }
+function delNpcAlly(id){ const c=getChar(); c.npcAllies=c.npcAllies.filter(x=>x.id!==id); saveStore(); renderAll(); }
+function readPetImg(e){ const f=e.target.files?.[0]; if(!f)return; const r=new FileReader(); r.onload=ev=>{tempPetImg=ev.target.result;}; r.readAsDataURL(f); }
+function addCombatCreature(){
+  const name=document.getElementById('cr-name').value.trim(); if(!name)return;
+  const hp=Math.max(1,Number(document.getElementById('cr-hp').value||10)), abilities={};
+  ABILITIES.forEach(a=>abilities[a]=Number(document.getElementById('cr-'+a).value||10));
+  getChar().summons.push({id:'sum_'+Date.now(),name,image:tempPetImg,cr:document.getElementById('cr-cr').value.trim(),ac:Number(document.getElementById('cr-ac').value||10),hp,maxHp:hp,speed:document.getElementById('cr-spd').value.trim()||'30 ft.',initiative:document.getElementById('cr-init').value.trim()||'+0',abilities,skills:document.getElementById('cr-skills').value.trim(),resistances:document.getElementById('cr-res').value.trim(),immunities:document.getElementById('cr-imm').value.trim(),senses:document.getElementById('cr-senses').value.trim(),languages:document.getElementById('cr-lang').value.trim(),traits:document.getElementById('cr-traits').value.trim(),actions:document.getElementById('cr-actions').value.trim()});
+  tempPetImg=''; saveStore(); renderAll();
+}
+function adjSumHp(id,d){ const s=getChar().summons.find(x=>x.id===id); if(s){s.hp=Math.max(0,Math.min(s.maxHp,s.hp+d));saveStore();renderAll();} }
+function delSum(id){ const c=getChar(); c.summons=c.summons.filter(x=>x.id!==id); saveStore(); renderAll(); }
+
+/* ---------- PAGE 4: BG3 EQUIPMENT & ACCESSORIES (AMULETS, RINGS, TATTOOS) ---------- */
+function renderPage4(c, root) {
+  const bg3 = c.bg3, s = bg3.slots;
+  const conMod = modOf(getFinalAb(c).CON), maxAtt = getMaxAttunements(c), attuned = getAttunedItems(c);
+  const gMode = c.silhouetteGender || 'female';
+  const datalist = `<datalist id="inv-list">${(c.inventory||[]).map(i=>`<option value="${escapeAttr(i.name)}">`).join('')}</datalist>`;
+
+  const slot = (key, title, extra='', dis=false) => {
+    const o = s[key] || { name:'', bonus:'', attuned:false };
+    return `
+      <div class="bg3-slot ${dis?'disabled':''}">
+        <div class="bg3-slot-head">
+          <span class="bg3-slot-title">${title}</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            ${extra}
+            <label style="font-size:10px;color:var(--muted);cursor:pointer"><input type="checkbox" ${o.attuned?'checked':''} ${dis?'disabled':''} onchange="setSlot('${key}','attuned',this.checked)"> Att</label>
+          </div>
+        </div>
+        <div class="bg3-inputs">
+          <input type="text" list="inv-list" placeholder="Item..." value="${escapeAttr(o.name||'')}" ${dis?'disabled':''} onchange="setSlot('${key}','name',this.value)">
+          <input type="text" placeholder="Bonus / Effect..." value="${escapeAttr(o.bonus||'')}" ${dis?'disabled':''} onchange="setSlot('${key}','bonus',this.value)">
+        </div>
+      </div>
+    `;
+  };
+
+  root.innerHTML = `
+    ${datalist}
+    <div class="box">
+      <h4>Attunement Slots (Base 3 + CON ${fmtMod(conMod)} = ${maxAtt} Max) <small>Active AC: <strong style="color:var(--accent)">${getAc(c)}</strong></small></h4>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <span class="tag ${attuned.length>maxAtt?'':'ok'}" style="font-size:10px;padding:4px 9px">Attuned: ${attuned.length} / ${maxAtt}</span>
+        ${attuned.map(a => `<span class="tag gold">${escapeHtml(a.name)} · ${escapeHtml(a.bonus||'Attuned')}</span>`).join('')}
+      </div>
+    </div>
+
+    <div class="bg3-stage">
+      <div>
+        <div class="box">
+          <h4>Armor &amp; Outer Wear</h4>
+          ${slot('hat','Hat / Helm')}
+          ${slot('armor','Armor',`<select style="width:auto;padding:2px 5px;font-size:10px" onchange="setSlot('armor','armorType',this.value)"><option value="light" ${s.armor?.armorType==='light'?'selected':''}>Light</option><option value="medium" ${s.armor?.armorType==='medium'?'selected':''}>Med</option><option value="heavy" ${s.armor?.armorType==='heavy'?'selected':''}>Heavy</option></select>`)}
+          <div style="margin-bottom:7px;text-align:right">
+            <button class="btn sm ghost" onclick="toggleBracer()">Bracers: ${bg3.bracerSplit?'2 Separate (L/R)':'1 Matched Set'} ⇄</button>
+          </div>
+          ${bg3.bracerSplit ? slot('bracerLeft','Left Bracer') + slot('bracerRight','Right Bracer') : slot('bracers','Bracers (Set)')}
+          ${slot('boots','Boots')}
+        </div>
+        <div class="box">
+          <h4>Under-Layer Clothing</h4>
+          ${slot('tunic','Tunic / Clothes Under Armor')}
+          ${slot('socks','Socks')}
+          ${slot('undergarment','Undergarment')}
+        </div>
+      </div>
+
+      <div class="silhouette-pedestal">
+        <div class="eyebrow" style="margin-bottom:2px">Character Silhouette</div>
+        <strong style="font:500 18px Cinzel,serif;color:#fff">${escapeHtml(c.name)}</strong>
+        <div>
+          <div class="gender-toggle">
+            <button type="button" class="${gMode==='male'?'active':''}" onclick="setSilGender('male')">Male</button>
+            <button type="button" class="${gMode==='female'?'active':''}" onclick="setSilGender('female')">Female</button>
+          </div>
+        </div>
+        <div class="silhouette-aura">${getGenderSilhouetteSVG(gMode)}</div>
+        <div class="grid-2" style="gap:8px;margin-top:8px">
+          <div class="vital"><span>Armor Class</span><strong>${getAc(c)}</strong></div>
+          <div class="vital"><span>Attunements</span><strong>${attuned.length}/${maxAtt}</strong></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="box">
+          <h4>Weapons, Shield &amp; Instrument</h4>
+          ${slot('weapon','Main-Hand Weapon',`<label style="font-size:10px;color:var(--gold);cursor:pointer"><input type="checkbox" ${bg3.twoHanded?'checked':''} onchange="set2H(this.checked)"> 2H</label>`)}
+          ${slot('offhand','Off-Hand',bg3.twoHanded?'<span class="tag">2H</span>':'',bg3.twoHanded)}
+          ${slot('shield','Shield (+2 AC)',bg3.twoHanded?'<span class="tag">2H</span>':'',bg3.twoHanded)}
+          ${slot('bow','Bow / Ranged')}
+          ${slot('arrows','Arrows / Ammo Slot')}
+          ${slot('instrument','Musical Equipment')}
+        </div>
+
+        <!-- ACCESSORIES (Amulets, Rings, Spellwrought Tattoos, Charms) -->
+        <div class="box">
+          <h4>Accessories (${bg3.accessories.length}) <button class="btn sm gold" onclick="addAccessory()">+ Add Accessory</button></h4>
+          ${bg3.accessories.map((ac,i) => `
+            <div class="bg3-slot">
+              <div class="bg3-slot-head">
+                <select style="width:auto;padding:2px 6px;font-size:10px;color:var(--gold)" onchange="setAcc(${i},'type',this.value)">
+                  ${['Amulet','Ring','Spellwrought Tattoo','Charm / Relic','Cloak / Cape'].map(tp=>`<option value="${tp}" ${ac.type===tp?'selected':''}>${tp}</option>`).join('')}
+                </select>
+                <div style="display:flex;gap:6px;align-items:center">
+                  <label style="font-size:10px;color:var(--muted);cursor:pointer"><input type="checkbox" ${ac.attuned?'checked':''} onchange="setAcc(${i},'attuned',this.checked)"> Att</label>
+                  ${bg3.accessories.length > 1 ? `<button class="btn sm danger" onclick="delAcc(${i})">×</button>` : ''}
+                </div>
+              </div>
+              <div class="bg3-inputs">
+                <input type="text" list="inv-list" placeholder="Item / Tattoo name..." value="${escapeAttr(ac.name||'')}" onchange="setAcc(${i},'name',this.value)">
+                <input type="text" placeholder="Bonus / Effect..." value="${escapeAttr(ac.bonus||'')}" onchange="setAcc(${i},'bonus',this.value)">
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+function setSilGender(g){ getChar().silhouetteGender = g; saveStore(); renderAll(); }
+function setSlot(k,f,v){ const c=getChar(); c.bg3.slots[k]=c.bg3.slots[k]||{name:'',bonus:'',attuned:false}; c.bg3.slots[k][f]=v; saveStore(); renderAll(); }
+function toggleBracer(){ getChar().bg3.bracerSplit=!getChar().bg3.bracerSplit; saveStore(); renderAll(); }
+function set2H(v){ getChar().bg3.twoHanded=v; saveStore(); renderAll(); }
+function addAccessory(){ getChar().bg3.accessories.push({type:'Spellwrought Tattoo',name:'',bonus:'',acBonus:0,attuned:false}); saveStore(); renderAll(); }
+function delAcc(i){ getChar().bg3.accessories.splice(i,1); saveStore(); renderAll(); }
+function setAcc(i,k,v){ getChar().bg3.accessories[i][k]=v; saveStore(); renderAll(); }
+
+/* ---------- PAGE 5: INLINE TYPE & ADD + INLINE EDIT EXISTING ITEMS ---------- */
+function renderPage5(c, root) {
+  const inv = c.inventory||[], wOf = ct => inv.filter(i=>i.container===ct).reduce((s,i)=>s+Number(i.weight||0)*Number(i.qty||1),0);
+  const pWt=wOf('person'), bWt=wOf('bag'), hWt=wOf('holding'), items=inv.filter(i=>i.container===invCont);
+
+  root.innerHTML = `
+    <div class="box">
+      <h4>Inventory &amp; Packs <small>Carried: ${(pWt+bWt).toFixed(1)} / ${getFinalAb(c).STR*15} lbs · Holding: ${hWt.toFixed(1)}/500 lbs</small></h4>
+      <div class="inv-tabs">
+        <button class="inv-tab ${invCont==='person'?'active':''}" onclick="invCont='person';editingItemId=null;renderAll()"><strong>On Person</strong><span>${pWt.toFixed(1)} lbs</span></button>
+        <button class="inv-tab ${invCont==='bag'?'active':''}" onclick="invCont='bag';editingItemId=null;renderAll()"><strong>Adventurer's Bag</strong><span>${bWt.toFixed(1)} lbs</span></button>
+        <button class="inv-tab ${invCont==='holding'?'active':''}" onclick="invCont='holding';editingItemId=null;renderAll()"><strong>Bag of Holding</strong><span>${hWt.toFixed(1)} / 500 lbs</span></button>
+      </div>
+      <div class="inline-bar" style="grid-template-columns:2fr 1fr 70px 75px 1.4fr auto">
+        <input id="q-name" type="text" placeholder="Type item name and hit Enter..." onkeydown="if(event.key==='Enter')quickAdd()">
+        <select id="q-cat"><option>Gear</option><option>Weapon</option><option>Armor</option><option>Consumable</option><option>Magic Item</option><option>Quest</option></select>
+        <input id="q-qty" type="number" min="1" value="1">
+        <input id="q-wt" type="number" step="0.1" min="0" value="1">
+        <input id="q-notes" type="text" placeholder="Notes..." onkeydown="if(event.key==='Enter')quickAdd()">
+        <button class="btn primary" onclick="quickAdd()">+ Add Item</button>
+      </div>
+      <table class="inv-table">
+        <thead><tr><th>Item &amp; Notes</th><th>Category</th><th>Qty</th><th>Weight</th><th>Container</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${items.map(it => {
+            if (editingItemId === it.id) {
+              return `
+                <tr style="background:rgba(255,255,255,.06)">
+                  <td>
+                    <input id="ed-name" type="text" value="${escapeAttr(it.name)}" style="margin-bottom:5px">
+                    <input id="ed-notes" type="text" value="${escapeAttr(it.notes||'')}" placeholder="Notes...">
+                  </td>
+                  <td>
+                    <select id="ed-cat">${['Gear','Weapon','Armor','Consumable','Magic Item','Quest'].map(cat=>`<option ${it.category===cat?'selected':''}>${cat}</option>`).join('')}</select>
+                  </td>
+                  <td><input id="ed-qty" type="number" min="1" value="${it.qty}" style="width:62px"></td>
+                  <td><input id="ed-wt" type="number" step="0.1" min="0" value="${it.weight}" style="width:68px"></td>
+                  <td>
+                    <select id="ed-cont">
+                      <option value="person" ${it.container==='person'?'selected':''}>On Person</option>
+                      <option value="bag" ${it.container==='bag'?'selected':''}>Bag</option>
+                      <option value="holding" ${it.container==='holding'?'selected':''}>Holding</option>
+                    </select>
+                  </td>
+                  <td style="white-space:nowrap">
+                    <button class="btn sm primary" onclick="saveEditItem('${it.id}')">Save</button>
+                    <button class="btn sm ghost" onclick="editingItemId=null;renderAll()">Cancel</button>
+                  </td>
+                </tr>
+              `;
+            }
+            return `
+              <tr>
+                <td><strong>${escapeHtml(it.name)}</strong><div style="font-size:11px;color:var(--muted)">${escapeHtml(it.notes||'')}</div></td>
+                <td><span class="tag">${escapeHtml(it.category)}</span></td>
+                <td>${it.qty}</td>
+                <td>${(Number(it.weight||0)*Number(it.qty||1)).toFixed(1)} lb</td>
+                <td>
+                  <select style="width:auto;padding:4px 6px;font-size:11px" onchange="moveInv('${it.id}',this.value)">
+                    <option value="person" ${it.container==='person'?'selected':''}>On Person</option>
+                    <option value="bag" ${it.container==='bag'?'selected':''}>Bag</option>
+                    <option value="holding" ${it.container==='holding'?'selected':''}>Holding</option>
+                  </select>
+                </td>
+                <td style="white-space:nowrap">
+                  <button class="btn sm gold" onclick="editingItemId='${it.id}';renderAll()">Edit</button>
+                  <button class="btn sm danger" onclick="delInv('${it.id}')">×</button>
+                </td>
+              </tr>
+            `;
+          }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px">Empty container — type an item above!</td></tr>'}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function quickAdd(){
+  const n=document.getElementById('q-name').value.trim(); if(!n)return;
+  getChar().inventory.push({id:'i_'+Date.now(),name:n,category:document.getElementById('q-cat').value,qty:Math.max(1,Number(document.getElementById('q-qty').value||1)),weight:Math.max(0,Number(document.getElementById('q-wt').value||0)),container:invCont,notes:document.getElementById('q-notes').value.trim()});
+  saveStore(); renderAll(); showToast(`Added <strong>${escapeHtml(n)}</strong>.`);
+}
+function saveEditItem(id){
+  const it = getChar().inventory.find(x => x.id === id); if (!it) return;
+  const nm = document.getElementById('ed-name').value.trim(); if (!nm) return;
+  it.name = nm;
+  it.notes = document.getElementById('ed-notes').value.trim();
+  it.category = document.getElementById('ed-cat').value;
+  it.qty = Math.max(1, Number(document.getElementById('ed-qty').value || 1));
+  it.weight = Math.max(0, Number(document.getElementById('ed-wt').value || 0));
+  it.container = document.getElementById('ed-cont').value;
+  editingItemId = null; saveStore(); renderAll();
+  showToast(`Updated <strong>${escapeHtml(nm)}</strong>.`);
+}
+function moveInv(id,d){ const i=getChar().inventory.find(x=>x.id===id); if(i){i.container=d;saveStore();renderAll();} }
+function delInv(id){ const c=getChar(); c.inventory=c.inventory.filter(x=>x.id!==id); if(editingItemId===id)editingItemId=null; saveStore(); renderAll(); }
+
+function renderRoster() {
+  document.getElementById('roster-grid').innerHTML = store.characters.map(c => {
+    const mc = (c.multiclasses||[]).map(m => CLASS_MAP[m.classId]?.name).join(' / ');
+    return `<article class="char-card"><strong style="font-family:Cinzel,serif;font-size:19px">${escapeHtml(c.name)}</strong><div style="font-size:12px;color:var(--muted)">Lv ${c.level} ${RACE_MAP[c.raceId]?.name||''} · ${CLASS_MAP[c.classId]?.name||''}${mc?' / '+mc:''}</div><div style="display:flex;gap:8px;margin-top:6px"><button class="btn primary sm" onclick="activeId='${c.id}';setMode('sheet')">Open 5-Page Sheet</button><a class="btn gold sm" href="player-sheet-create.html?edit=${encodeURIComponent(c.id)}">Edit Build</a></div></article>`;
+  }).join('');
+}
+
+/* HP, +Temp HP & Rolls */
+function adjHp(d){ const c=getChar(),m=getMaxHp(c); c.hpCurrent=Math.max(0,Math.min(m,(c.hpCurrent??m)+d)); saveStore(); renderAll(); }
+function setTempHpVal(v){ getChar().hpTemp = Math.max(0, Number(v||0)); saveStore(); renderAll(); }
+function adjTempHp(d){ const c=getChar(); c.hpTemp = Math.max(0, Number(c.hpTemp||0) + d); saveStore(); renderAll(); }
+function longRest(){ const c=getChar(); c.hpCurrent=getMaxHp(c); c.hpTemp=0; c.slotsUsed={}; saveStore(); renderAll(); showToast('<strong>Long Rest:</strong> HP, Temp HP &amp; Spell Slots reset.'); }
+function toggleSlot(k){ const c=getChar(); c.slotsUsed[k]=!c.slotsUsed[k]; saveStore(); renderAll(); }
+function rollD20(l,m){ const d=Math.floor(Math.random()*20)+1; showToast(`<strong>${escapeHtml(l)}:</strong> d20 (${d}) ${fmtMod(m)} = <strong>${d+m}</strong>`); }
+function rollAtk(n,b,di,dm,t){ const d20=Math.floor(Math.random()*20)+1, bn=parseInt(b,10), h=isNaN(bn)?b:`${d20+bn} (d20:${d20}${fmtMod(bn)})`; let dg=0; const rx=/^(\d+)d(\d+)$/i.exec((di||'').trim()); if(rx) for(let i=0;i<Number(rx[1]);i++) dg+=Math.floor(Math.random()*Number(rx[2]))+1; dg+=parseInt(dm,10)||0; showToast(`<strong>${escapeHtml(n)}:</strong> Hit <strong>${h}</strong> · Damage <strong>${dg} ${escapeHtml(t)}</strong>`); }
+
+let tmr=null;
+function showToast(h){ const e=document.getElementById('toast'); e.innerHTML=h; e.classList.add('show'); clearTimeout(tmr); tmr=setTimeout(()=>e.classList.remove('show'),3200); }
+const escapeHtml = s => String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const escapeAttr = s => escapeHtml(s).replace(/`/g,'&#96;');
+
+loadStore();
+renderAll();
+</script>
+<script>
+/* Sync with player-sheet-create.html */
+(() => {
+  const ab = getFinalAb, hp = getMaxHp, th = applyTheme, draw = renderAll;
+  getFinalAb = c => c.derived ? { ...c.derived.finalAb } : ab(c);
+  getMaxHp = c => c.derived ? c.derived.maxHp : hp(c);
+  applyTheme = c => { th(c); const t = c.derived?.theme; if (t && t.mode === themeMode) Object.entries(t.vars).forEach(([k, v]) => v && document.documentElement.style.setProperty(k, v)); };
+  const use = c => {
+    const d = c.derived; if (!d) return;
+    Object.entries(d.classes).forEach(([id, v]) => CLASS_MAP[id] = { ...(CLASS_MAP[id] || CLASS_MAP.fighter), ...v });
+    RACE_MAP[c.raceId] = { ...(RACE_MAP[c.raceId] || RACE_MAP.human), name:d.raceName, speed:c.speeds?.walk || 30 };
+    const slots = c.bg3.slots = c.bg3.slots || {};
+    ['armor','shield'].forEach(k => {
+      const it = (c.inventory || []).find(i => i.equipped && i.armorType && (k === 'shield') === (i.armorType === 'shield'));
+      if (it) slots[k] = { ...slots[k], name:it.name, armorType:it.armorType, acBase:it.ac, attuned:!!it.attuned, fromBuild:true };
+      else if (slots[k]?.fromBuild) slots[k] = { ...slots[k], name:'', attuned:false, fromBuild:false };
+    });
+  };
+  renderAll = () => {
+    use(getChar()); draw();
+    const id = encodeURIComponent(activeId);
+    document.querySelectorAll('a[href^="player-sheet-"]').forEach(a => { const f = a.getAttribute('href').split('?')[0]; if (!f.includes('create') && !a.closest('#view-roster')) a.setAttribute('href', `${f}?${f.includes('create') ? 'edit' : 'char'}=${id}`); });
+    history.replaceState(null, '', `?char=${id}`);
+  };
+  store.characters.forEach(use); renderAll();
+  addEventListener('storage', () => location.reload());
+  addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+})();
+</script>
+</body>
+</html>

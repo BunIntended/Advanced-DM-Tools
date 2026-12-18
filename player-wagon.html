@@ -1,0 +1,2373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#17120f" />
+<title>Player's Wagon Garage — Nexus Chronicles</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Manrope:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: #17120f;
+  --ink: #f4eee3;
+  --muted: #b9aa98;
+  --gold: #e4b96f;
+  --line: rgba(226, 177, 112, .23);
+  --burgundy: #e593b0;
+  --amber: #f0bf6c;
+  --teal: #67d4c0;
+  --danger: #f07b8a;
+  --ok: #6ee7b7;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: Manrope, Arial, sans-serif; min-height: 100vh; overflow-x: hidden;
+}
+body:before {
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(164, 87, 42, .19), transparent 42%),
+    radial-gradient(ellipse at 12% 80%, rgba(100, 57, 34, .15), transparent 35%),
+    linear-gradient(180deg, #211813 0%, #17120f 65%, #100e0d 100%);
+}
+#starfield { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: .82; }
+.hidden { display: none !important; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+.cinzel { font-family: Cinzel, serif; }
+
+/* Persistent Top Navigation */
+.top-nav {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(23, 18, 15, .93); backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(226, 177, 112, .15);
+}
+.top-nav-inner {
+  height: 74px; max-width: 1380px; margin: auto; padding: 0 28px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.brand {
+  font-family: Cinzel, serif; letter-spacing: .16em; font-size: 13.5px;
+  color: #f0d8a4; text-decoration: none; font-weight: 600; cursor: pointer;
+}
+.nav-right { display: flex; align-items: center; gap: 24px; }
+.nav-btn {
+  background: none; border: none; padding: 6px 0; font-family: inherit;
+  color: #bba994; font-size: 10.5px; font-weight: 600; letter-spacing: .15em;
+  text-transform: uppercase; text-decoration: none; cursor: pointer; position: relative; transition: color .2s;
+}
+.nav-btn:hover, .nav-btn.active { color: #f2cf97; }
+.nav-btn.active:after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1.5px;
+  background: linear-gradient(90deg, transparent, #e4b96f, transparent);
+}
+
+/* ==========================================================================
+   PAGE 1: PLAYER'S WAGON GARAGE (LANDING PAGE)
+   ========================================================================== */
+#page-landing, #page-garage { position: relative; z-index: 1; }
+.hero { max-width: 1100px; margin: auto; padding: 54px 28px 30px; text-align: center; }
+.garage-mark {
+  width: 76px; height: 76px; border: 1px solid rgba(213, 139, 165, .45); border-radius: 50%;
+  margin: 0 auto 20px; display: grid; place-items: center;
+  background: radial-gradient(circle, rgba(190, 104, 135, .18), rgba(221, 123, 57, .08) 65%, transparent 75%);
+  box-shadow: 0 0 45px rgba(190, 104, 135, .14), inset 0 0 18px rgba(213, 139, 165, .12);
+}
+.garage-mark svg { width: 37px; height: 37px; stroke: #e9a9c0; fill: none; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
+.eyebrow { font-size: 10px; letter-spacing: .3em; text-transform: uppercase; color: #d58ba5; margin-bottom: 12px; font-weight: 600; }
+.hero h1 { font: 500 clamp(34px, 5.8vw, 60px) Cinzel, serif; letter-spacing: .08em; margin: 0; color: #f6eee1; }
+.hero .tagline { font: 400 13px Cinzel, serif; letter-spacing: .23em; color: #e4b978; text-transform: uppercase; margin: 14px 0 0; }
+.intro { max-width: 650px; margin: 18px auto 0; color: #bcae9e; font-size: 13px; line-height: 1.85; }
+.fire-divider {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  margin: 24px auto 0; color: #d79a5c; font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+}
+.fire-divider:before, .fire-divider:after { content: ""; width: 65px; height: 1px; background: linear-gradient(90deg, transparent, rgba(224, 169, 105, .6)); }
+.fire-divider:after { transform: scaleX(-1); }
+
+.hub-wrap { max-width: 1140px; margin: auto; padding: 20px 28px 64px; }
+.section-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+.section-head h2 { font: 500 24px Cinzel, serif; margin: 0; letter-spacing: .05em; }
+.section-head p { font-size: 11.5px; color: #a99987; margin: 0; line-height: 1.7; text-align: right; max-width: 380px; }
+
+.options-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 34px; }
+.option-card {
+  min-height: 245px; position: relative; padding: 24px 22px 20px; overflow: hidden; color: inherit;
+  border: 1px solid var(--card-border); background: var(--card-bg);
+  display: flex; flex-direction: column; transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+  cursor: pointer; text-align: left;
+}
+.option-card:before {
+  content: ""; position: absolute; width: 180px; height: 180px; border: 1px solid var(--card-line);
+  border-radius: 50%; right: -78px; top: -80px;
+  box-shadow: 0 0 0 16px var(--card-soft), 0 0 0 34px var(--card-glow); pointer-events: none;
+}
+.option-card:hover { transform: translateY(-4px); border-color: var(--card-accent); box-shadow: 0 14px 36px rgba(0,0,0,.32), 0 0 26px var(--card-glow); }
+.option-card.is-selected { border-width: 2px; border-color: var(--card-accent); }
+.option-card.player-garage { --card-accent:#e593b0; --card-soft:rgba(190,104,135,.14); --card-line:rgba(213,139,165,.44); --card-glow:rgba(168,68,104,.18); --card-border:rgba(213,139,165,.32); --card-bg:linear-gradient(145deg,rgba(72,32,50,.96),rgba(32,22,30,.99)); }
+.option-card.campaign-fleet { --card-accent:#f0bf6c; --card-soft:rgba(228,185,111,.13); --card-line:rgba(228,185,111,.42); --card-glow:rgba(212,148,58,.16); --card-border:rgba(228,185,111,.30); --card-bg:linear-gradient(145deg,rgba(74,51,28,.96),rgba(34,26,20,.99)); }
+.option-card.quick-ref { --card-accent:#67d4c0; --card-soft:rgba(103,212,192,.12); --card-line:rgba(103,212,192,.40); --card-glow:rgba(66,173,155,.16); --card-border:rgba(103,212,192,.28); --card-bg:linear-gradient(145deg,rgba(25,58,56,.96),rgba(20,31,33,.99)); }
+.card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.icon-wrap { width: 46px; height: 46px; border: 1px solid var(--card-line); background: var(--card-soft); display: grid; place-items: center; color: var(--card-accent); }
+.icon-wrap svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+.badge-tag { font: 600 9.5px Cinzel, serif; color: var(--card-accent); letter-spacing: .16em; text-transform: uppercase; padding: 4px 8px; border: 1px solid var(--card-line); background: rgba(16,14,13,.45); }
+.option-card h3 { font: 600 18px Cinzel, serif; margin: 0 0 8px; color: #f7efe2; }
+.option-card p { font-size: 11.5px; line-height: 1.75; color: #c2b4a3; margin: 0 0 18px; }
+.card-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--card-line); padding-top: 12px; }
+.card-foot span:first-child { font-size: 9.5px; letter-spacing: .17em; text-transform: uppercase; color: var(--card-accent); font-weight: 600; }
+.arrow { font-size: 17px; color: var(--card-accent); transition: transform .2s ease; }
+.option-card:hover .arrow { transform: translateX(4px); }
+
+.workspace-panel {
+  display: none; border: 1px solid var(--ws-line, rgba(240,191,108,.35));
+  background: var(--ws-bg, linear-gradient(145deg, rgba(48,35,21,.96), rgba(22,17,13,.99)));
+  padding: 28px; box-shadow: 0 18px 45px rgba(0,0,0,.35);
+}
+.workspace-panel.active { display: block; animation: fadeIn .22s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.ws-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--ws-line); padding-bottom: 16px; margin-bottom: 22px; }
+.ws-title { font: 600 21px Cinzel, serif; color: var(--ws-accent); margin: 0; letter-spacing: .05em; }
+.ws-sub { font-size: 11.5px; color: #bfb09e; margin: 4px 0 0; }
+
+.btn {
+  font-family: Manrope, sans-serif; font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+  padding: 8px 13px; border: 1px solid var(--ws-line, rgba(226,177,112,.35));
+  background: rgba(18,14,13,.75); color: var(--ws-accent, #f0bf6c); cursor: pointer; transition: background .2s, filter .15s;
+}
+.btn:hover { background: rgba(255,255,255,.08); }
+.btn.primary { background: var(--ws-accent, #e593b0); color: #17120f; border-color: var(--ws-accent, #e593b0); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.danger { color: var(--danger); border-color: rgba(240,123,138,.4); }
+.btn.sm { padding: 5px 9px; font-size: 9.5px; }
+.btn.active-tool { background: #e593b0; color: #17120f; border-color: #e593b0; }
+
+.fleet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+.fleet-card { border: 1px solid rgba(240,191,108,.28); background: rgba(22,17,13,.85); padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.fleet-card.active-rig { border-color: #e593b0; box-shadow: 0 0 22px rgba(229,147,176,.16); }
+.fleet-card h4 { font: 600 16px Cinzel, serif; color: #f7efe2; margin: 0; }
+.fleet-meta { font-size: 10px; color: #f0bf6c; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+.fleet-detail { font-size: 11.5px; color: #c8b8a6; line-height: 1.65; }
+.fleet-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 10px; border-top: 1px solid rgba(240,191,108,.16); }
+
+.ref-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.ref-tab { padding: 8px 13px; font-size: 10px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; border: 1px solid rgba(103,212,192,.3); background: rgba(16,24,25,.75); color: #9ce3d6; cursor: pointer; }
+.ref-tab.active { background: #67d4c0; color: #11191a; border-color: #67d4c0; }
+.ref-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.ref-card { border: 1px solid rgba(103,212,192,.22); background: rgba(15,22,23,.8); padding: 16px; }
+.ref-card h5 { font: 600 13px Cinzel, serif; color: #f0bf6c; margin: 0 0 8px; text-transform: uppercase; }
+.ref-card ul { margin: 0; padding-left: 16px; font-size: 11.5px; line-height: 1.75; color: #c6d8d4; }
+
+.camp-note { max-width: 1084px; margin: 0 auto 60px; padding: 20px 24px; border: 1px solid rgba(213,139,165,.24); background: linear-gradient(90deg, rgba(68,32,48,.28), rgba(41,30,23,.32)); display: flex; align-items: center; gap: 16px; }
+.note-icon { color: #e593b0; font-size: 20px; }
+.camp-note p { margin: 0; color: #b7a795; font-size: 11.5px; line-height: 1.8; }
+.camp-note strong { color: #f0b6ca; }
+footer { border-top: 1px solid rgba(226,177,112,.12); padding: 24px; text-align: center; color: #867565; font-size: 9px; letter-spacing: .14em; }
+footer strong { font: 500 10px Cinzel, serif; color: #c49b6b; }
+
+/* ==========================================================================
+   PAGE 2: PLAYER'S GARAGE (8-SECTION BUILDER)
+   ========================================================================== */
+.garage-wrap { max-width: 1380px; margin: auto; padding: 22px 28px 64px; }
+.garage-top-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 18px 20px; margin-bottom: 16px;
+  border: 1px solid rgba(213,139,165,.35);
+  background: linear-gradient(145deg, rgba(52,26,38,.96), rgba(24,17,21,.98));
+}
+.garage-title-block h2 { font: 600 22px Cinzel, serif; margin: 2px 0 0; color: #f7efe2; }
+.garage-title-block .sub { font-size: 11px; color: #e593b0; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+.save-load-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.save-load-bar select { padding: 8px 10px; background: #140f0e; color: var(--ink); border: 1px solid rgba(226,177,112,.35); font-size: 11.5px; font-family: inherit; max-width: 220px; }
+
+.telemetry-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-bottom: 16px; }
+.tel-box { background: rgba(20,15,14,.88); border: 1px solid rgba(226,177,112,.22); padding: 10px 8px; text-align: center; }
+.tel-lbl { font: 600 9px Cinzel, serif; text-transform: uppercase; letter-spacing: .1em; color: #e4b96f; }
+.tel-val { font: 700 13.5px 'JetBrains Mono', monospace; color: #f7efe2; margin-top: 3px; }
+.tel-val.warn { color: var(--danger); }
+
+.warning-banner {
+  background: rgba(112, 24, 48, .9); border: 1px solid rgba(240, 191, 108, .55);
+  padding: 11px 15px; margin-bottom: 16px; font-size: 11.5px; color: #fde8be; line-height: 1.6;
+}
+
+.garage-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 18px; }
+.g-tab {
+  padding: 11px 12px; text-align: left; cursor: pointer;
+  background: rgba(24,18,16,.9); border: 1px solid rgba(226,177,112,.22);
+  color: #cbb9a3; font: 600 11px Cinzel, serif; letter-spacing: .04em;
+  transition: background .18s, border-color .18s, color .18s;
+}
+.g-tab:hover { background: rgba(65,31,47,.55); color: #f4eee3; }
+.g-tab.active { background: linear-gradient(145deg, rgba(96,40,63,.95), rgba(45,23,33,.98)); border-color: #e593b0; color: #f7d6e2; }
+
+.builder-grid { display: grid; grid-template-columns: 1.48fr .72fr; gap: 20px; align-items: start; }
+.section-card {
+  border: 1px solid rgba(213,139,165,.3);
+  background: linear-gradient(145deg, rgba(36,23,29,.96), rgba(20,15,18,.99)); padding: 22px;
+}
+.section-card h3 { font: 600 17px Cinzel, serif; color: #e593b0; margin: 0 0 4px; letter-spacing: .05em; }
+.section-card .sec-desc { font-size: 11.5px; color: #b9aa98; margin: 0 0 16px; line-height: 1.6; }
+
+.sub-box { border: 1px solid rgba(226,177,112,.2); background: rgba(16,12,12,.68); padding: 14px; margin-bottom: 14px; }
+.sub-box h4 { font: 600 12px Cinzel, serif; color: #e4b96f; margin: 0 0 10px; letter-spacing: .08em; text-transform: uppercase; }
+
+.form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.form-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.form-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+.field label { display: block; font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: #cbb9a3; margin-bottom: 5px; }
+.field input, .field select, .field textarea {
+  width: 100%; padding: 8px 10px; background: #130e0d;
+  border: 1px solid rgba(226,177,112,.26); color: var(--ink); font-family: inherit; font-size: 12px;
+}
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: #e593b0; }
+
+.model-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+.model-card { padding: 12px; border: 1px solid rgba(226,177,112,.22); background: #140f0e; cursor: pointer; }
+.model-card.active { border-color: #e593b0; background: rgba(74,31,49,.55); }
+.model-card .m-name { font: 600 13px Cinzel, serif; color: #f4eee3; }
+.model-card .m-tag { font-size: 10.5px; color: #b9aa98; margin: 4px 0 6px; line-height: 1.45; }
+.model-card .m-stat { font: 600 10px 'JetBrains Mono', monospace; color: #e4b96f; }
+
+.draught-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+.draught-card {
+  padding: 11px 12px; border: 1px solid rgba(226,177,112,.24); background: #140f0e;
+  cursor: pointer; text-align: left; transition: border-color .2s, background .2s;
+}
+.draught-card:hover:not(.locked) { border-color: #e4b96f; }
+.draught-card.active { border-color: #e593b0; background: rgba(74,31,49,.55); }
+.draught-card.locked {
+  opacity: .42; cursor: not-allowed; pointer-events: none;
+  border-color: rgba(240,123,138,.25); background: #120c0c;
+}
+.draught-card .d-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 12px; color: #f6eee1; }
+.draught-card .d-meta { font: 600 10px 'JetBrains Mono', monospace; color: #e4b96f; margin-top: 3px; }
+.draught-card .d-desc { font-size: 10.5px; color: #b9aa98; margin-top: 4px; line-height: 1.45; }
+
+.pros-cons-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; font-size: 11px; line-height: 1.6; }
+.pro-box { background: rgba(16, 42, 34, .55); border: 1px solid rgba(110, 231, 183, .3); padding: 10px; color: #d4f3e7; }
+.con-box { background: rgba(58, 36, 18, .55); border: 1px solid rgba(240, 191, 108, .35); padding: 10px; color: #f5dfb2; }
+
+.catalog-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; max-height: 460px; overflow-y: auto; padding-right: 4px; }
+.item-card { border: 1px solid rgba(226,177,112,.2); background: #140f0e; padding: 11px; display: flex; flex-direction: column; gap: 5px; }
+.item-card.incompat { border-color: rgba(240, 123, 138, .45); background: rgba(48, 18, 26, .6); }
+.item-card .i-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 12px; color: #f6eee1; }
+.item-card .i-meta { font: 600 10px 'JetBrains Mono', monospace; color: #e4b96f; }
+.item-card .i-desc { font-size: 11px; color: #b9aa98; line-height: 1.45; margin-bottom: 6px; }
+
+.installed-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 11px; border: 1px solid rgba(213,139,165,.25);
+  background: rgba(24,16,20,.85); margin-bottom: 7px; font-size: 11.5px;
+}
+.installed-row.incompat-row { border-color: rgba(240,123,138,.6); background: rgba(66, 20, 32, .75); }
+
+.filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+.filter-bar input, .filter-bar select {
+  padding: 7px 10px; background: #130e0d; border: 1px solid rgba(226,177,112,.25); color: var(--ink); font-size: 11.5px; font-family: inherit;
+}
+.toggle-label {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #f4c6d5;
+  padding: 6px 10px; border: 1px solid rgba(229,147,176,.35); background: rgba(65, 28, 42, .45); cursor: pointer;
+}
+
+.pill-badge {
+  display: inline-block; padding: 2px 7px; font: 600 9.5px 'JetBrains Mono', monospace;
+  border: 1px solid rgba(226,177,112,.3); background: rgba(20,14,13,.8); color: #f0d8a4;
+}
+.pill-badge.ok { border-color: rgba(110,231,183,.45); color: var(--ok); }
+.pill-badge.rose { border-color: rgba(229,147,176,.45); color: #f4c6d5; background: rgba(74,31,49,.5); }
+.pill-badge.warn { border-color: rgba(240,123,138,.55); color: #ffb4be; background: rgba(96,20,34,.7); }
+
+.crew-edit-card { border: 1px solid rgba(226,177,112,.22); background: rgba(20,15,15,.85); padding: 10px; margin-bottom: 8px; }
+.role-bonus-tip { margin-top: 6px; padding: 5px 8px; background: rgba(74, 31, 49, .35); border-left: 2px solid #e593b0; font-size: 10.5px; color: #f0d8a4; }
+
+/* 4-Deck Blueprint Layout (Clean 12x12 Max + Edge-Accurate Doors/Windows) */
+.tool-palette { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.blueprint-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.blueprint-box {
+  background: #f6efe0; color: #241c14; border: 2px solid #3b2f23;
+  padding: 14px 12px; text-align: center; overflow-x: auto; position: relative;
+}
+.blueprint-box h5 { font: 700 11px Cinzel, serif; text-transform: uppercase; margin: 0 0 4px; color: #5b222a; }
+.blueprint-meta { font: 600 9.5px 'JetBrains Mono', monospace; color: #5b4d3e; margin-bottom: 10px; }
+
+.grid-board { display: inline-grid; gap: 0; background: transparent; position: relative; }
+.grid-cell {
+  width: 28px; height: 28px; background: #fbf6eb; color: #241c14;
+  border: 1px solid #3b2f23; margin: -0.5px;
+  display: grid; place-items: center; font: 700 8.5px 'JetBrains Mono', monospace;
+  cursor: pointer; user-select: none; position: relative;
+}
+.grid-cell.empty-void { background: transparent; border: none; pointer-events: none; }
+.grid-cell.core-mark { background: #fbf6eb; box-shadow: inset 0 0 0 1px rgba(139, 38, 29, .22); }
+.grid-cell.extra { background: #f3e0e8; }
+.grid-cell.frontier {
+  background: rgba(114, 24, 52, .05); color: #8b261d;
+  border: 1px dashed rgba(139, 38, 29, .45); font-size: 12px; font-weight: 700;
+}
+.grid-cell.frontier:hover { background: rgba(114, 24, 52, .16); }
+.grid-cell.roof-cell { background: #efe5d0; }
+.grid-cell.second-story { background: rgba(139, 38, 29, .22); box-shadow: inset 0 0 0 1.5px #8b261d; }
+.grid-cell.base-cell { background: #dfd0b4; }
+.grid-cell.base-extra { background: #ead4de; }
+
+.station-dot { width: 18px; height: 18px; border-radius: 50%; background: #8b261d; color: #fff; display: grid; place-items: center; font-size: 9px; font-weight: 700; z-index: 2; }
+.hatch-box { width: 18px; height: 18px; background: #fff; border: 1.5px solid #241c14; display: grid; place-items: center; font-size: 8px; font-weight: 700; z-index: 2; }
+.svc-box { width: 18px; height: 18px; background: #3b2f23; color: #f6efe0; display: grid; place-items: center; font-size: 8px; font-weight: 700; z-index: 2; }
+
+/* Edge-Accurate Door & Window Markers */
+.edge-mark { position: absolute; z-index: 4; pointer-events: none; }
+.edge-mark.door { background: #8b261d; }
+.edge-mark.window { background: #ffffff; border: 1.5px solid #235863; }
+.edge-mark.e-left { left: -2px; top: 4px; bottom: 4px; width: 4.5px; }
+.edge-mark.e-right { right: -2px; top: 4px; bottom: 4px; width: 4.5px; }
+.edge-mark.e-top { top: -2px; left: 4px; right: 4px; height: 4.5px; }
+.edge-mark.e-bottom { bottom: -2px; left: 4px; right: 4px; height: 4.5px; }
+
+.lit-bright { box-shadow: inset 0 0 12px rgba(245, 178, 52, .52), 0 0 6px rgba(245, 178, 52, .28); }
+.lit-dim { box-shadow: inset 0 0 10px rgba(245, 178, 52, .22); }
+
+.ext-shell { display: inline-flex; align-items: stretch; gap: 4px; }
+.side-addon {
+  width: 18px; writing-mode: vertical-rl; text-orientation: mixed;
+  font: 700 8px Cinzel, serif; display: flex; align-items: center; justify-content: center;
+  border: 1px dashed #7c5812; background: rgba(184, 134, 11, .22); color: #5c3d06;
+}
+.side-addon.cafe { border-color: #8b261d; background: rgba(139, 38, 29, .2); color: #8b261d; }
+.side-addon.board { width: 10px; border: 1px solid #2b2118; background: #b8860b; color: #fff; font-size: 6.5px; }
+.side-addon.overhang { width: 10px; border: 1px dashed #235863; background: rgba(35, 88, 99, .14); color: #235863; font-size: 6.5px; }
+
+/* Right Column: Live Summary Sheet */
+.summary-sheet {
+  position: sticky; top: 92px; border: 1px solid rgba(213,139,165,.38);
+  background: linear-gradient(160deg, rgba(35,22,30,.96), rgba(18,13,16,.99)); padding: 20px;
+}
+.summary-sheet h3 { font: 600 18px Cinzel, serif; color: #f7efe2; margin: 0; }
+.summary-sheet .s-sub { font-size: 10.5px; color: #e593b0; text-transform: uppercase; letter-spacing: .14em; margin: 3px 0 14px; }
+.hp-track { height: 10px; background: rgba(255,255,255,.08); border: 1px solid rgba(213,139,165,.28); overflow: hidden; margin: 6px 0 8px; }
+.hp-fill { height: 100%; background: linear-gradient(90deg, #b84a72, #e593b0); transition: width .25s ease; }
+.hp-controls { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 8px; }
+.hp-custom-input {
+  width: 56px; padding: 4px 6px; background: #130e0d; border: 1px solid rgba(226,177,112,.35);
+  color: #f4eee3; font: 700 11px 'JetBrains Mono', monospace; text-align: center;
+}
+.summary-list { font-size: 11.5px; color: #cfc0ae; line-height: 1.65; border-top: 1px solid rgba(213,139,165,.2); padding-top: 12px; margin-top: 12px; }
+.summary-list div { margin-bottom: 6px; }
+.summary-list strong { color: #f0b6ca; }
+
+/* ==========================================================================
+   PREVIEW SHEETS MODAL (DELVER'S GUIDE 2-PAGE RECREATION)
+   ========================================================================== */
+.sheet-modal-backdrop {
+  position: fixed; inset: 0; z-index: 80; background: rgba(8, 6, 6, .92);
+  overflow-y: auto; padding: 24px 16px 60px;
+}
+.sheet-modal-bar {
+  max-width: 210mm; margin: 0 auto 16px; display: flex; justify-content: space-between;
+  align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.dg-page {
+  width: 210mm; min-height: 297mm; margin: 0 auto 24px; padding: 9mm 10mm;
+  background-color: #f6efe0;
+  background-image: linear-gradient(to right, rgba(43,33,24,.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(43,33,24,.03) 1px, transparent 1px);
+  background-size: 14px 14px;
+  border: 2px solid #3b2f23; color: #241c14;
+  box-shadow: 0 20px 60px rgba(0,0,0,.75);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.dg-box { border: 1.5px solid #3b2f23; background: rgba(255, 252, 246, .88); border-radius: 3px; }
+.dg-bar {
+  background: #3b2f23; color: #f6efe0; font: 700 9.5px Cinzel, serif;
+  letter-spacing: .08em; text-transform: uppercase; padding: 3px 7px;
+  display: flex; justify-content: space-between;
+}
+.dg-subbar {
+  background: #dfd0b4; color: #241c14; font: 700 8.5px Cinzel, serif;
+  letter-spacing: .06em; text-transform: uppercase; padding: 2px 6px;
+  border-bottom: 1px solid #3b2f23;
+}
+.dg-lbl { font: 700 7.5px Cinzel, serif; text-transform: uppercase; color: #5b4d3e; letter-spacing: .06em; }
+.dg-val { font: 700 13px Cinzel, serif; color: #241c14; }
+.dg-table { width: 100%; border-collapse: collapse; font-size: 8.5px; }
+.dg-table th { background: #e6d8bc; border-bottom: 1px solid #3b2f23; font: 700 7.5px Cinzel, serif; text-transform: uppercase; padding: 3px 5px; text-align: left; }
+.dg-table td { border-bottom: 1px solid #cbbba0; padding: 3px 5px; vertical-align: top; }
+.dg-ruled { background-image: repeating-linear-gradient(to bottom, transparent, transparent 14px, rgba(59,47,35,.22) 15px); }
+
+/* Modal & Toast */
+.modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.78); display: grid; place-items: center; padding: 16px; }
+.modal-box { width: 100%; max-width: 560px; background: #1d1514; border: 1px solid rgba(226,177,112,.45); padding: 20px; }
+.modal-box textarea { width: 100%; height: 210px; background: #110d0c; color: #f4eee3; border: 1px solid rgba(226,177,112,.25); padding: 10px; font: 11.5px 'JetBrains Mono', monospace; margin: 12px 0; }
+.toast {
+  position: fixed; bottom: 20px; left: 20px; z-index: 95; padding: 10px 16px;
+  background: #1b1316; border: 1px solid #e4b96f; color: #f3d89e;
+  font: 600 11.5px Cinzel, serif; letter-spacing: .06em;
+  opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity .2s, transform .2s;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 1024px) {
+  .builder-grid, .blueprint-pair, .pros-cons-grid, .draught-grid { grid-template-columns: 1fr; }
+  .summary-sheet { position: static; }
+  .telemetry-strip { grid-template-columns: repeat(4, 1fr); }
+  .garage-tabs { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 860px) {
+  .options-grid, .ref-cols, .model-grid, .catalog-grid { grid-template-columns: 1fr; }
+  .section-head { display: block; }
+  .section-head p { text-align: left; margin-top: 8px; }
+}
+@media (max-width: 600px) {
+  .form-grid, .form-grid.cols-3, .form-grid.cols-4 { grid-template-columns: 1fr; }
+  .top-nav-inner { height: 64px; padding: 0 16px; }
+  .garage-wrap, .hub-wrap { padding: 16px 16px 48px; }
+}
+
+@media print {
+  @page { size: A4 portrait; margin: 4mm; }
+  body { background: #fff !important; }
+  .top-nav, #page-landing, #page-garage, #starfield, .sheet-modal-bar, #json-modal, #toast { display: none !important; }
+  .sheet-modal-backdrop { position: static !important; background: transparent !important; padding: 0 !important; overflow: visible !important; }
+  .dg-page { width: 100% !important; min-height: 284mm !important; box-shadow: none !important; margin: 0 !important; page-break-after: always; }
+  .dg-page:last-child { page-break-after: auto; }
+}
+
+/* === NEXUS CHRONICLES UNIFIED TOP-NAV & CONTINUITY OVERRIDE === */
+nav.top-nav, header.top-nav {
+  min-height: 76px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+nav.top-nav .top-nav-inner {
+  height: 76px !important;
+}
+.brand, .nav-brand {
+  font-family: 'Cinzel', Georgia, serif !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.16em !important;
+  color: #f0d8a4 !important;
+  text-decoration: none !important;
+  text-transform: uppercase !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+.brand:hover, .nav-brand:hover {
+  color: #fff3d6 !important;
+}
+.nav-brand-dot {
+  display: none !important;
+}
+header.top-nav .nav-link,
+nav.top-nav .nav-btn,
+nav .nav-right a,
+nav .nav-links a {
+  font-family: 'Manrope', system-ui, sans-serif !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+}
+/* === NEXUS CHRONICLES COMING-SOON TOAST === */
+#nc-coming-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translate(-50%, 18px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 13px 18px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(217, 185, 120, 0.42);
+  background: rgba(18, 22, 34, 0.94);
+  color: #f2eee4;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+#nc-coming-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+#nc-coming-toast strong {
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 600;
+  color: #f0d8a4;
+  letter-spacing: 0.04em;
+}
+
+
+/* === SUB-PAGE STICKY DARKENED TOP-NAV === */
+nav.top-nav, header.top-nav {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 50 !important;
+  background: rgba(16, 13, 12, 0.90) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border-bottom: 1px solid rgba(226, 177, 112, 0.16) !important;
+  transition: background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease !important;
+}
+nav.top-nav.is-scrolled, header.top-nav.is-scrolled {
+  background: rgba(11, 9, 8, 0.97) !important;
+  border-bottom-color: rgba(226, 177, 112, 0.28) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55) !important;
+}
+
+</style>
+</head>
+<body>
+<canvas id="starfield" aria-hidden="true"></canvas>
+
+<!-- PERSISTENT TOP NAVIGATION -->
+<nav class="top-nav">
+  <div class="top-nav-inner">
+    <a class="brand" href="index.html">NEXUS CHRONICLES</a>
+    <div class="nav-right">
+      <a class="nav-btn" href="player-campfire.html">Player's Campfire</a>
+      <button type="button" id="nav-landing" class="nav-btn active" onclick="navigateTo('landing')">Wagon Garage</button>
+    </div>
+  </div>
+</nav>
+
+<!-- =========================================================================
+     PAGE 1: PLAYER'S WAGON GARAGE (LANDING PAGE)
+     ========================================================================= -->
+<div id="page-landing">
+  <section class="hero">
+    <div class="garage-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <path d="M3 13V8a2 2 0 0 1 2-2h9l4 4v3" />
+        <path d="M2 13h19v3.5H2z" />
+        <path d="M14 6v4h4M6 10h4" />
+        <circle cx="6.5" cy="17.5" r="2.5" />
+        <circle cx="17.5" cy="17.5" r="2.5" />
+        <path d="M6.5 15v5M4 17.5h5M17.5 15v5M15 17.5h5" />
+      </svg>
+    </div>
+    <div class="eyebrow">Wagon Garage &amp; Royal Outfitters</div>
+    <h1>PLAYER'S WAGON GARAGE</h1>
+    <div class="tagline">Your travelling home... until... along the way.</div>
+    <p class="intro">Tune your chassis, outfit your cabin with arcane comforts, inspect your active party fleet, or consult the wainwright's field manual—all in one working carriage bay.</p>
+    <div class="fire-divider">Tune your chassis in regal comfort</div>
+  </section>
+
+  <section class="hub-wrap">
+    <div class="section-head">
+      <h2>Select Your Station</h2>
+      <p>Click <strong>Player's Garage</strong> to open the dedicated 8-section wagon builder, or manage your saved fleet and quick rules below.</p>
+    </div>
+
+    <div class="options-grid">
+      <button type="button" class="option-card player-garage" onclick="navigateTo('garage')">
+        <div class="card-top">
+          <div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></svg></div>
+          <span class="badge-tag">Bay 01 · Customizer</span>
+        </div>
+        <h3>PLAYER'S GARAGE</h3>
+        <p>Open the dedicated 8-section Wagon Builder: Identity &amp; Tuning, Crew &amp; Roles, Components, Fittings, Custom Attachments, Furnishings, 12&times;12 Layout &amp; Blueprint, and Cargo &amp; Haul.</p>
+        <div class="card-foot"><span>Enter Player's Garage</span><span class="arrow">&rarr;</span></div>
+      </button>
+
+      <button type="button" class="option-card campaign-fleet is-selected" id="card-fleet" onclick="switchLandingBay('fleet')">
+        <div class="card-top">
+          <div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" /><line x1="4" y1="22" x2="4" y2="15" /></svg></div>
+          <span class="badge-tag" id="fleet-count-tag">Bay 02 · Roster</span>
+        </div>
+        <h3>CAMPAIGN FLEET</h3>
+        <p>Load any existing created wagon into Player's Garage, delete old wagons, create new rigs, or import/export builds via JSON.</p>
+        <div class="card-foot"><span>View Saved Wagons</span><span class="arrow">&rarr;</span></div>
+      </button>
+
+      <button type="button" class="option-card quick-ref" id="card-reference" onclick="switchLandingBay('reference')">
+        <div class="card-top">
+          <div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></svg></div>
+          <span class="badge-tag">Bay 03 · Field Guide</span>
+        </div>
+        <h3>QUICK REFERENCE</h3>
+        <p>Fast table lookup for Delver Wagon combat, Wainwright Patch dice, breakdowns, mobile encounters, rallies, and horde rules.</p>
+        <div class="card-foot"><span>Open Quick Reference</span><span class="arrow">&rarr;</span></div>
+      </button>
+    </div>
+
+    <div class="workspace-panel active" id="panel-fleet" style="--ws-accent:#f0bf6c;--ws-line:rgba(240,191,108,.35);--ws-bg:linear-gradient(145deg,rgba(48,35,21,.96),rgba(22,17,13,.99));">
+      <div class="ws-head">
+        <div>
+          <h3 class="ws-title">Campaign Fleet &middot; Saved Wagons</h3>
+          <p class="ws-sub">Load any existing created wagon into Player's Garage, or delete wagons you no longer need.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn primary" onclick="createNewWagon(true)">+ New Blank Wagon</button>
+          <button type="button" class="btn" onclick="openJsonModal()">JSON Import / Export</button>
+        </div>
+      </div>
+      <div class="fleet-grid" id="fleet-container"></div>
+    </div>
+
+    <div class="workspace-panel" id="panel-reference" style="--ws-accent:#67d4c0;--ws-line:rgba(103,212,192,.35);--ws-bg:linear-gradient(145deg,rgba(22,45,44,.96),rgba(17,24,25,.99));">
+      <div class="ws-head">
+        <div>
+          <h3 class="ws-title">Quick Reference &middot; Delver Wagon Field Guide</h3>
+          <p class="ws-sub">Condensed rules for combat, patching, mobile encounters, rallies, and hordes.</p>
+        </div>
+        <div class="ref-tabs" id="ref-tabs">
+          <button type="button" class="ref-tab active" data-ref="combat" onclick="renderReference('combat')">Combat &amp; Repairs</button>
+          <button type="button" class="ref-tab" data-ref="mobile" onclick="renderReference('mobile')">Mobile &amp; Rallies</button>
+          <button type="button" class="ref-tab" data-ref="hordes" onclick="renderReference('hordes')">Hordes &amp; Targets</button>
+        </div>
+      </div>
+      <div class="ref-cols" id="ref-content"></div>
+    </div>
+  </section>
+
+  <aside class="camp-note">
+    <div class="note-icon">&#10022;</div>
+    <p><strong>Word from the Royal Wainwright</strong><br>A wagon is only as reliable as the crew who tends its axles. Keep your maintenance kit stocked, secure your rooftop mounts before a sprint, and unhitch draughts before resting.</p>
+  </aside>
+
+  <footer>
+    <strong>NEXUS CHRONICLES</strong> &nbsp;&middot;&nbsp; PLAYER'S WAGON GARAGE &nbsp;&middot;&nbsp; Tune your chassis in regal comfort.
+  </footer>
+</div>
+
+<!-- =========================================================================
+     PAGE 2: PLAYER'S GARAGE (8-SECTION BUILDER)
+     ========================================================================= -->
+<div id="page-garage" class="hidden">
+  <div class="garage-wrap">
+    <div class="garage-top-bar">
+      <div class="garage-title-block">
+        <div class="sub" id="g-header-meta">Level 3 Rocksteady &middot; Hitched</div>
+        <h2 id="g-header-name">The Crimson Sovereign</h2>
+      </div>
+      <div class="save-load-bar">
+        <select id="load-wagon-select" onchange="loadWagonById(this.value)" title="Load Existing Created Wagon"></select>
+        <button type="button" class="btn primary" style="--ws-accent:#e593b0;" onclick="saveActiveWagon()">Save Wagon</button>
+        <button type="button" class="btn" style="--ws-accent:#f0bf6c;" onclick="saveWagonAsCopy()">Save Copy</button>
+        <button type="button" class="btn danger" id="btn-delete-active" onclick="deleteActiveWagon()">Delete Wagon</button>
+        <button type="button" class="btn" style="--ws-accent:#cbb9a3;" onclick="createNewWagon(false)">+ New</button>
+        <button type="button" class="btn" style="--ws-accent:#67d4c0;" onclick="openJsonModal()">JSON</button>
+        <button type="button" class="btn primary" style="--ws-accent:#f0bf6c;" onclick="openPreviewSheets()">Preview Sheets</button>
+      </div>
+    </div>
+
+    <div class="telemetry-strip">
+      <div class="tel-box"><div class="tel-lbl">Wagon AC</div><div class="tel-val" id="tel-ac">14</div></div>
+      <div class="tel-box"><div class="tel-lbl">HP / Brk</div><div class="tel-val" id="tel-hp">64 / 64</div></div>
+      <div class="tel-box"><div class="tel-lbl">Speed / Race</div><div class="tel-val" id="tel-speed">60 / 240</div></div>
+      <div class="tel-box"><div class="tel-lbl">Man / Adp</div><div class="tel-val" id="tel-pools">4 / 1</div></div>
+      <div class="tel-box"><div class="tel-lbl">Comp / Fit</div><div class="tel-val" id="tel-slots">0/1 · 0/2</div></div>
+      <div class="tel-box"><div class="tel-lbl">Load / Cap</div><div class="tel-val" id="tel-weight">0 / 7,000</div></div>
+      <div class="tel-box"><div class="tel-lbl">Total Value</div><div class="tel-val" id="tel-cost">0 gp</div></div>
+    </div>
+
+    <div id="validation-banner" class="warning-banner hidden"></div>
+
+    <div class="garage-tabs">
+      <button type="button" class="g-tab active" data-gtab="identity" onclick="switchGarageTab('identity')">1. Wagon Identity &amp; Core Tuning</button>
+      <button type="button" class="g-tab" data-gtab="crew" onclick="switchGarageTab('crew')">2. Crew &amp; Roles</button>
+      <button type="button" class="g-tab" data-gtab="components" onclick="switchGarageTab('components')">3. Components (<span id="tab-comp-count">0/1</span>)</button>
+      <button type="button" class="g-tab" data-gtab="fittings" onclick="switchGarageTab('fittings')">4. Fittings (<span id="tab-fit-count">0/2</span>)</button>
+      <button type="button" class="g-tab" data-gtab="custom" onclick="switchGarageTab('custom')">5. Custom Attachments (<span id="tab-cust-count">1</span>)</button>
+      <button type="button" class="g-tab" data-gtab="furnishings" onclick="switchGarageTab('furnishings')">6. Furnishing &amp; Utilities</button>
+      <button type="button" class="g-tab" data-gtab="layout" onclick="switchGarageTab('layout')">7. Layout &amp; Blueprint</button>
+      <button type="button" class="g-tab" data-gtab="cargo" onclick="switchGarageTab('cargo')">8. Cargo &amp; Haul</button>
+    </div>
+
+    <div class="builder-grid">
+      <div>
+        <!-- 1. WAGON IDENTITY & CORE TUNING -->
+        <div class="section-card g-pane" id="gtab-identity">
+          <h3>1. Wagon Identity &amp; Core Tuning</h3>
+          <p class="sec-desc">Choose your wagon's identity, chassis model, level (1–20), and draught animal team. Incompatible draught teams for other models are locked.</p>
+
+          <div class="sub-box">
+            <h4>Identity &amp; Core Stats</h4>
+            <div class="form-grid">
+              <div class="field"><label>Wagon Name</label><input id="f-name" type="text" oninput="syncIdentityInputs()" /></div>
+              <div class="field"><label>Party / Crew Name</label><input id="f-crew-name" type="text" oninput="syncIdentityInputs()" /></div>
+            </div>
+            <div class="form-grid cols-4" style="margin-top:10px;">
+              <div class="field"><label>Wagon Level (1–20)</label><input id="f-level" type="number" min="1" max="20" oninput="syncIdentityInputs(true)" /></div>
+              <div class="field"><label>Driver Bonus</label><input id="f-drive" type="number" min="-5" max="20" oninput="syncIdentityInputs()" /></div>
+              <div class="field"><label>Wainwright +</label><input id="f-wain" type="number" min="-5" max="20" oninput="syncIdentityInputs()" /></div>
+              <div class="field"><label>Draught CON</label><input id="f-con" type="number" min="-3" max="10" oninput="syncIdentityInputs()" /></div>
+            </div>
+          </div>
+
+          <div class="sub-box">
+            <h4>Chassis Model</h4>
+            <div class="model-grid" id="model-selector"></div>
+            <div id="model-features" style="font-size:11.5px;color:#cfc0ae;line-height:1.6;"></div>
+          </div>
+
+          <div class="sub-box">
+            <h4>Draught Animal / Engine Team &amp; Maintenance Kit</h4>
+            <div class="draught-grid" id="draught-cards"></div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Number of Animals (1–12)</label>
+                <input id="f-draught-count" type="number" min="1" max="12" oninput="syncIdentityInputs()" />
+              </div>
+              <div class="field">
+                <label>Maintenance Kit</label>
+                <select id="f-kit" onchange="syncIdentityInputs()">
+                  <option value="Lesser">Lesser (4 uses, 100 gp)</option>
+                  <option value="Moderate">Moderate (6 uses, 300 gp)</option>
+                  <option value="Greater">Greater (8 uses, 900 gp)</option>
+                  <option value="Superior">Superior (10 uses, 2,700 gp)</option>
+                  <option value="Supreme">Supreme (12 uses, 5,100 gp)</option>
+                </select>
+              </div>
+            </div>
+            <div id="draught-pros-cons" class="pros-cons-grid"></div>
+          </div>
+        </div>
+
+        <!-- 2. CREW & ROLES -->
+        <div class="section-card g-pane hidden" id="gtab-crew">
+          <h3>2. Crew &amp; Roles</h3>
+          <p class="sec-desc">Assign up to 8 attuned crew members. Each position grants a small homebrewed wagon bonus, and the Driver's bonus automatically syncs to Wagon AC.</p>
+          <div class="sub-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h4 style="margin:0;">Attuned Crew Roster (Max 8)</h4>
+              <button type="button" class="btn primary sm" style="--ws-accent:#e593b0;" onclick="addCrewMember()">+ Add Crew</button>
+            </div>
+            <div id="crew-list"></div>
+          </div>
+          <div class="sub-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h4 style="margin:0;">NPCs, Pets &amp; Passengers (Editable)</h4>
+              <button type="button" class="btn sm" style="--ws-accent:#f0bf6c;" onclick="addPassenger()">+ Add NPC / Pet</button>
+            </div>
+            <div id="passenger-list"></div>
+          </div>
+        </div>
+
+        <!-- 3. COMPONENTS -->
+        <div class="section-card g-pane hidden" id="gtab-components">
+          <h3>3. Components (Scales with Level)</h3>
+          <p class="sec-desc">All 29 module components. Filtered to your chassis model &amp; level by default; toggle incompatible parts to preview or install with a warning.</p>
+          <div class="sub-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h4 style="margin:0;">Installed Components</h4>
+              <span class="pill-badge rose" id="comp-limit-badge">Slots: 0/1 · Max Grade 1</span>
+            </div>
+            <div id="installed-components"></div>
+          </div>
+          <div class="filter-bar">
+            <input id="comp-search" type="text" placeholder="Search all 29 components..." oninput="renderComponentsCatalog()" style="flex:1;" />
+            <select id="comp-loc" onchange="renderComponentsCatalog()">
+              <option value="ALL">All Locations</option><option value="Roof">Roof</option>
+              <option value="Interior">Interior</option><option value="Body">Body</option>
+            </select>
+            <label class="toggle-label"><input id="comp-show-incompat" type="checkbox" onchange="renderComponentsCatalog()" /> Show Incompatible</label>
+          </div>
+          <div class="catalog-grid" id="components-catalog"></div>
+        </div>
+
+        <!-- 4. FITTINGS -->
+        <div class="section-card g-pane hidden" id="gtab-fittings">
+          <h3>4. Fittings (Scales with Level)</h3>
+          <p class="sec-desc">All 33 module fittings. Filtered to your wagon's unlocked grade by default; toggle incompatible parts to preview or install with a warning.</p>
+          <div class="sub-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h4 style="margin:0;">Installed Fittings</h4>
+              <span class="pill-badge rose" id="fit-limit-badge">Slots: 0/2 · Max Grade 1</span>
+            </div>
+            <div id="installed-fittings"></div>
+          </div>
+          <div class="filter-bar">
+            <input id="fit-search" type="text" placeholder="Search all 33 fittings..." oninput="renderFittingsCatalog()" style="flex:1;" />
+            <select id="fit-loc" onchange="renderFittingsCatalog()">
+              <option value="ALL">All Locations</option><option value="Wheels">Wheels</option>
+              <option value="Cabin">Cabin</option><option value="Frame">Frame</option>
+            </select>
+            <label class="toggle-label"><input id="fit-show-incompat" type="checkbox" onchange="renderFittingsCatalog()" /> Show Incompatible</label>
+          </div>
+          <div class="catalog-grid" id="fittings-catalog"></div>
+        </div>
+
+        <!-- 5. CUSTOM ATTACHMENTS -->
+        <div class="section-card g-pane hidden" id="gtab-custom">
+          <h3>5. Custom Attachments (Homebrewed)</h3>
+          <p class="sec-desc">Homebrewed weapons, jury-rigged contraptions, and custom fittings not from the module. Automatically adds to weight, cost, and AC.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+            <button type="button" class="btn sm" onclick="applyCustomPreset('xbow')">+ Pintle Heavy Crossbow</button>
+            <button type="button" class="btn sm" onclick="applyCustomPreset('rack')">+ Padded Potion Rack</button>
+            <button type="button" class="btn sm" onclick="applyCustomPreset('floor')">+ Smuggler's False Floor</button>
+            <button type="button" class="btn sm" onclick="applyCustomPreset('oil')">+ Boiling Oil Spout</button>
+          </div>
+          <div class="sub-box">
+            <h4>Create Homebrew Attachment</h4>
+            <div class="form-grid cols-3">
+              <div class="field"><label>Name</label><input id="c-name" type="text" placeholder="e.g., Pintle Heavy Crossbow" /></div>
+              <div class="field"><label>Type</label><select id="c-type"><option value="Homebrew Weapon">Homebrew Weapon</option><option value="Custom Fitting">Custom Fitting</option><option value="Improvised Mod">Improvised Mod</option></select></div>
+              <div class="field"><label>Mount Location</label><select id="c-loc"><option value="Roof">Roof</option><option value="Body">Body</option><option value="Interior">Interior</option><option value="Frame">Frame</option><option value="Cabin">Cabin</option><option value="Wheels">Wheels</option></select></div>
+            </div>
+            <div class="form-grid cols-3" style="margin-top:10px;">
+              <div class="field"><label>Weight (lbs)</label><input id="c-wt" type="number" value="25" min="0" /></div>
+              <div class="field"><label>Cost (gp)</label><input id="c-cost" type="number" value="75" min="0" /></div>
+              <div class="field"><label>AC Bonus</label><input id="c-ac" type="number" value="0" min="0" max="5" /></div>
+            </div>
+            <div class="field" style="margin-top:10px;"><label>Effect / Homebrew Rules</label><input id="c-desc" type="text" placeholder="Ranged 100/400 ft, 1d10 piercing, swivels 180 deg..." /></div>
+            <div style="margin-top:10px;"><button type="button" class="btn primary" style="--ws-accent:#e593b0;" onclick="addCustomAttachment()">+ Attach to Wagon</button></div>
+          </div>
+          <div id="custom-list"></div>
+        </div>
+
+        <!-- 6. FURNISHING & UTILITIES -->
+        <div class="section-card g-pane hidden" id="gtab-furnishings">
+          <h3>6. Furnishing &amp; Utilities (From Module)</h3>
+          <p class="sec-desc">All 36 module furnishings, utilities, and renovations. Renovations link directly to the Blueprint, and Lighting items project illumination range on the Interior Deck.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <span class="pill-badge" id="u-flywheel">Flywheel: No</span>
+            <span class="pill-badge" id="u-plumbing">Plumbing: No</span>
+            <span class="pill-badge" id="u-furnace">Furnace: No</span>
+            <span class="pill-badge" id="u-air">Air: No</span>
+            <span class="pill-badge" id="u-light">Lighting: None</span>
+          </div>
+          <div class="sub-box">
+            <h4>Installed Furnishings (Toggle Renovations Linked to Blueprint)</h4>
+            <div id="installed-furnishings"></div>
+          </div>
+          <div class="filter-bar">
+            <input id="furn-search" type="text" placeholder="Search all 36 furnishings..." oninput="renderFurnishingsCatalog()" style="flex:1;" />
+            <select id="furn-cat" onchange="renderFurnishingsCatalog()">
+              <option value="ALL">All Categories</option>
+              <option value="Mechanical & Utilities">Mechanical &amp; Utilities</option>
+              <option value="Artisan Work Stations">Artisan Work Stations</option>
+              <option value="Beds & Seating">Beds &amp; Seating</option>
+              <option value="Storage & Surfaces">Storage &amp; Surfaces</option>
+              <option value="Comfort & Lighting">Comfort &amp; Lighting</option>
+              <option value="Wall & Roof Renovations">Wall &amp; Roof Renovations</option>
+              <option value="Interior Customization">Interior Customization</option>
+            </select>
+            <label class="toggle-label"><input id="furn-show-incompat" type="checkbox" onchange="renderFurnishingsCatalog()" /> Show Incompatible</label>
+          </div>
+          <div class="catalog-grid" id="furnishings-catalog"></div>
+        </div>
+
+        <!-- 7. LAYOUT & BLUEPRINT (4-DECK 12x12 MAX) -->
+        <div class="section-card g-pane hidden" id="gtab-layout">
+          <h3>7. Layout &amp; Blueprint (12&times;12 Max)</h3>
+          <p class="sec-desc">Organize options from Sections 3–6, place Doors/Windows on exact outer edges (left, right, top, bottom), edit Running Boards/Overhangs/Hatches/Stations, and expand Main Interior &amp; Basement up to 12&times;12.</p>
+
+          <div class="sub-box">
+            <h4>Installed Gear Organizer (Sections 3–6)</h4>
+            <div id="layout-organizer"></div>
+          </div>
+
+          <div class="sub-box">
+            <h4>Blueprint Editing Tools</h4>
+            <div class="tool-palette" id="bp-tool-palette">
+              <button type="button" class="btn sm active-tool" data-bptool="cube" onclick="setBpTool('cube')">+ Extraspatial Cube</button>
+              <button type="button" class="btn sm" data-bptool="door" onclick="setBpTool('door')">Door</button>
+              <button type="button" class="btn sm" data-bptool="window" onclick="setBpTool('window')">Window</button>
+              <button type="button" class="btn sm" data-bptool="running_board" onclick="setBpTool('running_board')">Running Board</button>
+              <button type="button" class="btn sm" data-bptool="overhang" onclick="setBpTool('overhang')">Overhang</button>
+              <button type="button" class="btn sm" data-bptool="hatch" onclick="setBpTool('hatch')">Ladder/Hatch</button>
+              <button type="button" class="btn sm" data-bptool="service" onclick="setBpTool('service')">Service Hatch</button>
+              <button type="button" class="btn sm" data-bptool="station" onclick="setBpTool('station')">Station #1–6</button>
+              <button type="button" class="btn sm danger" data-bptool="erase" onclick="setBpTool('erase')">Erase</button>
+              <select id="bp-station-num" style="padding:4px 8px;background:#130e0d;color:#f0bf6c;border:1px solid rgba(226,177,112,.3);font-size:11px;">
+                <option value="1">St #1</option><option value="2">St #2</option><option value="3">St #3</option>
+                <option value="4">St #4</option><option value="5">St #5</option><option value="6">St #6</option>
+              </select>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <span class="mono" style="font-size:11px;color:#f0d8a4;" id="layout-area-summary">Total Floor Area: 200 sq ft</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn sm" onclick="toggleBpLighting()" id="btn-bp-light">Lighting Overlay: ON</button>
+                <button type="button" class="btn sm primary" style="--ws-accent:#e593b0;" onclick="toggleBasement()" id="btn-basement">+ Build Basement Deck (1,500 gp)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="blueprint-pair">
+            <div class="blueprint-box">
+              <h5>1. Fixed Exterior (10&times;20 ft)</h5>
+              <div class="blueprint-meta">Click outer edges for Door/Window (Left/Right/Top/Bottom)</div>
+              <div id="grid-exterior"></div>
+            </div>
+            <div class="blueprint-box">
+              <h5>2. Roof Deck (10&times;20 ft)</h5>
+              <div class="blueprint-meta">Click cells for Station/Hatch · Overhang toggles sides</div>
+              <div id="grid-roof"></div>
+            </div>
+          </div>
+
+          <div class="blueprint-box" style="margin-bottom:12px;">
+            <h5>3. Main Interior Deck (Expandable up to 12&times;12)</h5>
+            <div class="blueprint-meta" id="interior-bounds-label">Core 2&times;4 · Active Grid: 2&times;4 (Max 12&times;12) · Click '+' to add Cube</div>
+            <div id="grid-interior"></div>
+          </div>
+
+          <div id="basement-wrap" class="blueprint-box hidden">
+            <h5>4. Sub-Floor / Basement Deck (Expandable up to 12&times;12)</h5>
+            <div class="blueprint-meta" id="basement-bounds-label">Core 2&times;2 · Active Grid: 2&times;2 (Max 12&times;12) · Click '+' to add Cube</div>
+            <div id="grid-basement"></div>
+          </div>
+        </div>
+
+        <!-- 8. CARGO & HAUL -->
+        <div class="section-card g-pane hidden" id="gtab-cargo">
+          <h3>8. Cargo &amp; Haul &mdash; Things Brought Along</h3>
+          <p class="sec-desc">Track rations, water barrels, monster salvage, spare ammo, and loot. Total cargo weight automatically adds to your wagon payload.</p>
+          <div class="sub-box">
+            <h4>Add Cargo Item</h4>
+            <div class="form-grid cols-3">
+              <div class="field"><label>Item Name</label><input id="cg-name" type="text" placeholder="e.g., Water Barrel (20 gal)" /></div>
+              <div class="field"><label>Category</label><select id="cg-cat"><option value="Provisions">Provisions &amp; Water</option><option value="Arms & Gear">Arms &amp; Gear</option><option value="Potions & Alchemy">Potions &amp; Alchemy</option><option value="Monster Salvage">Monster Salvage</option><option value="Treasure & Trade">Treasure &amp; Trade</option></select></div>
+              <div class="field"><label>Stowed In</label><select id="cg-loc"><option value="Main Cabin">Main Cabin</option><option value="Roof Rack">Roof Rack</option><option value="Basement">Basement</option><option value="Locked Safe">Locked Safe</option></select></div>
+            </div>
+            <div class="form-grid cols-4" style="margin-top:10px;">
+              <div class="field"><label>Qty</label><input id="cg-qty" type="number" value="1" min="1" /></div>
+              <div class="field"><label>Unit Wt (lbs)</label><input id="cg-wt" type="number" value="10" min="0" step="0.5" /></div>
+              <div class="field"><label>Unit Value (gp)</label><input id="cg-val" type="number" value="5" min="0" step="0.1" /></div>
+              <div class="field"><label>Notes</label><input id="cg-notes" type="text" placeholder="Optional..." /></div>
+            </div>
+            <div style="margin-top:10px;"><button type="button" class="btn primary" style="--ws-accent:#e593b0;" onclick="addCargoItem()">+ Add to Haul</button></div>
+          </div>
+          <div id="cargo-list"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: LIVE WAGON SUMMARY SHEET -->
+      <aside class="summary-sheet">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div>
+            <h3 id="sum-name">The Crimson Sovereign</h3>
+            <div class="s-sub" id="sum-model">Level 3 Rocksteady · Hitched</div>
+          </div>
+          <button type="button" class="btn sm" style="--ws-accent:#e593b0;" onclick="toggleHitched()">Toggle Hitched</button>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#d6c5b3;">
+          <span>Hull Integrity (HP)</span>
+          <span class="mono" id="sum-hp-text">64 / 64 HP</span>
+        </div>
+        <div class="hp-track"><div class="hp-fill" id="sum-hp-bar" style="width:100%;"></div></div>
+        <div class="hp-controls">
+          <button type="button" class="btn sm" onclick="adjustHp(-10)">-10</button>
+          <button type="button" class="btn sm" onclick="adjustHp(10)">+10</button>
+          <button type="button" class="btn sm" onclick="adjustCustomHp(-1)">-</button>
+          <button type="button" class="btn sm" onclick="adjustCustomHp(1)">+</button>
+          <input id="hp-custom-amt" type="number" min="1" placeholder="Amt" class="hp-custom-input" />
+          <button type="button" class="btn sm primary" style="--ws-accent:#e593b0;" onclick="fullRepair()">Repair</button>
+        </div>
+
+        <div class="summary-list" id="sum-details"></div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================================
+     PREVIEW SHEETS MODAL (2-PAGE DELVER'S GUIDE RECREATION)
+     ========================================================================= -->
+<div id="preview-sheets-modal" class="sheet-modal-backdrop hidden">
+  <div class="sheet-modal-bar">
+    <div class="cinzel" style="color:#f0d8a4;font-size:15px;font-weight:700;letter-spacing:.1em;">PREVIEW SHEETS &mdash; DELVER'S GUIDE WAGON SHEET</div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn primary" style="--ws-accent:#f0bf6c;" onclick="window.print()">Print / Save PDF</button>
+      <button type="button" class="btn" onclick="closePreviewSheets()">Close Preview</button>
+    </div>
+  </div>
+  <div id="preview-sheets-content"></div>
+</div>
+
+<!-- JSON MODAL -->
+<div id="json-modal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 class="cinzel" style="margin:0;color:#e4b96f;font-size:16px;">Save / Load Wagon JSON</h3>
+      <button type="button" class="btn sm" onclick="closeJsonModal()">Close</button>
+    </div>
+    <textarea id="json-text"></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" class="btn" onclick="copyJson()">Copy JSON</button>
+      <button type="button" class="btn primary" style="--ws-accent:#e593b0;" onclick="importJson()">Load Wagon JSON</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// Starfield Background
+(() => {
+  const canvas = document.getElementById('starfield');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pointer = { x: -1000, y: -1000, active: false };
+  let w = 0, h = 0, dpr = 1, stars = [];
+  const rand = (a, b) => Math.random() * (b - a) + a;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth; h = window.innerHeight;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.max(38, Math.min(95, Math.round(w * h / 13500)));
+    stars = Array.from({ length: count }, () => ({ x: rand(0, w), y: rand(0, h), vx: rand(-0.12, 0.12), vy: rand(-0.1, 0.1), r: rand(0.65, 1.55), phase: rand(0, Math.PI * 2) }));
+    draw();
+  }
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const t = performance.now() * 0.001, link = w < 700 ? 105 : 145;
+    for (const s of stars) {
+      if (!reduceMotion) { s.x += s.vx; s.y += s.vy; if (s.x < -8) s.x = w + 8; if (s.x > w + 8) s.x = -8; if (s.y < -8) s.y = h + 8; if (s.y > h + 8) s.y = -8; }
+      s.alpha = 0.58 + 0.42 * Math.sin(t * 1.25 + s.phase);
+    }
+    for (let i = 0; i < stars.length; i++) for (let j = i + 1; j < stars.length; j++) {
+      const d = Math.hypot(stars[i].x - stars[j].x, stars[i].y - stars[j].y);
+      if (d < link) { ctx.strokeStyle = `rgba(196,213,235,${(1 - d / link) * 0.14})`; ctx.lineWidth = 0.65; ctx.beginPath(); ctx.moveTo(stars[i].x, stars[i].y); ctx.lineTo(stars[j].x, stars[j].y); ctx.stroke(); }
+    }
+    if (pointer.active && w >= 700) for (const s of stars) {
+      const d = Math.hypot(s.x - pointer.x, s.y - pointer.y);
+      if (d < 180) { ctx.strokeStyle = `rgba(226,235,249,${(1 - d / 180) * 0.36})`; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(pointer.x, pointer.y); ctx.lineTo(s.x, s.y); ctx.stroke(); }
+    }
+    for (const s of stars) { ctx.beginPath(); ctx.fillStyle = `rgba(238,244,255,${0.48 + s.alpha * 0.48})`; ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill(); }
+    if (!reduceMotion) requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('pointermove', e => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true; }, { passive: true });
+  window.addEventListener('pointerleave', () => { pointer.active = false; });
+  resize();
+})();
+
+// =========================================================================
+// COMPLETE MODULE DATABASE
+// =========================================================================
+const STORAGE_KEY = 'nexus_chronicles_wagons_v5';
+const GRADE_PRICES = { 0: 0, 1: 360, 2: 1000, 3: 3600, 4: 10000, 5: 36000, 6: 100000 };
+const KIT_DATA = { Lesser:{uses:4,cost:100}, Moderate:{uses:6,cost:300}, Greater:{uses:8,cost:900}, Superior:{uses:10,cost:2700}, Supreme:{uses:12,cost:5100} };
+
+const MODELS = {
+  Windsprinter: {
+    name: 'Windsprinter', tagline: 'Light birch & mithril-alloy racing chassis.', hpBase: 27, hpPer: 11, cap: 8000, brk: 0.5,
+    table: { 1:[4,1,1,1],2:[4,1,1,1],3:[5,1,1,2],4:[5,1,2,2],5:[6,1,2,2],6:[6,1,2,2],7:[7,2,2,3],8:[7,2,3,3],9:[8,2,3,3],10:[8,2,3,3],11:[9,2,3,4],12:[9,2,4,4],13:[10,2,4,4],14:[10,3,4,4],15:[11,3,4,5],16:[11,3,5,5],17:[12,3,5,5],18:[12,3,5,5],19:[13,3,5,6],20:[13,3,6,6] },
+    features: [
+      { lvl:1, name:'Racing Weight', desc:'+2 Drive on sprint checks; roof enemies save or pushed 10 ft & prone.' },
+      { lvl:6, name:'Flexible Axles', desc:'Regains 1 Maneuverability on maintenance (2 at Lv.10, 3 at Lv.14).' },
+      { lvl:11, name:'Grazing Wheels', desc:'Ignores difficult terrain & keeps racing condition without Drive check.' },
+      { lvl:12, name:'Jackal-Reared Axe Beak', desc:'Can hitch Jackal-Reared Axe Beaks (Speed 100 ft).' },
+      { lvl:17, name:'Brake Jump', desc:'Reaction after 60+ ft move: roof crew add wagon distance to long jumps.' }
+    ]
+  },
+  Rocksteady: {
+    name: 'Rocksteady', tagline: 'Impact-resistant hardwood & modular engineering.', hpBase: 36, hpPer: 14, cap: 7000, brk: 0.25,
+    table: { 1:[3,1,1,1],2:[3,1,1,1],3:[4,1,1,2],4:[4,1,2,2],5:[4,1,2,2],6:[5,1,2,2],7:[5,2,2,3],8:[5,2,3,3],9:[6,2,3,3],10:[6,2,3,3],11:[6,2,3,4],12:[7,2,4,4],13:[7,2,4,4],14:[7,3,4,4],15:[8,3,4,5],16:[8,3,5,5],17:[8,3,5,5],18:[9,3,5,5],19:[9,3,5,6],20:[9,3,6,6] },
+    features: [
+      { lvl:1, name:'Quality Control', desc:'Breakdowns occur at 1/4 Max HP. Wainwright Patch works within 5 ft anywhere.' },
+      { lvl:6, name:'Quick Rig', desc:'Bonus action Wainwright check suppresses breakdown; Patch heals +1d12.' },
+      { lvl:11, name:'Body-Reinforced', desc:'Protect 1 component (2 at Lv.18) from breakdowns during tuning.' },
+      { lvl:12, name:'Autotrotter', desc:'Can hitch Autotrotters (Speed 30 ft, stores 2 spells <=3rd lv).' },
+      { lvl:17, name:'Mostly Unstoppable', desc:'At 0 HP, not wrecked unless taking 4+ damage from a single source.' }
+    ]
+  },
+  Ironaxle: {
+    name: 'Ironaxle', tagline: 'Lignum vitae & steel crossbars. Heavy siege rig.', hpBase: 45, hpPer: 18, cap: 6000, brk: 0.5,
+    table: { 1:[2,1,1,1],2:[2,1,1,1],3:[2,2,1,2],4:[2,2,2,2],5:[3,2,2,2],6:[3,3,2,2],7:[3,3,2,3],8:[3,3,3,3],9:[4,4,3,3],10:[4,4,3,3],11:[4,4,3,4],12:[4,5,4,4],13:[5,5,4,4],14:[5,5,4,4],15:[5,6,4,5],16:[5,6,5,5],17:[6,6,5,5],18:[6,7,5,5],19:[6,7,5,6],20:[6,7,6,6] },
+    features: [
+      { lvl:1, name:'Angus Ram', desc:'Ram attack (+Drive, 2d6 bludg, ignores Enormity); 20+ ft charge adds +1d6 & prone.' },
+      { lvl:6, name:'Heavy Duty', desc:'Treated as 1 size larger vs grapples; multi-use components gain +1 max use.' },
+      { lvl:11, name:'Plated Shell', desc:'Resistance to nonmagical B/P/S damage; treats falls as 40 ft shorter.' },
+      { lvl:12, name:'Steam Engine', desc:'Can fit Steam Engine (Speed 30 ft, 15,000 lb cap, +30 Max HP).' },
+      { lvl:17, name:'Mobile Fortress', desc:'Armored canopy grants roof creatures half cover.' }
+    ]
+  }
+};
+
+const DRAUGHTS = [
+  { id:'draydrivers', name:'Beylik Draydrivers', unit:'Draydriver', speed:60, ac:14, hp:42, costPerPair:1000, extraCap:2500, water:10, feed:15, desc:'Standard heavy draft warhorses. Reliable, high endurance.' },
+  { id:'sled_hounds', name:'Tundra Sled-Hounds / Mastiffs', unit:'Sled-Hound', speed:50, ac:13, hp:22, costPerPair:350, extraCap:1200, water:3, feed:4, desc:'Pack-team sled dogs; low upkeep, ignores snow difficult terrain.' },
+  { id:'dire_elks',   name:'Great Stags / Dire Elks', unit:'Dire Elk', speed:60, ac:14, hp:38, costPerPair:1200, extraCap:2200, water:8, feed:12, desc:'Forest & mountain outriders; nimble in woodland terrain.' },
+  { id:'axebeaks',    name:'Jackal-Reared Axe Beaks', unit:'Axe Beak', speed:100, ac:16, hp:42, costPerPair:3000, extraCap:2000, water:8, feed:12, reqModel:'Windsprinter', reqLvl:12, desc:'Windsprinter Lv.12+: Fastest land beasts alive (100 ft).' },
+  { id:'autotrotters',name:'Autotrotters & Spurs', unit:'Autotrotter', speed:30, ac:17, hp:47, costPerPair:4500, extraCap:3000, water:0, feed:0, reqModel:'Rocksteady', reqLvl:12, desc:'Rocksteady Lv.12+: Arcane constructs storing 2 spells (<=3rd lv).' },
+  { id:'steam_engine',name:'Ligonine-Laetine Steam Engine', unit:'Engine', speed:30, ac:19, hp:200, costPerPair:5000, extraCap:0, water:15, feed:40, capOverride:15000, hpBonus:30, isMachine:true, reqModel:'Ironaxle', reqLvl:12, desc:'Ironaxle Lv.12+: Coal-fired steel engine (+30 HP, 15,000 lb cap).' }
+];
+
+const ROLE_BONUSES = {
+  'Driver (Reins)': 'Syncs Check Bonus to Wagon AC (10 + Drive + Armor) & commands draughts.',
+  'Navigator': 'Homebrew: +2 to Survival/Navigation checks; +10% overland travel pace & spots road hazards early.',
+  'Wainwright (Mechanic)': 'Homebrew: +1d4 bonus HP restored when using the Patch action during combat or maintenance.',
+  'Roof Gunner': 'Homebrew: +1 to attack rolls with Roof-mounted Components & Custom Weapons.',
+  'Look-Out / Scout': 'Homebrew: +2 Passive Perception from Roof/Window; party cannot be surprised on open roads.',
+  'Quartermaster (Cargo)': 'Homebrew: Retrieve any stowed cargo item as a Bonus Action.',
+  'Beast-Handler': 'Homebrew: +2 to Animal Handling checks to calm/rally draughts; reduces hitching time by 2 min.',
+  'Medic / Support': 'Homebrew: Crew spending Hit Dice inside the cabin during a Short Rest regain +1 extra HP.',
+  'Passenger / Guard': 'Homebrew: Gains Total Cover inside cabin; +1 AC while defending doorways or running boards.'
+};
+
+const COMPONENTS = [
+  { id:'absorbing_ram', name:'Absorbing Ram', grade:1, loc:'Body', wt:250, models:['Ironaxle'], desc:'Reaction: reduce Fire/Lightning/Thunder dmg by 2d6; next Ram deals +2d6 that dmg (1 use).' },
+  { id:'ballista', name:'Ballista', grade:1, loc:'Roof', wt:300, models:['Windsprinter','Rocksteady','Ironaxle'], desc:'Ranged (300/1500), Loading: 2d6 piercing (ignores Enormity). Min 30 ft vs Medium. 20 bolts.' },
+  { id:'hand_cannonball', name:'Hand Cannonball', grade:1, loc:'Roof', wt:80, models:['Rocksteady','Ironaxle'], desc:'Thrown (15/30), Req STR 15: 2d6 bludgeoning (ignores Enormity). Winch retracts 50-lb iron ball.' },
+  { id:'net_thrower', name:'Net Thrower', grade:1, loc:'Roof', wt:140, models:['Windsprinter','Rocksteady'], desc:'Ranged (60/120): Huge or smaller hit is Restrained (DC 10 Str / G3 DC 13). 1 hit/replenish.' },
+  { id:'precision_railbow', name:'Precision Railbow', grade:1, loc:'Roof', wt:120, models:['Windsprinter','Rocksteady','Ironaxle'], desc:'Ranged (240/480), Loading: 1d10 piercing (ignores Enormity). Adv at 120+ ft. 20 bolts.' },
+  { id:'quick_retract_winch', name:'Quick-Retract Winch', grade:1, loc:'Body', wt:65, models:['Windsprinter','Rocksteady','Ironaxle'], desc:'Roof edge line pulls creature to roof at 0 mvmt cost; extends 150 ft, lifts 400 lbs.' },
+  { id:'smokescreen', name:'Smokescreen', grade:1, loc:'Roof', wt:45, models:['Windsprinter','Rocksteady'], desc:'Action: 120-ft cone of opaque smoke behind moving wagon (1 min). G3 Refit: 5d8 acid. 1 use.' },
+  { id:'barbed_wire', name:'Barbed Wire', grade:2, loc:'Body', wt:90, models:['Rocksteady','Ironaxle'], desc:'Built-in razor coils: collisions/Ram deal +3d4 piercing; melee attackers take 3d4 piercing.' },
+  { id:'cannon', name:'Cannon', grade:2, loc:'Roof', wt:650, models:['Ironaxle'], desc:'Ranged (300/1000): 5d10 bludgeoning (ignores Enormity, 2x dmg to structures). 2 actions reload. 4 shots.' },
+  { id:'cascade_anvil', name:'Cascade Anvil', grade:2, loc:'Roof', wt:180, models:['Windsprinter','Rocksteady','Ironaxle'], desc:'Bonus action: metal melee weapon deals +1d6 thunder & ignores Enormity until end of next turn.' },
+  { id:'metamagic_crystal', name:'Metamagic Crystal', grade:2, loc:'Roof', wt:35, models:['Windsprinter','Rocksteady','Ironaxle'], desc:'Spell focus with 2+ Sorcery Points: Blue (Distant), Green (Extended), Red G3+ (Heightened), Purple G4+ (Quickened).' },
+  { id:'proxy_lens', name:'Proxy Lens', grade:2, loc:'Roof', wt:30, models:['Windsprinter','Rocksteady','Ironaxle'], desc:'Rooftop lens: cast spells as if in observed ally space (30–240 ft); ally reaction delivers Touch spells.' },
+  { id:'pull_hook_launcher', name:'Pull-Hook Launcher', grade:2, loc:'Body', wt:150, models:['Windsprinter'], desc:'Rear harpoon (60/120): restrains Large or smaller (DC 13 Str) & drags within 10 ft. 4 shots.' },
+  { id:'blast_spike', name:'Blast Spike', grade:3, loc:'Body', wt:220, models:['Rocksteady','Ironaxle'], desc:'Action: 60-ft underground shockwave deals 10d6 thunder (DC 15 Con half) to burrowers & structures. 1 use.' },
+  { id:'dragon_launcher', name:'Dragon Launcher', grade:3, loc:'Roof', wt:320, models:['Windsprinter','Rocksteady','Ironaxle'], desc:'Action: 20-ft radius within 120 ft: 8d6 fire (DC 15 Dex half) + 2d6 burning/turn (ignores Enormity). 1 use.' },
+  { id:'grounding_bola', name:'Grounding Bola', grade:3, loc:'Roof', wt:95, models:['Windsprinter'], desc:'Ranged (120/300): flying speed reduced to 0 (DC 15 Str / AC 19, 20 HP). 4 uses.' },
+  { id:'lever_5', name:'Lever 5', grade:3, loc:'Body', wt:210, models:['Ironaxle'], desc:'Driver lever extends metal claw: Bonus Action melee (+Drive, 5 ft) grapples target (Escape DC 8+Drive).' },
+  { id:'sabotage_spinner', name:'Sabotage Spinner', grade:3, loc:'Roof', wt:130, models:['Rocksteady'], desc:'Ranged (60/120): 1d10 dmg; vs another wagon deals double dmg & causes immediate Breakdown! 4 uses.' },
+  { id:'soul_orb', name:'Soul Orb', grade:3, loc:'Interior', wt:25, models:['Windsprinter','Rocksteady','Ironaxle'], desc:'Spend 3 Ki: project golden astral copy up to 120 ft for 10 min (radiant dmg, ignores Enormity). 1 use.' },
+  { id:'tach', name:'Twin Anchor Cable Harpoon (TACH)', grade:3, loc:'Body', wt:280, models:['Windsprinter','Rocksteady','Ironaxle'], desc:'Action: fires harpoons 300 ft fore & aft (+15, 10 piercing); bonus action winches wagon 30 ft/rd.' },
+  { id:'wagon_spring', name:'Wagon Spring', grade:3, loc:'Body', wt:340, models:['Rocksteady','Ironaxle'], desc:'Action: launches wagon 120 ft backward! Path targets take 10d10 bludgeoning & prone (DC 18 Dex). 1 use.' },
+  { id:'friendship_harness', name:'Friendship Harness', grade:4, loc:'Interior', wt:40, models:['Windsprinter','Rocksteady','Ironaxle'], desc:'5 belts with 60-ft safety tethers (300 lb limit). Wearers can deliver Touch spells to other wearers.' },
+  { id:'astral_capture_cube', name:'Astral Capture Cube', grade:5, loc:'Body', wt:50, models:['Windsprinter','Rocksteady','Ironaxle'], desc:'Action: creature within 20 ft makes DC 17 Cha save or imprisoned in infinite Astral darkness (holds 1).' },
+  { id:'luck_obelisk', name:'Luck Obelisk', grade:5, loc:'Interior', wt:400, models:['Windsprinter','Rocksteady','Ironaxle'], desc:'3 charges: crew within 30 ft gain advantage on attack/check/save or impose disadvantage via reaction.' },
+  { id:'speed_mirage', name:'Speed Mirage', grade:5, loc:'Body', wt:60, models:['Windsprinter'], desc:'When spending Maneuverability for speed, creates 3 illusory wagon duplicates for 1 min (d20 6+ redirects).' },
+  { id:'telepathic_timber', name:'Telepathic Timber', grade:5, loc:'Interior', wt:80, models:['Windsprinter','Rocksteady','Ironaxle'], desc:'Action: grants telepathic bond for 24 hrs among creatures on board or within 5 ft. 1 use.' },
+  { id:'stop_body', name:'Stop Body (Windsprinter)', grade:6, loc:'Body', wt:100, models:['Windsprinter'], desc:'Action: stops time for everything outside wagon; wagon & occupants take 1d4+1 turns in a row. 1 use.' },
+  { id:'self_repair', name:'Self-Repair (Rocksteady)', grade:6, loc:'Body', wt:150, models:['Rocksteady'], desc:'Auto-triggers below 1/2 Max HP: tiny constructs heal wagon 6d6 HP at start of user turn for 2 min. 1 use.' },
+  { id:'absolute_shell', name:'Absolute Shell (Ironaxle)', grade:6, loc:'Body', wt:800, models:['Ironaxle'], desc:'Action: seals wagon & draughts in impenetrable adamantine barrier for 8 hrs (Speed 0, immune to all).' }
+];
+
+const FITTINGS = [
+  { id:'armored_storage', name:'Armored Storage', grade:1, loc:'Cabin', wt:250, desc:'2x2x2 ft iron strongbox (AC 19, 50 HP, DT 4, DC 17 Thieves Tools; G3 DC 25 + Counterspell).' },
+  { id:'intruder_chime', name:'Intruder Chime', grade:1, loc:'Cabin', wt:10, desc:'Brass key ward 5 ft around wagon; sounds 30-sec alarm audible 120 ft (G3: mental alert 10 mi).' },
+  { id:'rain_wheels', name:'Rain Wheels', grade:1, loc:'Wheels', wt:160, desc:'Wide alchemical rubber treads: ignores difficult terrain from mud or water up to 1 ft deep.' },
+  { id:'retrieval_band', name:'Retrieval Band', grade:1, loc:'Frame', wt:35, desc:'120-ft alchemical bungee: climb to roof from ground for 5 ft mvmt (G3: auto-catches falls >30 ft).' },
+  { id:'sled_treads', name:'Sled Treads', grade:1, loc:'Wheels', wt:180, desc:'Skis replace wheels: ignores difficult terrain in snow or sand (5 ft speed on other terrain).' },
+  { id:'towing_hitch', name:'Towing Hitch', grade:1, loc:'Frame', wt:85, desc:'Undercarriage hitch drags 1,000 lbs or tows a wheeled vehicle up to 4,000 lbs.' },
+  { id:'wagon_armor_1', name:'Wagon Armor (+1 AC)', grade:1, loc:'Frame', wt:300, ac:1, desc:'Reinforced plating grants +1 bonus to Wagon AC.' },
+  { id:'wagon_armor_3', name:'Wagon Armor (+2 AC, G3)', grade:3, loc:'Frame', wt:550, ac:2, desc:'Heavy reinforced plating grants +2 bonus to Wagon AC.' },
+  { id:'wagon_armor_5', name:'Wagon Armor (+3 AC, G5)', grade:5, loc:'Frame', wt:850, ac:3, desc:'Masterwork reinforced plating grants +3 bonus to Wagon AC.' },
+  { id:'disc_undercarriage', name:'Disc-Supported Undercarriage', grade:2, loc:'Frame', wt:220, desc:'White-metal disc allows rolling on 3 wheels; speed unaffected by wheel breakdown.' },
+  { id:'kieli_boards', name:'Kieli Boards', grade:2, loc:'Cabin', wt:45, desc:'Oric arcane baseboards: listening 10 min in cabin grants comprehension of spoken languages inside.' },
+  { id:'pilvikaasu_2', name:'Pilvikaasu (Cloud Gas -500 lbs)', grade:2, loc:'Frame', wt:40, lift:500, desc:'Alchemical cloud gas in copper pipes lightens wagon payload by 500 lbs (min 100 lbs).' },
+  { id:'pilvikaasu_4', name:'Pilvikaasu (Cloud Gas -1,500 lbs, G4)', grade:4, loc:'Frame', wt:60, lift:1500, desc:'High-pressure cloud gas lightens wagon payload by 1,500 lbs (min 100 lbs).' },
+  { id:'restful_interior', name:'Restful Interior', grade:2, loc:'Cabin', wt:20, desc:'Scented silks hang from ceiling: creatures spending Hit Dice inside add +1 to each die rolled.' },
+  { id:'wall_reinforcement', name:'Wall Reinforcement', grade:2, loc:'Frame', wt:350, desc:'Steel beams prevent wall collapse on breakdown; includes steel door (DC 20 Str to breach).' },
+  { id:'animated_ladder', name:'Animated Ladder', grade:3, loc:'Frame', wt:50, desc:'Action: animated rope ladder extends from roof at 15 ft/rd up to 120 ft high.' },
+  { id:'block_of_privacy', name:'Block of Privacy', grade:3, loc:'Cabin', wt:180, desc:'2x2 ft contoured chalk block absorbs all noise; sounds inside cannot be heard outside.' },
+  { id:'breadcrumb_wheels', name:'Breadcrumb Wheels', grade:3, loc:'Wheels', wt:140, desc:'Bonus action: leaves invisible trail visible only to driver (glowing green) for last 10 miles.' },
+  { id:'dragonbreath_interceptor', name:'Dragonbreath Interceptor', grade:3, loc:'Frame', wt:90, desc:'Corner orbs grant wagon resistance to chosen energy type (Acid, Cold, Fire, or Lightning).' },
+  { id:'draught_platform', name:'Draught Platform', grade:3, loc:'Frame', wt:240, desc:'Extendable undercarriage platforms give draughts footing when wagon floats, sleds, or launches.' },
+  { id:'nightcloak_lacquer', name:'Nightcloak Lacquer', grade:3, loc:'Frame', wt:15, desc:'Light-absorbing finish makes wagon invisible in dim light/darkness if stationary for 1 minute.' },
+  { id:'quick_switch_hatches', name:'Quick-Switch Hatches', grade:3, loc:'Frame', wt:40, desc:'Rapid hatches allow swapping spaces/seats with a willing ally within 5 ft for 5 ft movement.' },
+  { id:'rat_skeleton', name:'Rat Skeleton', grade:3, loc:'Frame', wt:110, desc:'Broken World joints let wagon squeeze through a 5-ft gap (4 ft mvmt per 1 ft) without altering interior.' },
+  { id:'auto_raft', name:'Auto-Raft', grade:4, loc:'Frame', wt:260, desc:'In water >5 ft deep, deploys puncture-resistant raft & telescoping sail (30 ft water speed).' },
+  { id:'climate_control', name:'Climate Control', grade:4, loc:'Cabin', wt:120, desc:'Shrink-wax panes, insulation & draught tent keep cabin dry & mild in blizzards, hurricanes, or heat.' },
+  { id:'roll_without_trace', name:'Roll Without Trace', grade:4, loc:'Wheels', wt:120, desc:'Air-elemental skin tires/shoes create silent air cushion; leaves zero tracks.' },
+  { id:'static_tile', name:'Static Tile', grade:4, loc:'Frame', wt:200, desc:'5x5 ft marble roof tile anchored to absolute space: treated as motionless for Glyph of Warding.' },
+  { id:'tremor_caps', name:'Tremor Caps', grade:4, loc:'Wheels', wt:150, desc:'Earth-elemental wheel inlays grant crew 60-ft tremorsense while wheels touch ground.' },
+  { id:'arcana_blinding', name:'Arcana Blinding', grade:5, loc:'Cabin', wt:10, desc:'Dungeon gear oil blocks all divination/scrying on wagon; interior occupants immune to psychic & charmed.' },
+  { id:'diving_wainbody', name:'Diving Wainbody', grade:5, loc:'Frame', wt:900, desc:'Submersible conversion: 30 ft swim speed, 8 hrs air for 6 Medium creatures, safe to 900 ft depth.' },
+  { id:'eighty_eights', name:'Eighty-Eights', grade:5, loc:'Wheels', wt:160, desc:'Reaction after 180+ ft straight move: teleport wagon to a previously visited location (1d10-2 mi off).' },
+  { id:'morph_wheels', name:'Morph Wheels', grade:5, loc:'Wheels', wt:130, desc:'Amorphous tires: ignore difficult terrain, immune to grappled/restrained, roll on water & lava unharmed.' },
+  { id:'recall_canopy', name:'Recall Canopy', grade:6, loc:'Frame', wt:50, desc:'Deploy invisible veil anchor in 1 min; pull driver lever to teleport wagon & occupants back beneath it.' }
+];
+
+const FURNISHINGS = [
+  { id:'furnace_wood', name:'Furnace: Wood-Fired (Oven Base)', cat:'Mechanical & Utilities', price:1500, wt:800, dims:'4x4x4 ft', provides:['furnace'], desc:'Heats cabin, cooks food on stovetop, burns firewood.' },
+  { id:'furnace_boiler', name:'Furnace Add-on: Water Boiler', cat:'Mechanical & Utilities', price:200, wt:400, dims:'2x4x2 ft', req:['furnace'], provides:['boiler'], desc:'Boils water tank into steam for potable water or steam flywheel.' },
+  { id:'furnace_forge', name:'Furnace Add-on: Blacksmith Forge', cat:'Mechanical & Utilities', price:500, wt:1200, dims:'5x5x10 ft', req:['furnace'], provides:['forge'], desc:'Round pit hot enough to work steel.' },
+  { id:'furnace_hybrid', name:'Furnace Add-on: Hybrid (Oven+Boiler+Forge)', cat:'Mechanical & Utilities', price:1000, wt:1400, dims:'5x5x10 ft', req:['furnace'], provides:['boiler','forge'], desc:'Performs oven, boiler, and forge functions together.' },
+  { id:'water_tank', name:'Water Tank & Plumbing System', cat:'Mechanical & Utilities', price:250, wt:500, dims:'Undercarriage', provides:['plumbing'], desc:'Pressurized water tank & lines (1 gal/day per Medium creature).' },
+  { id:'filtering_distillery', name:'Filtering Distillery (Water Add-on)', cat:'Mechanical & Utilities', price:100, wt:40, dims:'Tank Mount', req:['plumbing'], desc:'Copper coil & charcoal filter purifies swamp water or brine.' },
+  { id:'flywheel_wagon', name:'Flywheel: Wagon-Powered Axle Shaft', cat:'Mechanical & Utilities', price:150, wt:300, dims:'1x1x10 ft', provides:['flywheel'], desc:'Axle-driven gear shaft powers workstations while moving.' },
+  { id:'flywheel_transmute', name:'Flywheel: Transmutation-Powered', cat:'Mechanical & Utilities', price:1500, wt:300, dims:'1x1x10 ft', provides:['flywheel'], desc:'Animated gear spins up to 8 hours/day on command.' },
+  { id:'air_compressor', name:'Air Compressor Cylinder', cat:'Mechanical & Utilities', price:100, wt:70, dims:'2x2x2 ft', req:['flywheel'], provides:['air'], desc:'Pressurized air line for fans & ice chest.' },
+  { id:'ws_alchemist', name:'Workstation: Alchemist & Brewer', cat:'Artisan Work Stations', price:1500, wt:400, dims:'10x5x5 ft', req:['flywheel','plumbing','furnace'], desc:'Gyrostable bench, centrifuge, humidity chamber & precision burners.' },
+  { id:'ws_calligrapher', name:'Workstation: Calligrapher & Cartographer', cat:'Artisan Work Stations', price:200, wt:200, dims:'10x5x5 ft', desc:'Drafting desk, tracing light box, wood pulp paper press & ink storage.' },
+  { id:'ws_carpenter', name:'Workstation: Carpenter & Woodcarver', cat:'Artisan Work Stations', price:450, wt:450, dims:'10x5x5 ft', req:['flywheel'], desc:'Flywheel lathe, table saw, seashell sanding belt & vise bench.' },
+  { id:'ws_smith', name:'Workstation: Smith & Glassblower', cat:'Artisan Work Stations', price:1200, wt:1200, dims:'10x5x5 ft', req:['flywheel','plumbing','furnace'], desc:'Rune-hardened anvil table, smelter, cold-water trough & vise.' },
+  { id:'ws_tinker', name:'Workstation: Tinker & Jeweler', cat:'Artisan Work Stations', price:1200, wt:300, dims:'10x5x5 ft', req:['flywheel','furnace'], desc:'Gyrostable bench & stool, mounted magnifier, wire pincers & mini-smelter.' },
+  { id:'ws_weaver', name:'Workstation: Weaver & Tailor', cat:'Artisan Work Stations', price:700, wt:300, dims:'10x5x5 ft', req:['flywheel'], desc:'Loom, flywheel spinner & sewing machine, dyeing basin & mannequin.' },
+  { id:'single_bed', name:'Single Bed', cat:'Beds & Seating', price:50, wt:70, dims:'6x3x3 ft', desc:'Solid wood frame, duck feather mattress, 18-in under-bed storage.' },
+  { id:'triple_bunk', name:'Triple Bunk', cat:'Beds & Seating', price:120, wt:150, dims:'6x3x10 ft', desc:'Three stacked bunks with ladder.' },
+  { id:'wall_cot_pair', name:'Wall-Shelf Cot, Pair', cat:'Beds & Seating', price:20, wt:30, dims:'10 ft wall', desc:'Two stacked fold-away cots tucked into wall gap.' },
+  { id:'dimension_dorm', name:'Dimension Dorm (4 Demiplanes)', cat:'Beds & Seating', price:500, wt:10, dims:'10x5 ft wall', desc:'Wall hatch opens into up to 4 dialed sleep demiplanes.' },
+  { id:'hammock', name:'Hammock', cat:'Beds & Seating', price:2, wt:0, dims:'6x3x3 ft', desc:'Supports up to 250 lbs.' },
+  { id:'gyrostable_lounge', name:'Gyrostable Lounge Sofa', cat:'Beds & Seating', price:200, wt:200, dims:'5x5x2 ft', desc:'Gyroscopic sofa prevents motion sickness during rough rides.' },
+  { id:'bookcase', name:'Braced Bookcase', cat:'Storage & Surfaces', price:30, wt:50, dims:'2x5x5 ft', desc:'Cloth straps hold books secure on bumpy roads.' },
+  { id:'chest_drawers', name:'Chest of Drawers (6-Drawer)', cat:'Storage & Surfaces', price:50, wt:50, dims:'5x3x5 ft', desc:'Oak chest with anti-slide finger latches.' },
+  { id:'steel_footlocker', name:'Steel Footlocker', cat:'Storage & Surfaces', price:8, wt:60, dims:'5x2x2 ft', desc:'Durable steel storage trunk.' },
+  { id:'crate', name:'Wooden Crate (5x5x5 ft)', cat:'Storage & Surfaces', price:0.03, wt:70, dims:'5x5x5 ft', desc:'Standard cargo crate (3 cp).' },
+  { id:'floor_safe', name:'Extraspatial Floor Safe', cat:'Storage & Surfaces', price:1500, wt:150, dims:'5x5 ft floor', desc:'Flush metal floor hatch opens into 2-ft iron extraspatial vault.' },
+  { id:'gyro_wine_rack', name:'Gyrostable Wine Rack', cat:'Storage & Surfaces', price:300, wt:100, dims:'4x3x5 ft', desc:'Keeps bottles & potions level unless wagon flips upside down.' },
+  { id:'notched_table', name:'Notched Insert Table & 4 Stools', cat:'Storage & Surfaces', price:400, wt:100, dims:'5x5x5 ft', desc:'Interlocks into a compact 5-ft hardwood cube.' },
+  { id:'bath', name:'Watertight Wooden Bath (50 gal)', cat:'Comfort & Lighting', price:70, wt:60, dims:'5x5x3 ft', desc:'Circular dark-wood tub bolted to floor.' },
+  { id:'ice_chest', name:'Alchemical Ice Chest', cat:'Comfort & Lighting', price:3500, wt:200, dims:'5x5x3 ft', req:['flywheel','air'], desc:'Insulated cold-storage chest preserves perishables.' },
+  { id:'oil_lamp', name:'Oil Lamp', cat:'Comfort & Lighting', price:5, wt:0, dims:'1 ft wall', lightBright:3, lightDim:6, desc:'15 ft bright / 15 ft dim light (3/6 sq on blueprint).' },
+  { id:'cantrip_lantern', name:'Cantrip Lantern (Lv 5+)', cat:'Comfort & Lighting', price:500, wt:10, dims:'1 ft wall', reqLvl:5, lightBright:4, lightDim:8, desc:'Permanent dancing lights (20 ft bright / 20 ft dim on blueprint).' },
+  { id:'cafe_service', name:'Renovation: Cafe Service Counter Wall', cat:'Wall & Roof Renovations', price:450, wt:50, dims:'20 ft wall', desc:'Long wall folds out into a walk-up shop counter.' },
+  { id:'fold_out_patio', name:'Renovation: Fold-Out Terrace Patio', cat:'Wall & Roof Renovations', price:1000, wt:250, dims:'20 ft wall', desc:'Long wall swings flat into an open-air outdoor terrace.' },
+  { id:'second_story', name:'Roof Renovation: Second Story Addition', cat:'Wall & Roof Renovations', price:2500, wt:1500, dims:'10x10x6 ft', desc:'Adds a 10x10x6 ft rooftop room (wagon becomes 20 ft tall).' },
+  { id:'travailen_gaol', name:'Travailen Gaol (Bounty Cell)', cat:'Interior Customization', price:600, wt:2500, dims:'5x5x7 ft', desc:'1-in stone & steel-barred corner cell for 1 Medium prisoner (DC 15 lock).' }
+];
+
+// =========================================================================
+// STATE & STORAGE
+// =========================================================================
+function makeStarterWagon(id = 'w-crimson', name = 'The Crimson Sovereign') {
+  return {
+    id, name, crewName: 'Estior, Guillard, Owel, Senka',
+    model: 'Rocksteady', level: 3, hitched: true,
+    hp: 64, drive: 4, wain: 4, con: 4,
+    draughtId: 'draydrivers', draughtCount: 2, kit: 'Lesser',
+    crew: [
+      { name: 'Estior', role: 'Driver (Reins)', station: "Driver's Seat", bonus: '+4' },
+      { name: 'Guillard', role: 'Wainwright (Mechanic)', station: 'Interior', bonus: '+5' },
+      { name: 'Owel', role: 'Roof Gunner', station: 'Roof', bonus: '+5' },
+      { name: 'Senka', role: 'Navigator', station: 'Roof', bonus: '+6' }
+    ],
+    passengers: [
+      { name: 'Barnaby', type: 'Pet / Mascot', spot: 'Interior Bunk', notes: 'Tunnel-ferret; hides under bunk during combat.' }
+    ],
+    components: [{ id: 'ballista', station: 1 }],
+    fittings: [{ id: 'wagon_armor_1' }],
+    custom: [{ id: 'cust-1', name: 'Pintle Heavy Crossbow', type: 'Homebrew Weapon', loc: 'Roof', wt: 25, cost: 75, ac: 0, station: 2, desc: 'Ranged (100/400), 1d10 piercing; swivels 180 deg.' }],
+    furnishings: [{ id: 'single_bed', qty: 4 }, { id: 'notched_table', qty: 1 }, { id: 'oil_lamp', qty: 2 }],
+    extraCubes: [], hasBasement: false, basementCubes: [],
+    roofStations: [{ x: 1, y: 1, num: 1 }],
+    interiorStations: [],
+    doors: [{ x: 0, y: 3, edge: 'bottom' }],
+    windows: [{ x: 0, y: 1, edge: 'left' }, { x: 1, y: 2, edge: 'right' }],
+    runningBoards: ['left'], overhangs: ['left', 'right'],
+    roofHatch: '1,3', interiorHatch: '1,3', serviceHatch: '0,2',
+    showLightOverlay: true,
+    reno: { patioOn: true, patioSide: 'left', cafeOn: true, cafeSide: 'right', secondOn: true, secondPos: 'rear' },
+    cargo: [
+      { id: 'cg-1', name: 'Draydriver Oats & Hay', cat: 'Provisions', loc: 'Roof Rack', qty: 4, wt: 45, val: 1, notes: '6 days feed' },
+      { id: 'cg-2', name: 'Water Cask (20 gal)', cat: 'Provisions', loc: 'Main Cabin', qty: 2, wt: 85, val: 2, notes: 'Potable water' }
+    ]
+  };
+}
+
+let fleet = loadFleet();
+let activeWagon = JSON.parse(JSON.stringify(fleet[0]));
+let activeBpTool = 'cube';
+
+function loadFleet() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) { const p = JSON.parse(raw); if (Array.isArray(p) && p.length) return p; }
+  } catch (e) {}
+  return [
+    makeStarterWagon('w-crimson', 'The Crimson Sovereign'),
+    { ...makeStarterWagon('w-gale', 'Gale-Runner of Val Royale'), model: 'Windsprinter', level: 5, hp: 71, crewName: 'Vanguard Scouts' }
+  ];
+}
+function persistFleet() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(fleet)); } catch (e) {} }
+function showToast(msg) {
+  const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(window._t); window._t = setTimeout(() => el.classList.remove('show'), 2300);
+}
+
+// =========================================================================
+// NAVIGATION
+// =========================================================================
+function navigateTo(page) {
+  document.getElementById('page-landing').classList.toggle('hidden', page !== 'landing');
+  document.getElementById('page-garage').classList.toggle('hidden', page !== 'garage');
+  document.getElementById('nav-landing')?.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (page === 'landing') renderLandingFleet();
+  if (page === 'garage') renderGarageAll();
+}
+function switchLandingBay(bay) {
+  document.querySelectorAll('#page-landing .workspace-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(`panel-${bay}`)?.classList.add('active');
+  document.getElementById('card-fleet').classList.toggle('is-selected', bay === 'fleet');
+  document.getElementById('card-reference').classList.toggle('is-selected', bay === 'reference');
+}
+function switchGarageTab(tab) {
+  document.querySelectorAll('.g-pane').forEach(p => p.classList.add('hidden'));
+  document.getElementById(`gtab-${tab}`)?.classList.remove('hidden');
+  document.querySelectorAll('.g-tab').forEach(b => b.classList.toggle('active', b.dataset.gtab === tab));
+  if (tab === 'layout') renderLayoutTab();
+}
+
+// =========================================================================
+// COMPATIBILITY & METRICS ENGINE
+// =========================================================================
+function isDraughtCompat(d, w = activeWagon) {
+  if (!d.reqModel) return true;
+  return d.reqModel === w.model && (parseInt(w.level) || 1) >= d.reqLvl;
+}
+function isComponentCompat(def, w, met) { return def.models.includes(w.model) && def.grade <= met.maxGrade; }
+function isFittingCompat(def, met) { return def.grade <= met.maxGrade; }
+function isFurnishingCompat(def, met) {
+  if (def.reqLvl && met.lvl < def.reqLvl) return false;
+  if (def.req && def.req.some(r => !met.utils.has(r))) return false;
+  return true;
+}
+
+function computeMetrics(w = activeWagon) {
+  const m = MODELS[w.model] || MODELS.Rocksteady;
+  const lvl = Math.max(1, Math.min(20, parseInt(w.level) || 1));
+  const [rawMan, adp, maxComp, maxFit] = m.table[lvl];
+  const maxGrade = Math.max(maxComp, maxFit);
+  const draught = DRAUGHTS.find(d => d.id === w.draughtId) || DRAUGHTS[0];
+  const dCount = draught.isMachine ? 1 : Math.max(1, Math.min(12, parseInt(w.draughtCount) || 2));
+  const pairs = draught.isMachine ? 1 : Math.ceil(dCount / 2);
+  const extraAnimals = draught.isMachine ? 0 : Math.max(0, dCount - 2);
+  const extraPairs = Math.max(0, pairs - 1);
+  const manPenalty = Math.floor(extraPairs / 2);
+  const man = Math.max(1, rawMan - manPenalty);
+  const bonusCap = extraAnimals * (draught.extraCap || 0);
+  const cap = (draught.capOverride || m.cap) + bonusCap;
+  const maxHp = m.hpBase + (lvl - 1) * m.hpPer + (draught.hpBonus || 0);
+  const brkHp = Math.floor(maxHp * m.brk);
+  const dailyWater = draught.isMachine ? draught.water : dCount * draught.water;
+  const dailyFeed = draught.isMachine ? draught.feed : dCount * draught.feed;
+  const hitchMin = draught.isMachine ? 5 : 10 + extraPairs * 5;
+  const unhitchMin = draught.isMachine ? 1 : 1 + Math.floor(extraPairs / 2);
+
+  let driver = w.crew.find(c => c.role.startsWith('Driver'));
+  let drive = parseInt(w.drive) || 0;
+  if (driver && !isNaN(parseInt(driver.bonus))) drive = parseInt(driver.bonus);
+
+  let acBonus = 0, lift = 0, wt = 70, cost = 1000 + (KIT_DATA[w.kit]?.cost || 100);
+  cost += draught.isMachine ? draught.costPerPair : (draught.costPerPair / 2) * dCount;
+  if (w.hasBasement) cost += 1500;
+  const totalCubes = (w.extraCubes?.length || 0) + (w.hasBasement ? (w.basementCubes?.length || 0) : 0);
+  cost += totalCubes * 200;
+
+  const utils = new Set();
+  let lightBright = 0, lightDim = 0;
+  w.furnishings.forEach(f => {
+    const def = FURNISHINGS.find(x => x.id === f.id);
+    if (def) {
+      wt += def.wt * f.qty; cost += def.price * f.qty;
+      if (def.provides) def.provides.forEach(u => utils.add(u));
+      if (def.lightBright) { lightBright = Math.max(lightBright, def.lightBright); lightDim = Math.max(lightDim, def.lightDim); }
+    }
+  });
+
+  const incompatItems = [];
+  w.components.forEach(inst => {
+    const def = COMPONENTS.find(x => x.id === inst.id);
+    if (def) {
+      wt += def.wt; cost += GRADE_PRICES[def.grade] || 360;
+      if (!def.models.includes(w.model)) incompatItems.push(`${def.name} (not compatible with ${w.model})`);
+      else if (def.grade > maxGrade) incompatItems.push(`${def.name} (Grade ${def.grade} exceeds Max Grade ${maxGrade})`);
+    }
+  });
+  w.fittings.forEach(inst => {
+    const def = FITTINGS.find(x => x.id === inst.id);
+    if (def) {
+      wt += def.wt; cost += GRADE_PRICES[def.grade] || 360;
+      if (def.ac) acBonus += def.ac;
+      if (def.lift) lift += def.lift;
+      if (def.grade > maxGrade) incompatItems.push(`${def.name} (Grade ${def.grade} exceeds Max Grade ${maxGrade})`);
+    }
+  });
+  w.furnishings.forEach(f => {
+    const def = FURNISHINGS.find(x => x.id === f.id);
+    if (def) {
+      if (def.reqLvl && lvl < def.reqLvl) incompatItems.push(`${def.name} (requires Level ${def.reqLvl}+)`);
+      if (def.req) def.req.forEach(r => { if (!utils.has(r)) incompatItems.push(`${def.name} (missing ${r.toUpperCase()})`); });
+    }
+  });
+  w.custom.forEach(c => { wt += parseFloat(c.wt) || 0; cost += parseFloat(c.cost) || 0; if (c.ac) acBonus += parseInt(c.ac) || 0; });
+  w.cargo.forEach(cg => { wt += (parseFloat(cg.qty) || 0) * (parseFloat(cg.wt) || 0); });
+
+  const effWt = Math.max(100, wt - lift);
+  const ac = 10 + drive + acBonus;
+  const warnings = [];
+  if (incompatItems.length) warnings.push(`Incompatible Parts Installed: ${incompatItems.join('; ')}.`);
+  if (w.components.length > maxComp) warnings.push(`Components (${w.components.length}/${maxComp}) exceed Level ${lvl} ${m.name} slot limit.`);
+  if (w.fittings.length > maxFit) warnings.push(`Fittings (${w.fittings.length}/${maxFit}) exceed Level ${lvl} ${m.name} slot limit.`);
+  if (effWt > cap) warnings.push(`Overencumbered: ${effWt.toLocaleString()} lbs exceeds ${cap.toLocaleString()} lbs capacity.`);
+
+  return { m, lvl, man, manPenalty, adp, maxComp, maxFit, maxGrade, draught, dCount, pairs, bonusCap, cap, maxHp, brkHp, dailyWater, dailyFeed, hitchMin, unhitchMin, ac, drive, effWt, cost, utils, lightBright, lightDim, warnings };
+}
+
+// =========================================================================
+// SAVE / LOAD / DELETE
+// =========================================================================
+function saveActiveWagon() {
+  const idx = fleet.findIndex(x => x.id === activeWagon.id);
+  const copy = JSON.parse(JSON.stringify(activeWagon));
+  if (idx >= 0) fleet[idx] = copy; else fleet.push(copy);
+  persistFleet(); renderLoadDropdown(); renderLandingFleet();
+  showToast(`Saved "${activeWagon.name}"`);
+}
+function saveWagonAsCopy() {
+  activeWagon.id = 'w-' + Date.now();
+  activeWagon.name = activeWagon.name + ' (Copy)';
+  fleet.push(JSON.parse(JSON.stringify(activeWagon)));
+  persistFleet(); renderGarageAll(); renderLandingFleet();
+  showToast(`Saved copy "${activeWagon.name}"`);
+}
+function loadWagonById(id, openGarage = false) {
+  const found = fleet.find(x => x.id === id);
+  if (!found) return;
+  activeWagon = { ...makeStarterWagon(found.id, found.name), ...JSON.parse(JSON.stringify(found)) };
+  renderGarageAll();
+  if (openGarage) navigateTo('garage');
+  showToast(`Loaded "${activeWagon.name}"`);
+}
+function deleteWagonById(id) {
+  if (fleet.length <= 1) { showToast('Cannot delete the last wagon in fleet'); return; }
+  fleet = fleet.filter(x => x.id !== id);
+  if (activeWagon.id === id) activeWagon = JSON.parse(JSON.stringify(fleet[0]));
+  persistFleet(); renderLandingFleet(); renderGarageAll();
+  showToast('Wagon deleted');
+}
+function deleteActiveWagon() { deleteWagonById(activeWagon.id); }
+function createNewWagon(openGarage = false) {
+  activeWagon = makeStarterWagon('w-' + Date.now(), 'New Delver Wagon');
+  activeWagon.level = 1; activeWagon.hp = 36;
+  activeWagon.components = []; activeWagon.fittings = []; activeWagon.custom = [];
+  fleet.push(JSON.parse(JSON.stringify(activeWagon)));
+  persistFleet(); renderGarageAll(); renderLandingFleet();
+  if (openGarage) navigateTo('garage');
+  showToast('Created new blank wagon');
+}
+
+// =========================================================================
+// RENDER LANDING FLEET & QUICK REFERENCE
+// =========================================================================
+function renderLandingFleet() {
+  document.getElementById('fleet-count-tag').textContent = `Bay 02 · ${fleet.length} Saved`;
+  document.getElementById('fleet-container').innerHTML = fleet.map(w => {
+    const met = computeMetrics(w);
+    return `
+      <div class="fleet-card ${w.id === activeWagon.id ? 'active-rig' : ''}">
+        <div class="fleet-meta">Level ${met.lvl} ${met.m.name} · AC ${met.ac} · ${w.hitched ? 'Hitched' : 'Unhitched'}</div>
+        <h4>${esc(w.name)}</h4>
+        <div class="fleet-detail">
+          <strong>HP:</strong> ${w.hp} / ${met.maxHp} · <strong>Load:</strong> ${met.effWt.toLocaleString()} / ${met.cap.toLocaleString()} lbs<br>
+          <strong>Crew:</strong> ${esc(w.crewName)}<br>
+          <strong>Gear:</strong> ${w.components.length} Comp · ${w.fittings.length} Fit · ${w.custom.length} Custom · ${w.cargo.length} Cargo
+        </div>
+        <div class="fleet-actions">
+          <button type="button" class="btn primary sm" style="--ws-accent:#f0bf6c;" onclick="loadWagonById('${w.id}', true)">Open in Player's Garage</button>
+          ${fleet.length > 1 ? `<button type="button" class="btn danger sm" onclick="deleteWagonById('${w.id}')">Delete</button>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+const REF_DATA = {
+  combat: [
+    { title:'Core Combat & Driving', items:['<strong>Cabin:</strong> 10&times;20 ft interior (10 ft high).','<strong>AC:</strong> 10 + Driver bonus + Armor Fitting.','<strong>Hitched Resistances:</strong> Cold, poison, radiant, necrotic, lightning, psychic.'] },
+    { title:'Patch & Maintenance', items:['<strong>Patch Action:</strong> Spend 1 Maintenance Kit use; roll Wainwright check.','<strong>Patch Dice (&times; Level):</strong> &lt;10: d4 · 10+: d6 · 14+: d8 · 18+: d10 · 22+: d12.','<strong>Long Rest:</strong> Install/swap 1 attachment; 1 kit use full-heals &amp; clears breakdowns.'] },
+    { title:'Breakdowns & Wrecked', items:['<strong>Breakdown:</strong> Triggers at 1/2 HP (1/4 HP for Rocksteady).','<strong>Wrecked (0 HP):</strong> Speed 0, half cover inside, draughts unhitch immediately.'] }
+  ],
+  mobile: [
+    { title:'Mobile Encounters', items:['<strong>Grounds:</strong> 120&times;120 ft grounds; 1 round = 12 seconds.','<strong>Ground Speed:</strong> 1 + (speed &divide; 50), rounded down.'] },
+    { title:'Mobile Actions', items:['<strong>Press:</strong> +1 ground to speed (replaces Dash).','<strong>Pass / Corner:</strong> Contested Drive/Dex check to overtake or turn 90&deg;.'] },
+    { title:'Racing & Rallies', items:['<strong>Racing (60+ ft):</strong> Move 4&times; speed on straightaways.','<strong>Skid:</strong> DC 15 Dex save on difficult terrain or take 4d6 dmg.'] }
+  ],
+  hordes: [
+    { title:'Horde Sizes', items:['<strong>Ambush (1–18):</strong> Can fully hide; cannot block movement.','<strong>Unit (19–100):</strong> DC 15 Drive/Dex to enter ground.','<strong>Mob (101+):</strong> DC 18 Drive/Dex to enter ground.'] },
+    { title:'Crew Targets', items:['<strong>Roof:</strong> 25% of attacks (no cover).','<strong>Driver:</strong> 20% of attacks (half cover).','<strong>Interior:</strong> Total cover from outside attacks.'] },
+    { title:'Enormity & Routing', items:['<strong>Enormity (Huge+):</strong> Reduce damage from Large or smaller attacks by Hit Dice until &lt;1/2 HP.','<strong>Routing:</strong> Wis save DC = 20 &times; (killed &divide; total).'] }
+  ]
+};
+function renderReference(key) {
+  document.querySelectorAll('.ref-tab').forEach(b => b.classList.toggle('active', b.dataset.ref === key));
+  document.getElementById('ref-content').innerHTML = (REF_DATA[key] || REF_DATA.combat).map(c => `<div class="ref-card"><h5>${c.title}</h5><ul>${c.items.map(i => `<li>${i}</li>`).join('')}</ul></div>`).join('');
+}
+
+// =========================================================================
+// RENDER PLAYER'S GARAGE (ALL 8 SECTIONS)
+// =========================================================================
+function renderLoadDropdown() {
+  document.getElementById('load-wagon-select').innerHTML = fleet.map(w => `<option value="${w.id}" ${w.id === activeWagon.id ? 'selected' : ''}>Load: ${esc(w.name)} (Lv.${w.level})</option>`).join('');
+  document.getElementById('btn-delete-active').disabled = fleet.length <= 1;
+  document.getElementById('btn-delete-active').style.opacity = fleet.length <= 1 ? '.45' : '1';
+}
+
+function renderGarageAll() {
+  const curD = DRAUGHTS.find(d => d.id === activeWagon.draughtId);
+  if (curD && !isDraughtCompat(curD, activeWagon)) activeWagon.draughtId = 'draydrivers';
+
+  const met = computeMetrics();
+  if (activeWagon.hp > met.maxHp) activeWagon.hp = met.maxHp;
+
+  renderLoadDropdown();
+  document.getElementById('g-header-name').textContent = activeWagon.name;
+  document.getElementById('g-header-meta').textContent = `Level ${met.lvl} ${met.m.name} · ${activeWagon.hitched ? 'Hitched' : 'Unhitched'}`;
+
+  document.getElementById('tel-ac').textContent = met.ac;
+  document.getElementById('tel-hp').textContent = `${activeWagon.hp}/${met.maxHp} (${met.brkHp})`;
+  document.getElementById('tel-speed').textContent = met.draught.speed >= 60 ? `${met.draught.speed} / ${met.draught.speed * 4}` : `${met.draught.speed} ft`;
+  document.getElementById('tel-pools').textContent = `${met.man} / ${met.adp}`;
+  document.getElementById('tel-slots').textContent = `${activeWagon.components.length}/${met.maxComp} · ${activeWagon.fittings.length}/${met.maxFit}`;
+  const wtEl = document.getElementById('tel-weight');
+  wtEl.textContent = `${met.effWt.toLocaleString()} / ${met.cap.toLocaleString()}`;
+  wtEl.classList.toggle('warn', met.effWt > met.cap);
+  document.getElementById('tel-cost').textContent = `${met.cost.toLocaleString()} gp`;
+
+  document.getElementById('tab-comp-count').textContent = `${activeWagon.components.length}/${met.maxComp}`;
+  document.getElementById('tab-fit-count').textContent = `${activeWagon.fittings.length}/${met.maxFit}`;
+  document.getElementById('tab-cust-count').textContent = activeWagon.custom.length;
+
+  const vb = document.getElementById('validation-banner');
+  if (met.warnings.length) {
+    vb.classList.remove('hidden');
+    vb.innerHTML = '<strong>Wainwright Check:</strong><br>' + met.warnings.map(x => `&bull; ${esc(x)}`).join('<br>');
+  } else {
+    vb.classList.add('hidden');
+  }
+
+  // 1. Identity & Draught Cards
+  document.getElementById('f-name').value = activeWagon.name;
+  document.getElementById('f-crew-name').value = activeWagon.crewName;
+  document.getElementById('f-level').value = activeWagon.level;
+  document.getElementById('f-drive').value = activeWagon.drive;
+  document.getElementById('f-wain').value = activeWagon.wain;
+  document.getElementById('f-con').value = activeWagon.con;
+  document.getElementById('f-draught-count').value = activeWagon.draughtCount;
+  document.getElementById('f-draught-count').disabled = Boolean(met.draught.isMachine);
+  document.getElementById('f-kit').value = activeWagon.kit;
+
+  document.getElementById('draught-cards').innerHTML = DRAUGHTS.map(d => {
+    const compat = isDraughtCompat(d, activeWagon);
+    const active = activeWagon.draughtId === d.id;
+    return `<div class="draught-card ${active ? 'active' : ''} ${compat ? '' : 'locked'}" ${compat ? `onclick="selectDraught('${d.id}')"` : ''}>
+      <div class="d-top"><span>${d.name}</span><span class="mono" style="color:${compat ? '#e4b96f' : '#f07b8a'};">${compat ? `${d.costPerPair.toLocaleString()} gp/${d.isMachine ? 'unit' : 'pair'}` : `LOCKED (${d.reqModel} Lv.${d.reqLvl}+)`}</span></div>
+      <div class="d-meta">Speed ${d.speed} ft · AC ${d.ac} · ${d.hp} HP</div>
+      <div class="d-desc">${d.desc}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('draught-pros-cons').innerHTML = `
+    <div class="pro-box">
+      <strong style="color:#6ee7b7;text-transform:uppercase;font-size:10px;">Pros (Pulling Power &amp; Speed)</strong><br>
+      &bull; Total Capacity: <strong>${met.cap.toLocaleString()} lbs</strong> (+${met.bonusCap.toLocaleString()} lbs from extra animals)<br>
+      &bull; Speed: <strong>${met.draught.speed} ft</strong> (AC ${met.draught.ac}, ${met.draught.hp} HP each)<br>
+      &bull; Team: <strong>${met.draught.isMachine ? '1 Steam Engine' : `${met.dCount} ${met.draught.unit}${met.dCount > 1 ? 's' : ''} (${met.pairs} Pair${met.pairs > 1 ? 's' : ''})`}</strong>
+    </div>
+    <div class="con-box">
+      <strong style="color:#f0bf6c;text-transform:uppercase;font-size:10px;">Cons (Upkeep &amp; Handling)</strong><br>
+      &bull; Daily Feed: <strong>${met.dailyWater} gal Water</strong> &amp; <strong>${met.dailyFeed} lbs ${met.draught.isMachine ? 'Coal' : 'Feed'}</strong><br>
+      &bull; Hitch / Unhitch: <strong>${met.hitchMin} min</strong> / <strong>${met.unhitchMin} min</strong><br>
+      &bull; Turn Penalty: <strong>${met.manPenalty > 0 ? `-${met.manPenalty} Max Maneuverability` : 'None (0)'}</strong>
+    </div>`;
+
+  document.getElementById('model-selector').innerHTML = Object.keys(MODELS).map(k => {
+    const m = MODELS[k], [mn, ad] = m.table[met.lvl];
+    return `<div class="model-card ${activeWagon.model === k ? 'active' : ''}" onclick="selectModel('${k}')">
+      <div class="m-name">${m.name}</div><div class="m-tag">${m.tagline}</div>
+      <div class="m-stat">HP ${m.hpBase}+${m.hpPer}/lv · Cap ${m.cap/1000}k · M/A ${mn}/${ad}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('model-features').innerHTML = met.m.features.map(f => `<div style="opacity:${met.lvl >= f.lvl ? 1 : .45}"><strong style="color:#e4b96f;">[Lv.${f.lvl} ${f.name}]</strong> ${f.desc}</div>`).join('');
+
+  // 2. Crew & Roles
+  const roleNames = Object.keys(ROLE_BONUSES);
+  document.getElementById('crew-list').innerHTML = activeWagon.crew.map((c, i) => `
+    <div class="crew-edit-card">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <input type="text" value="${esc(c.name)}" oninput="updateCrew(${i},'name',this.value)" placeholder="Name" style="flex:1;min-width:110px;padding:6px 8px;background:#130e0d;border:1px solid rgba(226,177,112,.25);color:#f4eee3;font-size:12px;" />
+        <select onchange="updateCrew(${i},'role',this.value)" style="padding:6px 8px;background:#130e0d;border:1px solid rgba(226,177,112,.25);color:#f4eee3;font-size:12px;">
+          ${roleNames.map(r => `<option value="${r}" ${c.role === r ? 'selected' : ''}>${r}</option>`).join('')}
+        </select>
+        <input type="text" value="${esc(c.station)}" oninput="updateCrew(${i},'station',this.value)" placeholder="Station" style="width:105px;padding:6px 8px;background:#130e0d;border:1px solid rgba(226,177,112,.25);color:#f4eee3;font-size:12px;" />
+        <input type="text" value="${esc(c.bonus)}" oninput="updateCrew(${i},'bonus',this.value)" placeholder="+4" style="width:54px;text-align:center;padding:6px;background:#130e0d;border:1px solid rgba(226,177,112,.25);color:#f0bf6c;font-size:12px;" class="mono" />
+        <button type="button" class="btn danger sm" onclick="removeCrew(${i})">&times;</button>
+      </div>
+      <div class="role-bonus-tip"><strong>${esc(c.role)}:</strong> ${ROLE_BONUSES[c.role] || ''}</div>
+    </div>`).join('');
+
+  document.getElementById('passenger-list').innerHTML = activeWagon.passengers.length
+    ? activeWagon.passengers.map((p, i) => `
+      <div class="crew-edit-card">
+        <div class="form-grid cols-4" style="gap:8px;align-items:end;">
+          <div class="field"><label>Name</label><input type="text" value="${esc(p.name)}" oninput="updatePassenger(${i},'name',this.value)" /></div>
+          <div class="field"><label>Type</label><input type="text" value="${esc(p.type)}" oninput="updatePassenger(${i},'type',this.value)" /></div>
+          <div class="field"><label>Spot</label><input type="text" value="${esc(p.spot)}" oninput="updatePassenger(${i},'spot',this.value)" /></div>
+          <div style="display:flex;gap:6px;align-items:end;">
+            <div class="field" style="flex:1;"><label>Notes</label><input type="text" value="${esc(p.notes || '')}" oninput="updatePassenger(${i},'notes',this.value)" /></div>
+            <button type="button" class="btn danger sm" style="height:34px;" onclick="removePassenger(${i})">&times;</button>
+          </div>
+        </div>
+      </div>`).join('')
+    : '<div style="font-size:11px;color:#8e7e70;">No NPCs, pets, or passengers listed.</div>';
+
+  // 3. Components
+  document.getElementById('comp-limit-badge').textContent = `Slots: ${activeWagon.components.length}/${met.maxComp} · Max Grade ${met.maxGrade}`;
+  document.getElementById('installed-components').innerHTML = activeWagon.components.length
+    ? activeWagon.components.map((inst, i) => {
+        const d = COMPONENTS.find(x => x.id === inst.id);
+        const ok = d && isComponentCompat(d, activeWagon, met);
+        return `<div class="installed-row ${ok ? '' : 'incompat-row'}"><div><span class="pill-badge ${ok ? 'rose' : 'warn'}">${d.loc} #${inst.station || 1}${ok ? '' : ' · INCOMPATIBLE'}</span> <strong>${d.name}</strong> <span class="mono" style="color:#b9aa98;">(G${d.grade} · ${d.wt} lb)</span><div style="font-size:10.5px;color:#b9aa98;margin-top:2px;">${d.desc}</div></div><button type="button" class="btn danger sm" onclick="removeComp(${i})">&times;</button></div>`;
+      }).join('')
+    : '<div style="font-size:11px;color:#8e7e70;">No module components installed.</div>';
+  renderComponentsCatalog();
+
+  // 4. Fittings
+  document.getElementById('fit-limit-badge').textContent = `Slots: ${activeWagon.fittings.length}/${met.maxFit} · Max Grade ${met.maxGrade}`;
+  document.getElementById('installed-fittings').innerHTML = activeWagon.fittings.length
+    ? activeWagon.fittings.map((inst, i) => {
+        const d = FITTINGS.find(x => x.id === inst.id);
+        const ok = d && isFittingCompat(d, met);
+        return `<div class="installed-row ${ok ? '' : 'incompat-row'}"><div><span class="pill-badge ${ok ? '' : 'warn'}">${d.loc}${ok ? '' : ' · INCOMPATIBLE'}</span> <strong>${d.name}</strong> <span class="mono" style="color:#b9aa98;">(G${d.grade} · ${d.wt} lb)</span><div style="font-size:10.5px;color:#b9aa98;margin-top:2px;">${d.desc}</div></div><button type="button" class="btn danger sm" onclick="removeFit(${i})">&times;</button></div>`;
+      }).join('')
+    : '<div style="font-size:11px;color:#8e7e70;">No module fittings installed.</div>';
+  renderFittingsCatalog();
+
+  // 5. Custom Attachments
+  document.getElementById('custom-list').innerHTML = activeWagon.custom.length
+    ? activeWagon.custom.map((c, i) => `
+      <div class="installed-row">
+        <div><span class="pill-badge rose">${esc(c.type)} · ${esc(c.loc)}</span> <strong>${esc(c.name)}</strong> <span class="mono" style="color:#e4b96f;">(${c.wt} lb · ${c.cost} gp${c.ac ? ` · +${c.ac} AC` : ''})</span><div style="font-size:10.5px;color:#b9aa98;margin-top:2px;">${esc(c.desc)}</div></div>
+        <button type="button" class="btn danger sm" onclick="removeCustom(${i})">&times;</button>
+      </div>`).join('')
+    : '<div style="font-size:11px;color:#8e7e70;">No homebrew attachments added yet.</div>';
+
+  // 6. Furnishings
+  ['flywheel','plumbing','furnace','air'].forEach(u => {
+    const el = document.getElementById(`u-${u}`);
+    const has = met.utils.has(u);
+    el.textContent = `${u[0].toUpperCase() + u.slice(1)}: ${has ? 'Active' : 'No'}`;
+    el.classList.toggle('ok', has);
+  });
+  const lEl = document.getElementById('u-light');
+  lEl.textContent = met.lightBright ? `Lighting: ${met.lightBright * 5}ft Bright / ${met.lightDim * 5}ft Dim` : 'Lighting: None';
+  lEl.classList.toggle('ok', met.lightBright > 0);
+
+  if (!activeWagon.reno) activeWagon.reno = { patioOn: true, patioSide: 'left', cafeOn: true, cafeSide: 'right', secondOn: true, secondPos: 'rear' };
+  document.getElementById('installed-furnishings').innerHTML = activeWagon.furnishings.length
+    ? activeWagon.furnishings.map(f => {
+        const d = FURNISHINGS.find(x => x.id === f.id);
+        const ok = d && isFurnishingCompat(d, met);
+        let renoControls = '';
+        if (f.id === 'fold_out_patio') {
+          renoControls = `<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><button type="button" class="btn sm ${activeWagon.reno.patioOn ? 'primary' : ''}" onclick="toggleRenoFlag('patioOn')">Blueprint: ${activeWagon.reno.patioOn ? 'Deployed (ON)' : 'Stowed (OFF)'}</button><select onchange="setRenoVal('patioSide',this.value)" style="padding:3px 6px;background:#130e0d;color:#f0d8a4;border:1px solid rgba(226,177,112,.3);font-size:10.5px;"><option value="left" ${activeWagon.reno.patioSide==='left'?'selected':''}>Left Wall</option><option value="right" ${activeWagon.reno.patioSide==='right'?'selected':''}>Right Wall</option></select></div>`;
+        } else if (f.id === 'cafe_service') {
+          renoControls = `<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><button type="button" class="btn sm ${activeWagon.reno.cafeOn ? 'primary' : ''}" onclick="toggleRenoFlag('cafeOn')">Blueprint: ${activeWagon.reno.cafeOn ? 'Open (ON)' : 'Shuttered (OFF)'}</button><select onchange="setRenoVal('cafeSide',this.value)" style="padding:3px 6px;background:#130e0d;color:#f0d8a4;border:1px solid rgba(226,177,112,.3);font-size:10.5px;"><option value="right" ${activeWagon.reno.cafeSide==='right'?'selected':''}>Right Wall</option><option value="left" ${activeWagon.reno.cafeSide==='left'?'selected':''}>Left Wall</option></select></div>`;
+        } else if (f.id === 'second_story') {
+          renoControls = `<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><button type="button" class="btn sm ${activeWagon.reno.secondOn ? 'primary' : ''}" onclick="toggleRenoFlag('secondOn')">Roof Blueprint: ${activeWagon.reno.secondOn ? 'Shown (ON)' : 'Hidden (OFF)'}</button><select onchange="setRenoVal('secondPos',this.value)" style="padding:3px 6px;background:#130e0d;color:#f0d8a4;border:1px solid rgba(226,177,112,.3);font-size:10.5px;"><option value="front" ${activeWagon.reno.secondPos==='front'?'selected':''}>Front Roof</option><option value="middle" ${activeWagon.reno.secondPos==='middle'?'selected':''}>Center Roof</option><option value="rear" ${activeWagon.reno.secondPos==='rear'?'selected':''}>Rear Roof</option></select></div>`;
+        }
+        return `<div class="installed-row ${ok ? '' : 'incompat-row'}" style="flex-direction:column;align-items:stretch;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span><strong>${d.name}</strong> <span style="color:#b9aa98;">(${d.dims} · ${d.wt * f.qty} lb)</span>${ok ? '' : ' <span class="pill-badge warn">MISSING REQ</span>'}</span><div style="display:flex;gap:6px;align-items:center;"><button type="button" class="btn sm" onclick="changeFurnQty('${f.id}',-1)">-</button><span class="mono">${f.qty}</span><button type="button" class="btn sm" onclick="changeFurnQty('${f.id}',1)">+</button></div></div>${renoControls}</div>`;
+      }).join('')
+    : '<div style="font-size:11px;color:#8e7e70;">Bare cabin.</div>';
+  renderFurnishingsCatalog();
+
+  // 7. Layout & Blueprint
+  renderLayoutTab();
+
+  // 8. Cargo
+  document.getElementById('cargo-list').innerHTML = activeWagon.cargo.length
+    ? activeWagon.cargo.map((cg, i) => `
+      <div class="installed-row">
+        <div><span class="pill-badge">${esc(cg.cat)} · ${esc(cg.loc)}</span> <strong>${esc(cg.name)}</strong><div style="font-size:10.5px;color:#b9aa98;margin-top:2px;">Total: <strong style="color:#e4b96f;">${cg.qty * cg.wt} lbs</strong> · Value: ${cg.qty * cg.val} gp ${cg.notes ? '· ' + esc(cg.notes) : ''}</div></div>
+        <div style="display:flex;gap:5px;align-items:center;"><button type="button" class="btn sm" onclick="changeCargoQty(${i},-1)">-</button><span class="mono">${cg.qty}</span><button type="button" class="btn sm" onclick="changeCargoQty(${i},1)">+</button><button type="button" class="btn danger sm" onclick="removeCargo(${i})">&times;</button></div>
+      </div>`).join('')
+    : '<div style="font-size:11px;color:#8e7e70;">No cargo stowed.</div>';
+
+  // Live Summary Sheet
+  document.getElementById('sum-name').textContent = activeWagon.name;
+  document.getElementById('sum-model').textContent = `Level ${met.lvl} ${met.m.name} · ${activeWagon.hitched ? 'Hitched' : 'Unhitched'}`;
+  document.getElementById('sum-hp-text').textContent = `${activeWagon.hp} / ${met.maxHp} HP`;
+  document.getElementById('sum-hp-bar').style.width = `${Math.max(0, Math.min(100, Math.round((activeWagon.hp / met.maxHp) * 100)))}%`;
+
+  const compNames = activeWagon.components.map(c => COMPONENTS.find(x => x.id === c.id)?.name).filter(Boolean);
+  const fitNames = activeWagon.fittings.map(f => FITTINGS.find(x => x.id === f.id)?.name).filter(Boolean);
+  const custNames = activeWagon.custom.map(c => c.name);
+  const furnNames = activeWagon.furnishings.map(f => `${f.qty > 1 ? f.qty + 'x ' : ''}${FURNISHINGS.find(x => x.id === f.id)?.name}`);
+  document.getElementById('sum-details').innerHTML = `
+    <div><strong>Crew:</strong> ${esc(activeWagon.crewName)} (${activeWagon.crew.length} attuned)</div>
+    <div><strong>Draughts:</strong> ${met.dCount}&times; ${met.draught.name} (${met.draught.speed} ft)</div>
+    <div><strong>Components:</strong> ${compNames.length ? esc(compNames.join(', ')) : 'None'}</div>
+    <div><strong>Fittings:</strong> ${fitNames.length ? esc(fitNames.join(', ')) : 'None'}</div>
+    <div><strong>Custom Mods:</strong> ${custNames.length ? esc(custNames.join(', ')) : 'None'}</div>
+    <div><strong>Furnishings:</strong> ${furnNames.length ? esc(furnNames.join(', ')) : 'Bare cabin'}</div>
+    <div><strong>Cargo:</strong> ${activeWagon.cargo.length} entries (${met.effWt.toLocaleString()} / ${met.cap.toLocaleString()} lbs)</div>`;
+}
+
+// =========================================================================
+// CATALOG RENDERERS
+// =========================================================================
+function renderComponentsCatalog() {
+  const met = computeMetrics();
+  const q = (document.getElementById('comp-search').value || '').toLowerCase();
+  const loc = document.getElementById('comp-loc').value;
+  const showInc = document.getElementById('comp-show-incompat').checked;
+  const list = COMPONENTS.filter(c => {
+    const ok = isComponentCompat(c, activeWagon, met);
+    if (!showInc && !ok) return false;
+    if (loc !== 'ALL' && c.loc !== loc) return false;
+    if (q && !c.name.toLowerCase().includes(q) && !c.desc.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById('components-catalog').innerHTML = list.map(c => {
+    const ok = isComponentCompat(c, activeWagon, met);
+    return `<div class="item-card ${ok ? '' : 'incompat'}">
+      <div class="i-top"><span>${c.name}</span><span class="mono" style="color:${ok ? '#e593b0' : '#ffb4be'};">G${c.grade}${ok ? '' : ' · INCOMPAT'}</span></div>
+      <div class="i-meta">${c.loc} · ${c.wt} lbs · ${GRADE_PRICES[c.grade].toLocaleString()} gp · ${c.models.join('/')}</div>
+      <div class="i-desc">${c.desc}</div>
+      <button type="button" class="btn sm ${ok ? 'primary' : 'danger'}" style="--ws-accent:#e593b0;" onclick="installComp('${c.id}')">${ok ? '+ Install' : '+ Install (Incompatible)'}</button>
+    </div>`;
+  }).join('') || '<div style="font-size:11.5px;color:#8e7e70;">No matching components. Toggle "Show Incompatible" to view other models/grades.</div>';
+}
+
+function renderFittingsCatalog() {
+  const met = computeMetrics();
+  const q = (document.getElementById('fit-search').value || '').toLowerCase();
+  const loc = document.getElementById('fit-loc').value;
+  const showInc = document.getElementById('fit-show-incompat').checked;
+  const list = FITTINGS.filter(f => {
+    const ok = isFittingCompat(f, met);
+    if (!showInc && !ok) return false;
+    if (loc !== 'ALL' && f.loc !== loc) return false;
+    if (q && !f.name.toLowerCase().includes(q) && !f.desc.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById('fittings-catalog').innerHTML = list.map(f => {
+    const ok = isFittingCompat(f, met);
+    return `<div class="item-card ${ok ? '' : 'incompat'}">
+      <div class="i-top"><span>${f.name}</span><span class="mono" style="color:${ok ? '#f0bf6c' : '#ffb4be'};">G${f.grade}${ok ? '' : ' · INCOMPAT'}</span></div>
+      <div class="i-meta">${f.loc} · ${f.wt} lbs · ${GRADE_PRICES[f.grade].toLocaleString()} gp</div>
+      <div class="i-desc">${f.desc}</div>
+      <button type="button" class="btn sm ${ok ? '' : 'danger'}" style="--ws-accent:#f0bf6c;" onclick="installFit('${f.id}')">${ok ? '+ Install' : '+ Install (Incompatible)'}</button>
+    </div>`;
+  }).join('') || '<div style="font-size:11.5px;color:#8e7e70;">No matching fittings. Toggle "Show Incompatible" to view higher grades.</div>';
+}
+
+function renderFurnishingsCatalog() {
+  const met = computeMetrics();
+  const q = (document.getElementById('furn-search').value || '').toLowerCase();
+  const cat = document.getElementById('furn-cat').value;
+  const showInc = document.getElementById('furn-show-incompat').checked;
+  const list = FURNISHINGS.filter(f => {
+    const ok = isFurnishingCompat(f, met);
+    if (!showInc && !ok) return false;
+    if (cat !== 'ALL' && f.cat !== cat) return false;
+    if (q && !f.name.toLowerCase().includes(q) && !f.desc.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById('furnishings-catalog').innerHTML = list.map(f => {
+    const ok = isFurnishingCompat(f, met);
+    return `<div class="item-card ${ok ? '' : 'incompat'}">
+      <div class="i-top"><span>${f.name}</span><span class="mono" style="color:${ok ? '#e4b96f' : '#ffb4be'};">${f.price < 1 ? '3 cp' : f.price.toLocaleString() + ' gp'}</span></div>
+      <div class="i-meta">${f.cat} · ${f.dims} · ${f.wt} lbs${f.req ? ` · Req: ${f.req.join(', ')}` : ''}</div>
+      <div class="i-desc">${f.desc}</div>
+      <button type="button" class="btn sm ${ok ? '' : 'danger'}" onclick="addFurn('${f.id}')">${ok ? '+ Add' : '+ Add (Missing Req)'}</button>
+    </div>`;
+  }).join('') || '<div style="font-size:11.5px;color:#8e7e70;">No matching furnishings. Toggle "Show Incompatible" to view locked workstations.</div>';
+}
+
+// =========================================================================
+// SECTION 7: 4-DECK 12x12 BLUEPRINT ENGINE (EDGE-AWARE DOORS & WINDOWS)
+// =========================================================================
+function setBpTool(t) {
+  activeBpTool = t;
+  document.querySelectorAll('#bp-tool-palette [data-bptool]').forEach(b => b.classList.toggle('active-tool', b.dataset.bptool === t));
+}
+function toggleBpLighting() { activeWagon.showLightOverlay = !activeWagon.showLightOverlay; renderLayoutTab(); }
+function toggleRenoFlag(k) { activeWagon.reno[k] = !activeWagon.reno[k]; renderGarageAll(); }
+function setRenoVal(k, v) { activeWagon.reno[k] = v; renderGarageAll(); }
+
+function getFrontier12x12(activeSet) {
+  const MIN_X = -5, MAX_X = 6, MIN_Y = -4, MAX_Y = 7;
+  const frontier = new Set();
+  activeSet.forEach(k => {
+    const [x, y] = k.split(',').map(Number);
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx, dy]) => {
+      const nx = x + dx, ny = y + dy, nk = `${nx},${ny}`;
+      if (!activeSet.has(nk) && nx >= MIN_X && nx <= MAX_X && ny >= MIN_Y && ny <= MAX_Y) frontier.add(nk);
+    });
+  });
+  return frontier;
+}
+function getBounds(set) {
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  set.forEach(k => {
+    const [x, y] = k.split(',').map(Number);
+    if (x < minX) minX = x; if (x > maxX) maxX = x;
+    if (y < minY) minY = y; if (y > maxY) maxY = y;
+  });
+  return { minX, maxX, minY, maxY, cols: maxX - minX + 1, rows: maxY - minY + 1 };
+}
+
+function detectOuterEdge(x, y, evt) {
+  const rect = evt.currentTarget.getBoundingClientRect();
+  const rx = (evt.clientX - rect.left) / rect.width;
+  const ry = (evt.clientY - rect.top) / rect.height;
+  const candidates = [];
+  if (x === 0) candidates.push({ edge: 'left', dist: rx });
+  if (x === 1) candidates.push({ edge: 'right', dist: 1 - rx });
+  if (y === 0) candidates.push({ edge: 'top', dist: ry });
+  if (y === 3) candidates.push({ edge: 'bottom', dist: 1 - ry });
+  candidates.sort((a, b) => a.dist - b.dist);
+  return candidates[0]?.edge || (x === 0 ? 'left' : 'right');
+}
+
+function renderEdgeMarks(x, y) {
+  let html = '';
+  (activeWagon.doors || []).filter(d => d.x === x && d.y === y).forEach(d => {
+    html += `<span class="edge-mark door e-${d.edge}" title="Door (${d.edge})"></span>`;
+  });
+  (activeWagon.windows || []).filter(w => w.x === x && w.y === y).forEach(w => {
+    html += `<span class="edge-mark window e-${w.edge}" title="Window (${w.edge})"></span>`;
+  });
+  return html;
+}
+
+function renderLayoutTab() {
+  const met = computeMetrics();
+  const hasPatio = activeWagon.furnishings.some(f => f.id === 'fold_out_patio') && activeWagon.reno.patioOn;
+  const hasCafe = activeWagon.furnishings.some(f => f.id === 'cafe_service') && activeWagon.reno.cafeOn;
+  const hasSecond = activeWagon.furnishings.some(f => f.id === 'second_story') && activeWagon.reno.secondOn;
+
+  document.getElementById('btn-bp-light').textContent = `Lighting Overlay: ${activeWagon.showLightOverlay ? 'ON' : 'OFF'}`;
+
+  // Gear Organizer (Sections 3–6)
+  const rows = [];
+  activeWagon.components.forEach((c, i) => { const d = COMPONENTS.find(x => x.id === c.id); if (d) rows.push({ label: d.name, src: '3. Comp', loc: d.loc, st: c.station || 1, fn: `setCompStation(${i},this.value)` }); });
+  activeWagon.custom.forEach((c, i) => rows.push({ label: c.name, src: '5. Custom', loc: c.loc, st: c.station || 1, fn: `setCustStation(${i},this.value)` }));
+  activeWagon.fittings.forEach(f => { const d = FITTINGS.find(x => x.id === f.id); if (d) rows.push({ label: d.name, src: '4. Fit', loc: d.loc, st: null }); });
+  activeWagon.furnishings.forEach(f => { const d = FURNISHINGS.find(x => x.id === f.id); if (d) rows.push({ label: `${f.qty > 1 ? f.qty + 'x ' : ''}${d.name}`, src: '6. Furn', loc: 'Cabin', st: null }); });
+  document.getElementById('layout-organizer').innerHTML = rows.length
+    ? rows.map(r => `<div class="installed-row"><div><span class="pill-badge">${r.src} · ${r.loc}</span> <strong>${esc(r.label)}</strong></div>${r.st !== null ? `<select onchange="${r.fn}" style="padding:4px 7px;background:#130e0d;color:#f0bf6c;border:1px solid rgba(226,177,112,.3);font-size:11px;">${[1,2,3,4,5,6].map(n => `<option value="${n}" ${r.st == n ? 'selected' : ''}>Station #${n}</option>`).join('')}</select>` : '<span style="font-size:10.5px;color:#8e7e70;">Passive / Cabin</span>'}</div>`).join('')
+    : '<div style="font-size:11px;color:#8e7e70;">Pick items in Sections 3–6 to organize them here.</div>';
+
+  const mainSq = 8 + activeWagon.extraCubes.length;
+  const baseSq = activeWagon.hasBasement ? (4 + activeWagon.basementCubes.length) : 0;
+  const upperSq = hasSecond ? 4 : 0;
+  document.getElementById('layout-area-summary').textContent = `Total Floor Area: ${(mainSq + baseSq + upperSq) * 25} sq ft (${activeWagon.extraCubes.length} Main Cubes${activeWagon.hasBasement ? ` + ${activeWagon.basementCubes.length} Base Cubes` : ''})`;
+
+  // 1. Fixed Exterior (Edge-aware Doors & Windows)
+  const lBoard = activeWagon.runningBoards.includes('left'), rBoard = activeWagon.runningBoards.includes('right');
+  const lPatio = hasPatio && activeWagon.reno.patioSide === 'left', rPatio = hasPatio && activeWagon.reno.patioSide === 'right';
+  const lCafe = hasCafe && activeWagon.reno.cafeSide === 'left', rCafe = hasCafe && activeWagon.reno.cafeSide === 'right';
+  let extHtml = `<div class="ext-shell">`;
+  if (lPatio) extHtml += `<div class="side-addon">PATIO</div>`;
+  if (lCafe) extHtml += `<div class="side-addon cafe">CAFE</div>`;
+  if (lBoard) extHtml += `<div class="side-addon board" title="Running Board">RB</div>`;
+  extHtml += `<div class="grid-board" style="grid-template-columns:repeat(2,28px);">`;
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 2; x++) {
+    extHtml += `<div class="grid-cell" onclick="clickExteriorCell(${x},${y},event)">${renderEdgeMarks(x, y)}${y===0&&x===0?'F':''}</div>`;
+  }
+  extHtml += `</div>`;
+  if (rBoard) extHtml += `<div class="side-addon board" title="Running Board">RB</div>`;
+  if (rCafe) extHtml += `<div class="side-addon cafe">CAFE</div>`;
+  if (rPatio) extHtml += `<div class="side-addon">PATIO</div>`;
+  extHtml += `</div>`;
+  document.getElementById('grid-exterior').innerHTML = extHtml;
+
+  // 2. Roof Deck
+  const lOver = activeWagon.overhangs.includes('left'), rOver = activeWagon.overhangs.includes('right');
+  const sPos = activeWagon.reno.secondPos;
+  let roofHtml = `<div class="ext-shell">`;
+  if (lOver) roofHtml += `<div class="side-addon overhang" title="Roof Overhang">OH</div>`;
+  roofHtml += `<div class="grid-board" style="grid-template-columns:repeat(2,28px);">`;
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 2; x++) {
+    const k = `${x},${y}`;
+    const st = activeWagon.roofStations.find(s => s.x === x && s.y === y);
+    const isH = activeWagon.roofHatch === k;
+    const is2nd = hasSecond && ((sPos === 'front' && y <= 1) || (sPos === 'middle' && (y === 1 || y === 2)) || (sPos === 'rear' && y >= 2));
+    roofHtml += `<div class="grid-cell roof-cell ${is2nd ? 'second-story' : ''}" onclick="clickRoofCell(${x},${y})">${st ? `<span class="station-dot">${st.num}</span>` : (isH ? '<span class="hatch-box">H</span>' : (is2nd ? '2F' : ''))}</div>`;
+  }
+  roofHtml += `</div>`;
+  if (rOver) roofHtml += `<div class="side-addon overhang" title="Roof Overhang">OH</div>`;
+  roofHtml += `</div>`;
+  document.getElementById('grid-roof').innerHTML = roofHtml;
+
+  // 3. Main Interior (Symmetrical 12x12 Max)
+  const coreInt = new Set();
+  for (let x = 0; x < 2; x++) for (let y = 0; y < 4; y++) coreInt.add(`${x},${y}`);
+  const activeInt = new Set([...coreInt, ...activeWagon.extraCubes]);
+  const frontInt = getFrontier12x12(activeInt);
+  const bInt = getBounds(activeInt);
+  document.getElementById('interior-bounds-label').textContent = `Core 2×4 · Active Grid: ${bInt.cols}×${bInt.rows} (Max 12×12)${met.lightBright && activeWagon.showLightOverlay ? ` · Lit (${met.lightBright*5}ft Bright / ${met.lightDim*5}ft Dim)` : ''}`;
+  const drawBInt = getBounds(new Set([...activeInt, ...frontInt]));
+  let intHtml = `<div class="grid-board" style="grid-template-columns:repeat(${drawBInt.cols},28px);">`;
+  for (let y = drawBInt.minY; y <= drawBInt.maxY; y++) {
+    for (let x = drawBInt.minX; x <= drawBInt.maxX; x++) {
+      const k = `${x},${y}`;
+      if (activeInt.has(k)) {
+        const isExtra = !coreInt.has(k);
+        const st = activeWagon.interiorStations.find(s => s.x === x && s.y === y);
+        const isH = activeWagon.interiorHatch === k, isS = activeWagon.serviceHatch === k;
+        let litClass = '';
+        if (met.lightBright > 0 && activeWagon.showLightOverlay) {
+          const dist = Math.hypot(x - 0.5, y - 1.5);
+          if (dist <= met.lightBright) litClass = 'lit-bright';
+          else if (dist <= met.lightDim) litClass = 'lit-dim';
+        }
+        intHtml += `<div class="grid-cell ${isExtra ? 'extra' : 'core-mark'} ${litClass}" onclick="clickInteriorCell(${x},${y},${isExtra},event)">${renderEdgeMarks(x, y)}${st ? `<span class="station-dot">${st.num}</span>` : (isS ? `<span class="svc-box">${activeWagon.hasBasement ? 'B' : 'S'}</span>` : (isH ? '<span class="hatch-box">H</span>' : (isExtra ? 'C' : '')))}</div>`;
+      } else if (frontInt.has(k)) {
+        intHtml += `<div class="grid-cell frontier" onclick="addExtraCube('${k}')" title="Add Extraspatial Cube">+</div>`;
+      } else {
+        intHtml += `<div class="grid-cell empty-void"></div>`;
+      }
+    }
+  }
+  intHtml += `</div>`;
+  document.getElementById('grid-interior').innerHTML = intHtml;
+
+  // 4. Basement (12x12 Max)
+  const bWrap = document.getElementById('basement-wrap');
+  document.getElementById('btn-basement').textContent = activeWagon.hasBasement ? 'Remove Basement Deck' : '+ Build Basement Deck (1,500 gp)';
+  bWrap.classList.toggle('hidden', !activeWagon.hasBasement);
+  if (activeWagon.hasBasement) {
+    const coreBase = new Set(['0,1','1,1','0,2','1,2']);
+    const activeBase = new Set([...coreBase, ...activeWagon.basementCubes]);
+    const frontBase = getFrontier12x12(activeBase);
+    const bBase = getBounds(activeBase);
+    document.getElementById('basement-bounds-label').textContent = `Core 2×2 · Active Grid: ${bBase.cols}×${bBase.rows} (Max 12×12) · Click '+' to add Cube`;
+    const drawBBase = getBounds(new Set([...activeBase, ...frontBase]));
+    let bHtml = `<div class="grid-board" style="grid-template-columns:repeat(${drawBBase.cols},28px);">`;
+    for (let y = drawBBase.minY; y <= drawBBase.maxY; y++) {
+      for (let x = drawBBase.minX; x <= drawBBase.maxX; x++) {
+        const k = `${x},${y}`;
+        if (activeBase.has(k)) {
+          const isExtra = !coreBase.has(k);
+          bHtml += `<div class="grid-cell ${isExtra ? 'base-extra' : 'base-cell'}" onclick="clickBasementCell('${k}',${isExtra})">${k === '0,2' ? '<span class="svc-box">UP</span>' : (isExtra ? 'C' : '')}</div>`;
+        } else if (frontBase.has(k)) {
+          bHtml += `<div class="grid-cell frontier" onclick="addBasementCube('${k}')" title="Add Basement Cube">+</div>`;
+        } else {
+          bHtml += `<div class="grid-cell empty-void"></div>`;
+        }
+      }
+    }
+    bHtml += `</div>`;
+    document.getElementById('grid-basement').innerHTML = bHtml;
+  }
+}
+
+function setCompStation(i, val) { activeWagon.components[i].station = parseInt(val); renderGarageAll(); }
+function setCustStation(i, val) { activeWagon.custom[i].station = parseInt(val); renderGarageAll(); }
+
+function clickExteriorCell(x, y, evt) {
+  const edge = detectOuterEdge(x, y, evt);
+  if (activeBpTool === 'door') {
+    const idx = activeWagon.doors.findIndex(d => d.x === x && d.y === y && d.edge === edge);
+    if (idx >= 0) activeWagon.doors.splice(idx, 1); else activeWagon.doors.push({ x, y, edge });
+  } else if (activeBpTool === 'window') {
+    const idx = activeWagon.windows.findIndex(w => w.x === x && w.y === y && w.edge === edge);
+    if (idx >= 0) activeWagon.windows.splice(idx, 1); else activeWagon.windows.push({ x, y, edge });
+  } else if (activeBpTool === 'running_board') {
+    const side = x === 0 ? 'left' : 'right';
+    activeWagon.runningBoards = activeWagon.runningBoards.includes(side) ? activeWagon.runningBoards.filter(s => s !== side) : [...activeWagon.runningBoards, side];
+  } else if (activeBpTool === 'erase') {
+    activeWagon.doors = activeWagon.doors.filter(d => !(d.x === x && d.y === y));
+    activeWagon.windows = activeWagon.windows.filter(w => !(w.x === x && w.y === y));
+  }
+  renderLayoutTab();
+}
+
+function clickRoofCell(x, y) {
+  const k = `${x},${y}`;
+  const num = parseInt(document.getElementById('bp-station-num').value) || 1;
+  if (activeBpTool === 'station') {
+    activeWagon.roofStations = activeWagon.roofStations.filter(s => !(s.x === x && s.y === y) && s.num !== num);
+    activeWagon.roofStations.push({ x, y, num });
+  } else if (activeBpTool === 'hatch') {
+    activeWagon.roofHatch = k;
+  } else if (activeBpTool === 'overhang') {
+    const side = x === 0 ? 'left' : 'right';
+    activeWagon.overhangs = activeWagon.overhangs.includes(side) ? activeWagon.overhangs.filter(s => s !== side) : [...activeWagon.overhangs, side];
+  } else if (activeBpTool === 'erase') {
+    activeWagon.roofStations = activeWagon.roofStations.filter(s => !(s.x === x && s.y === y));
+  }
+  renderLayoutTab();
+}
+
+function clickInteriorCell(x, y, isExtra, evt) {
+  const k = `${x},${y}`;
+  const num = parseInt(document.getElementById('bp-station-num').value) || 1;
+  if (activeBpTool === 'door') {
+    const edge = detectOuterEdge(x, y, evt);
+    const idx = activeWagon.doors.findIndex(d => d.x === x && d.y === y && d.edge === edge);
+    if (idx >= 0) activeWagon.doors.splice(idx, 1); else activeWagon.doors.push({ x, y, edge });
+  } else if (activeBpTool === 'window') {
+    const edge = detectOuterEdge(x, y, evt);
+    const idx = activeWagon.windows.findIndex(w => w.x === x && w.y === y && w.edge === edge);
+    if (idx >= 0) activeWagon.windows.splice(idx, 1); else activeWagon.windows.push({ x, y, edge });
+  } else if (activeBpTool === 'hatch') {
+    activeWagon.interiorHatch = k;
+  } else if (activeBpTool === 'service') {
+    activeWagon.serviceHatch = k;
+  } else if (activeBpTool === 'station') {
+    activeWagon.interiorStations = activeWagon.interiorStations.filter(s => !(s.x === x && s.y === y) && s.num !== num);
+    activeWagon.interiorStations.push({ x, y, num });
+  } else if (activeBpTool === 'erase' || activeBpTool === 'cube') {
+    if (isExtra) {
+      activeWagon.extraCubes = activeWagon.extraCubes.filter(c => c !== k);
+      activeWagon.interiorStations = activeWagon.interiorStations.filter(s => !(s.x === x && s.y === y));
+      renderGarageAll(); return;
+    }
+    if (activeBpTool === 'erase') {
+      activeWagon.interiorStations = activeWagon.interiorStations.filter(s => !(s.x === x && s.y === y));
+      activeWagon.doors = activeWagon.doors.filter(d => !(d.x === x && d.y === y));
+      activeWagon.windows = activeWagon.windows.filter(w => !(w.x === x && w.y === y));
+    }
+  }
+  renderLayoutTab();
+}
+
+function addExtraCube(k) { activeWagon.extraCubes.push(k); renderGarageAll(); }
+function addBasementCube(k) { activeWagon.basementCubes.push(k); renderGarageAll(); }
+function clickBasementCell(k, isExtra) { if (isExtra) { activeWagon.basementCubes = activeWagon.basementCubes.filter(x => x !== k); renderGarageAll(); } }
+function toggleBasement() {
+  activeWagon.hasBasement = !activeWagon.hasBasement;
+  if (!activeWagon.hasBasement) activeWagon.basementCubes = [];
+  renderGarageAll();
+}
+
+// =========================================================================
+// PREVIEW SHEETS (2-PAGE DELVER'S GUIDE RECREATION)
+// =========================================================================
+function openPreviewSheets() {
+  const met = computeMetrics();
+  const kitUses = KIT_DATA[activeWagon.kit]?.uses || 4;
+  const raceTime = Math.max(1, 2 + (parseInt(activeWagon.con) || 0));
+
+  const actRows = [
+    ...activeWagon.components.map(c => { const d = COMPONENTS.find(x => x.id === c.id); return { st: c.station || 1, name: `${d.name} (G${d.grade})`, desc: d.desc }; }),
+    ...activeWagon.custom.map(c => ({ st: c.station || '—', name: `${c.name} [Custom]`, desc: c.desc }))
+  ];
+  let actHtml = '';
+  for (let i = 0; i < Math.max(4, actRows.length); i++) {
+    const r = actRows[i];
+    actHtml += r
+      ? `<tr><td class="mono" style="text-align:center;font-weight:700;color:#8b261d;">#${r.st}</td><td><strong>${esc(r.name)}</strong></td><td>${esc(r.desc)}</td></tr>`
+      : `<tr style="height:18px;"><td>&mdash;</td><td></td><td></td></tr>`;
+  }
+
+  const byLoc = (loc) => [
+    ...activeWagon.components.filter(c => COMPONENTS.find(d => d.id === c.id)?.loc === loc).map(c => { const d = COMPONENTS.find(x => x.id === c.id); return { name: `${d.name} (G${d.grade})`, desc: d.desc }; }),
+    ...activeWagon.fittings.filter(f => FITTINGS.find(d => d.id === f.id)?.loc === loc).map(f => { const d = FITTINGS.find(x => x.id === f.id); return { name: `${d.name} (G${d.grade})`, desc: d.desc }; }),
+    ...activeWagon.custom.filter(c => c.loc === loc).map(c => ({ name: `${c.name} [Custom]`, desc: c.desc }))
+  ];
+  const makeSlots = (items, count) => {
+    let h = '';
+    for (let i = 0; i < count; i++) {
+      const it = items[i];
+      h += it
+        ? `<div style="padding:4px 6px;border-bottom:1px solid #cbbba0;min-height:36px;"><div style="font-weight:700;font-size:9px;color:#8b261d;">${esc(it.name)}</div><div style="font-size:8px;line-height:1.3;">${esc(it.desc)}</div></div>`
+        : `<div class="dg-ruled" style="border-bottom:1px solid #cbbba0;min-height:36px;"></div>`;
+    }
+    return h;
+  };
+  const bodyItems = byLoc('Body'), roofItems = byLoc('Roof'), intItems = byLoc('Interior');
+  const wheelItems = byLoc('Wheels'), cabinItems = byLoc('Cabin'), frameItems = byLoc('Frame');
+
+  const lockedStorage = [];
+  if (activeWagon.fittings.some(f => f.id === 'armored_storage')) lockedStorage.push('Armored Storage Strongbox (AC 19, 50 HP, DC 17 Lock)');
+  if (activeWagon.furnishings.some(f => f.id === 'floor_safe')) lockedStorage.push('Extraspatial Floor Safe (2-ft iron vault)');
+
+  const invText = activeWagon.cargo.map(c => `${c.qty}x ${c.name} (${c.qty * c.wt} lb, ${c.loc})`).join(' · ');
+
+  const page1 = `
+    <div class="dg-page">
+      <div style="display:grid;grid-template-columns:1.1fr 2.2fr;gap:8px;border-bottom:2px solid #3b2f23;padding-bottom:8px;">
+        <div style="background:#3b2f23;color:#f6efe0;padding:8px 10px;border-radius:3px;display:flex;flex-direction:column;justify-content:center;">
+          <div style="font-size:7.5px;letter-spacing:.18em;text-transform:uppercase;color:#dfd0b4;">THE DELVER'S GUIDE TO</div>
+          <div class="cinzel" style="font-size:18px;font-weight:800;letter-spacing:.08em;line-height:1.1;">BEAST WORLD</div>
+          <div style="font-size:7.5px;letter-spacing:.15em;color:#e8c568;margin-top:2px;">DELVER WAGON SHEET</div>
+        </div>
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:6px;">
+          <div class="dg-box" style="padding:5px 8px;"><div class="dg-lbl">Wagon Name</div><div class="dg-val">${esc(activeWagon.name)}</div></div>
+          <div class="dg-box" style="padding:5px 8px;"><div class="dg-lbl">Model</div><div class="dg-val" style="color:#8b261d;">${met.m.name}</div></div>
+          <div class="dg-box" style="padding:5px 8px;"><div class="dg-lbl">Crew Name</div><div style="font-size:11px;font-weight:600;">${esc(activeWagon.crewName)}</div></div>
+          <div class="dg-box" style="padding:5px 8px;display:flex;justify-content:space-between;"><div><div class="dg-lbl">Level</div><div class="dg-val mono">${met.lvl}</div></div><div style="text-align:right;"><div class="dg-lbl">Value</div><div class="mono" style="font-size:10px;font-weight:700;">${met.cost.toLocaleString()} gp</div></div></div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1.3fr 1.3fr;gap:8px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <div class="dg-box" style="padding:6px;text-align:center;background:#efe5d0;"><div class="dg-lbl">Wagon AC</div><div class="mono" style="font-size:22px;font-weight:700;">${met.ac}</div></div>
+          <div class="dg-box" style="padding:6px;text-align:center;"><div class="dg-lbl">Drive Bonus</div><div class="mono" style="font-size:18px;font-weight:700;">${met.drive >= 0 ? '+' : ''}${met.drive}</div></div>
+          <div class="dg-box" style="padding:5px;text-align:center;"><div class="dg-lbl">Maneuverability</div><div class="mono" style="font-size:13px;font-weight:700;color:#8b261d;">${met.man}</div></div>
+          <div class="dg-box" style="padding:5px;text-align:center;"><div class="dg-lbl">Adaptability</div><div class="mono" style="font-size:13px;font-weight:700;color:#235863;">${met.adp}</div></div>
+        </div>
+
+        <div class="dg-box" style="padding:6px 8px;display:flex;flex-direction:column;justify-content:space-between;">
+          <div style="display:flex;justify-content:space-between;border-bottom:1px solid #cbbba0;padding-bottom:3px;">
+            <div><div class="dg-lbl">Current HP</div><div class="mono" style="font-size:15px;font-weight:700;color:#8b261d;">${activeWagon.hp}</div></div>
+            <div style="text-align:right;"><div class="dg-lbl">Max HP</div><div class="mono" style="font-size:15px;font-weight:700;">${met.maxHp}</div></div>
+          </div>
+          <div style="font-size:8.5px;display:flex;justify-content:space-between;"><span>Breakdown: <strong>${met.brkHp} HP</strong></span><span>CON: <strong>+${activeWagon.con}</strong></span></div>
+          <div style="font-size:8.5px;">Exhaustion: <strong class="mono">0 - 0 - 0 - 0 - 0 - 0</strong></div>
+          <div style="font-size:8px;color:#5b4d3e;">Racing Time: <strong>${raceTime} min</strong> · Sprint Rounds: [ ][ ][ ][ ]</div>
+        </div>
+
+        <div class="dg-box" style="padding:6px 8px;display:flex;flex-direction:column;justify-content:space-between;">
+          <div style="display:flex;justify-content:space-between;">
+            <div><div class="dg-lbl">Speed</div><div class="mono" style="font-size:14px;font-weight:700;">${met.draught.speed} ft</div></div>
+            <div style="text-align:right;"><div class="dg-lbl">Weight / Capacity</div><div class="mono" style="font-size:11px;font-weight:700;">${met.effWt.toLocaleString()} / ${met.cap.toLocaleString()} lb</div></div>
+          </div>
+          <div style="border-top:1px solid #cbbba0;padding-top:3px;font-size:8.5px;">
+            <strong>Draughts:</strong> ${met.dCount}&times; ${esc(met.draught.name)}<br>
+            <strong>Draught Actions:</strong> Dash, Disengage, Dodge
+          </div>
+          <div style="border-top:1px solid #cbbba0;padding-top:3px;font-size:8.5px;display:flex;justify-content:space-between;">
+            <span><strong>Kit (${activeWagon.kit}):</strong> ${'&#9675;'.repeat(kitUses)}</span>
+            <span style="font-size:7px;color:#5b4d3e;">LES·MOD·GRT·SUP</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px;">
+        <div class="dg-box" style="overflow:hidden;">
+          <div class="dg-bar"><span>Crew Members</span><span>Role &amp; Bonus</span></div>
+          <div style="padding:5px 7px;font-size:8.5px;line-height:1.55;">
+            ${activeWagon.crew.map(c => `<div><strong>${esc(c.name)}</strong> &mdash; ${esc(c.role)} (${esc(c.bonus)})</div>`).join('')}
+            ${activeWagon.passengers.length ? `<div style="margin-top:4px;border-top:1px dashed #cbbba0;padding-top:3px;"><strong>Passengers/Pets:</strong> ${activeWagon.passengers.map(p => esc(p.name)).join(', ')}</div>` : ''}
+          </div>
+        </div>
+        <div class="dg-box" style="overflow:hidden;">
+          <div class="dg-bar"><span>Component Activation</span><span>Station &amp; Rules</span></div>
+          <table class="dg-table">
+            <thead><tr><th style="width:28px;text-align:center;">#</th><th style="width:32%;">Component</th><th>Activation / Effect</th></tr></thead>
+            <tbody>${actHtml}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="dg-box" style="flex:1;padding:8px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div style="display:flex;justify-content:space-between;border-bottom:1px solid #3b2f23;padding-bottom:3px;margin-bottom:6px;">
+          <span class="cinzel" style="font-size:11px;font-weight:700;">SCHEMATIC</span>
+          <span style="font-size:8px;color:#5b4d3e;">Fixed Exterior (10&times;20) · Roof Deck · Main Interior (${8 + activeWagon.extraCubes.length} sq)</span>
+        </div>
+        <div style="display:flex;justify-content:space-around;align-items:center;flex-wrap:wrap;gap:12px;flex:1;">
+          <div style="text-align:center;"><div class="dg-lbl" style="margin-bottom:4px;">Fixed Exterior</div>${document.getElementById('grid-exterior').innerHTML}</div>
+          <div style="text-align:center;"><div class="dg-lbl" style="margin-bottom:4px;">Roof Deck</div>${document.getElementById('grid-roof').innerHTML}</div>
+          <div style="text-align:center;"><div class="dg-lbl" style="margin-bottom:4px;">Main Interior</div>${document.getElementById('grid-interior').innerHTML}</div>
+        </div>
+        <div style="border-top:1px solid #3b2f23;padding-top:5px;margin-top:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font:700 7.5px Cinzel,serif;">
+          <span>[H] LADDER &amp; HATCH</span><span>[OH] OVERHANG</span><span>[S/B] SERVICE HATCH</span>
+          <span>&#9632; DOOR (RED)</span><span>&#9633; WINDOW (TEAL)</span><span>[RB] RUNNING BOARD</span><span>&#9679; STATION #1–6</span>
+        </div>
+      </div>
+    </div>`;
+
+  const page2 = `
+    <div class="dg-page">
+      <div style="display:flex;justify-content:space-between;border-bottom:2px solid #3b2f23;padding-bottom:4px;">
+        <span class="cinzel" style="font-size:12px;font-weight:700;">COMPONENTS &amp; FITTINGS DIAGRAM</span>
+        <span style="font-size:9px;color:#5b4d3e;">${esc(activeWagon.name)} &mdash; Level ${met.lvl} ${met.m.name}</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:stretch;">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="dg-box" style="flex:1;"><div class="dg-bar"><span>Body</span></div>${makeSlots(bodyItems, 4)}</div>
+          <div class="dg-box"><div class="dg-bar"><span>Wheels</span></div>${makeSlots(wheelItems, 2)}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+          <div class="dg-box"><div class="dg-bar"><span>Roof</span></div>${makeSlots(roofItems, 2)}</div>
+          <div style="display:flex;align-items:center;justify-content:center;padding:4px;">
+            <svg viewBox="0 0 260 155" style="width:100%;max-width:230px;height:auto;">
+              <line x1="130" y1="22" x2="130" y2="2" stroke="#8b261d" stroke-width="2" />
+              <line x1="55" y1="68" x2="4" y2="52" stroke="#8b261d" stroke-width="2" />
+              <line x1="175" y1="58" x2="256" y2="30" stroke="#8b261d" stroke-width="2" />
+              <line x1="62" y1="122" x2="4" y2="132" stroke="#8b261d" stroke-width="2" />
+              <line x1="125" y1="108" x2="125" y2="153" stroke="#8b261d" stroke-width="2" />
+              <line x1="205" y1="106" x2="256" y2="124" stroke="#8b261d" stroke-width="2" />
+              <ellipse cx="130" cy="136" rx="105" ry="10" fill="rgba(59,47,35,0.12)" />
+              <g transform="translate(65,114)"><circle r="21" fill="#e6d8bc" stroke="#2b2118" stroke-width="2.2"/><circle r="16" fill="none" stroke="#2b2118" stroke-width="1.2"/><circle r="4" fill="#3b2f23"/></g>
+              <g transform="translate(182,102)"><circle r="17" fill="#dfd0b4" stroke="#2b2118" stroke-width="1.8"/><circle r="12" fill="none" stroke="#2b2118" stroke-width="1"/></g>
+              <polygon points="36,96 196,86 238,94 234,99 194,92 36,102" fill="#b8a68a" stroke="#2b2118" stroke-width="1.5"/>
+              <polygon points="42,40 162,33 162,92 42,99" fill="#efe5d0" stroke="#2b2118" stroke-width="1.8"/>
+              <polygon points="162,33 196,38 196,88 162,92" fill="#dfd0b4" stroke="#2b2118" stroke-width="1.8"/>
+              <polygon points="166,68 192,71 192,83 166,80" fill="#8b261d" stroke="#2b2118" stroke-width="1.4"/>
+              <rect x="60" y="50" width="22" height="22" fill="#cbd5e1" stroke="#2b2118" stroke-width="1.4"/>
+              <rect x="108" y="48" width="20" height="44" fill="#dfd0b4" stroke="#2b2118" stroke-width="1.4"/>
+              <polygon points="30,36 164,26 212,35 198,42 162,35 34,43" fill="#8b261d" stroke="#2b2118" stroke-width="1.8"/>
+              <polygon points="44,24 156,17 164,26 30,36" fill="#a6392b" stroke="#2b2118" stroke-width="1.6"/>
+              <g transform="translate(148,112)"><circle r="21" fill="#e6d8bc" stroke="#2b2118" stroke-width="2.2"/><circle r="16" fill="none" stroke="#2b2118" stroke-width="1.2"/><circle r="4" fill="#3b2f23"/></g>
+            </svg>
+          </div>
+          <div class="dg-box"><div class="dg-bar"><span>Cabin</span></div>${makeSlots(cabinItems, 2)}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="dg-box"><div class="dg-bar"><span>Interior</span></div>${makeSlots(intItems, 2)}</div>
+          <div class="dg-box" style="flex:1;"><div class="dg-bar"><span>Frame</span></div>${makeSlots(frameItems, 4)}</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px;flex:1;">
+        <div class="dg-box" style="overflow:hidden;">
+          <div class="dg-bar"><span>Component Locations</span></div>
+          <div class="dg-subbar">Roof</div>
+          <div style="padding:4px 7px;font-size:8.5px;border-bottom:1px solid #cbbba0;">1. ${roofItems[0] ? esc(roofItems[0].name) : '&mdash;'}</div>
+          <div style="padding:4px 7px;font-size:8.5px;border-bottom:1px solid #cbbba0;">2. ${roofItems[1] ? esc(roofItems[1].name) : '&mdash;'}</div>
+          <div class="dg-subbar">Interior</div>
+          <div style="padding:4px 7px;font-size:8.5px;border-bottom:1px solid #cbbba0;">1. ${intItems[0] ? esc(intItems[0].name) : '&mdash;'}</div>
+          <div style="padding:4px 7px;font-size:8.5px;border-bottom:1px solid #cbbba0;">2. ${intItems[1] ? esc(intItems[1].name) : '&mdash;'}</div>
+          <div class="dg-subbar">Body</div>
+          <div style="padding:4px 7px;font-size:8.5px;border-bottom:1px solid #cbbba0;">1. ${bodyItems[0] ? esc(bodyItems[0].name) : '&mdash;'}</div>
+          <div style="padding:4px 7px;font-size:8.5px;border-bottom:1px solid #cbbba0;">2. ${bodyItems[1] ? esc(bodyItems[1].name) : '&mdash;'}</div>
+          <div style="padding:4px 7px;font-size:8.5px;border-bottom:1px solid #cbbba0;">3. ${bodyItems[2] ? esc(bodyItems[2].name) : '&mdash;'}</div>
+          <div style="padding:4px 7px;font-size:8.5px;">4. ${bodyItems[3] ? esc(bodyItems[3].name) : '&mdash;'}</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="dg-box" style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+            <div class="dg-bar"><span>Inventory &amp; Furnishings</span><span>${met.effWt.toLocaleString()} / ${met.cap.toLocaleString()} lbs</span></div>
+            <div class="dg-ruled" style="padding:6px 8px;font-size:8.5px;line-height:15px;flex:1;">
+              <div><strong>Cargo:</strong> ${invText ? esc(invText) : 'None stowed.'}</div>
+              <div style="margin-top:4px;"><strong>Furnishings:</strong> ${activeWagon.furnishings.map(f => `${f.qty > 1 ? f.qty + 'x ' : ''}${FURNISHINGS.find(x => x.id === f.id)?.name}`).join(', ') || 'Bare cabin'}</div>
+            </div>
+          </div>
+          <div class="dg-box" style="min-height:85px;display:flex;flex-direction:column;overflow:hidden;">
+            <div class="dg-subbar">Locked / Protected Storage</div>
+            <div class="dg-ruled" style="padding:6px 8px;font-size:8.5px;line-height:15px;flex:1;">
+              ${lockedStorage.length ? esc(lockedStorage.join(' · ')) : 'None installed.'}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  document.getElementById('preview-sheets-content').innerHTML = page1 + page2;
+  document.getElementById('preview-sheets-modal').classList.remove('hidden');
+}
+function closePreviewSheets() { document.getElementById('preview-sheets-modal').classList.add('hidden'); }
+
+// =========================================================================
+// FORM & MUTATION HANDLERS
+// =========================================================================
+function syncIdentityInputs(recalcHp = false) {
+  activeWagon.name = document.getElementById('f-name').value || 'Unnamed Wagon';
+  activeWagon.crewName = document.getElementById('f-crew-name').value || 'Delvers';
+  activeWagon.level = Math.max(1, Math.min(20, parseInt(document.getElementById('f-level').value) || 1));
+  activeWagon.drive = parseInt(document.getElementById('f-drive').value) || 0;
+  activeWagon.wain = parseInt(document.getElementById('f-wain').value) || 0;
+  activeWagon.con = parseInt(document.getElementById('f-con').value) || 0;
+  activeWagon.draughtCount = Math.max(1, Math.min(12, parseInt(document.getElementById('f-draught-count').value) || 2));
+  activeWagon.kit = document.getElementById('f-kit').value;
+  if (recalcHp) activeWagon.hp = computeMetrics().maxHp;
+  renderGarageAll();
+}
+function selectModel(m) { activeWagon.model = m; activeWagon.hp = computeMetrics().maxHp; renderGarageAll(); }
+function selectDraught(id) {
+  const d = DRAUGHTS.find(x => x.id === id);
+  if (!d || !isDraughtCompat(d, activeWagon)) return;
+  activeWagon.draughtId = id;
+  if (id === 'sled_hounds' && activeWagon.draughtCount < 4) activeWagon.draughtCount = 6;
+  activeWagon.hp = computeMetrics().maxHp;
+  renderGarageAll();
+}
+function toggleHitched() { activeWagon.hitched = !activeWagon.hitched; renderGarageAll(); }
+function adjustHp(d) { activeWagon.hp = Math.max(0, Math.min(computeMetrics().maxHp, activeWagon.hp + d)); renderGarageAll(); }
+function adjustCustomHp(sign) {
+  const raw = parseInt(document.getElementById('hp-custom-amt').value, 10);
+  const amt = isNaN(raw) || raw <= 0 ? 1 : raw;
+  adjustHp(sign * amt);
+}
+function fullRepair() { activeWagon.hp = computeMetrics().maxHp; renderGarageAll(); }
+
+function addCrewMember() { if (activeWagon.crew.length < 8) { activeWagon.crew.push({ name:'New Member', role:'Navigator', station:'Roof', bonus:'+3' }); renderGarageAll(); } }
+function updateCrew(i, k, v) {
+  activeWagon.crew[i][k] = v;
+  if (activeWagon.crew[i].role.startsWith('Driver') && !isNaN(parseInt(activeWagon.crew[i].bonus))) activeWagon.drive = parseInt(activeWagon.crew[i].bonus);
+  renderGarageAll();
+}
+function removeCrew(i) { activeWagon.crew.splice(i, 1); renderGarageAll(); }
+function addPassenger() { activeWagon.passengers.push({ name:'New Companion', type:'NPC / Pet', spot:'Interior', notes:'' }); renderGarageAll(); }
+function updatePassenger(i, k, v) { activeWagon.passengers[i][k] = v; }
+function removePassenger(i) { activeWagon.passengers.splice(i, 1); renderGarageAll(); }
+
+function installComp(id) { activeWagon.components.push({ id, station: (activeWagon.components.length % 6) + 1 }); renderGarageAll(); }
+function removeComp(i) { activeWagon.components.splice(i, 1); renderGarageAll(); }
+function installFit(id) { activeWagon.fittings.push({ id }); renderGarageAll(); }
+function removeFit(i) { activeWagon.fittings.splice(i, 1); renderGarageAll(); }
+
+function applyCustomPreset(k) {
+  const p = {
+    xbow:  { n:'Pintle Heavy Crossbow', t:'Homebrew Weapon', l:'Roof', w:25, c:75, a:0, d:'Ranged (100/400), 1d10 piercing; swivels 180 deg.' },
+    rack:  { n:'Padded Potion Rack', t:'Custom Fitting', l:'Cabin', w:40, c:65, a:0, d:'Holds 24 potions safely during skids.' },
+    floor: { n:"Smuggler's False Floor", t:'Improvised Mod', l:'Interior', w:85, c:120, a:0, d:'DC 16 Investigation to spot; conceals 300 lbs.' },
+    oil:   { n:'Rear Boiling Oil Spout', t:'Homebrew Weapon', l:'Body', w:180, c:150, a:0, d:'Action: 15-ft slick behind wagon (2d6 fire).' }
+  }[k];
+  document.getElementById('c-name').value = p.n; document.getElementById('c-type').value = p.t;
+  document.getElementById('c-loc').value = p.l; document.getElementById('c-wt').value = p.w;
+  document.getElementById('c-cost').value = p.c; document.getElementById('c-ac').value = p.a;
+  document.getElementById('c-desc').value = p.d;
+}
+function addCustomAttachment() {
+  const name = document.getElementById('c-name').value.trim(); if (!name) return;
+  activeWagon.custom.push({
+    id:'cust-'+Date.now(), name, type:document.getElementById('c-type').value, loc:document.getElementById('c-loc').value,
+    wt:parseFloat(document.getElementById('c-wt').value)||0, cost:parseFloat(document.getElementById('c-cost').value)||0,
+    ac:parseInt(document.getElementById('c-ac').value)||0, station:((activeWagon.components.length+activeWagon.custom.length)%6)+1,
+    desc:document.getElementById('c-desc').value.trim()||'Homebrew attachment.'
+  });
+  document.getElementById('c-name').value = ''; document.getElementById('c-desc').value = '';
+  renderGarageAll();
+}
+function removeCustom(i) { activeWagon.custom.splice(i, 1); renderGarageAll(); }
+
+function addFurn(id) {
+  const ex = activeWagon.furnishings.find(x => x.id === id);
+  if (ex) ex.qty++; else activeWagon.furnishings.push({ id, qty: 1 });
+  renderGarageAll();
+}
+function changeFurnQty(id, d) {
+  const idx = activeWagon.furnishings.findIndex(x => x.id === id); if (idx < 0) return;
+  activeWagon.furnishings[idx].qty += d;
+  if (activeWagon.furnishings[idx].qty <= 0) activeWagon.furnishings.splice(idx, 1);
+  renderGarageAll();
+}
+
+function addCargoItem() {
+  const name = document.getElementById('cg-name').value.trim(); if (!name) return;
+  activeWagon.cargo.push({
+    id:'cg-'+Date.now(), name, cat:document.getElementById('cg-cat').value, loc:document.getElementById('cg-loc').value,
+    qty:Math.max(1, parseInt(document.getElementById('cg-qty').value)||1),
+    wt:Math.max(0, parseFloat(document.getElementById('cg-wt').value)||0),
+    val:Math.max(0, parseFloat(document.getElementById('cg-val').value)||0),
+    notes:document.getElementById('cg-notes').value.trim()
+  });
+  document.getElementById('cg-name').value = ''; document.getElementById('cg-notes').value = '';
+  renderGarageAll();
+}
+function changeCargoQty(i, d) { activeWagon.cargo[i].qty += d; if (activeWagon.cargo[i].qty <= 0) activeWagon.cargo.splice(i, 1); renderGarageAll(); }
+function removeCargo(i) { activeWagon.cargo.splice(i, 1); renderGarageAll(); }
+
+function openJsonModal() { document.getElementById('json-text').value = JSON.stringify(activeWagon, null, 2); document.getElementById('json-modal').classList.remove('hidden'); }
+function closeJsonModal() { document.getElementById('json-modal').classList.add('hidden'); }
+function copyJson() { const t = document.getElementById('json-text'); t.select(); document.execCommand('copy'); showToast('Copied wagon JSON'); }
+function importJson() {
+  try {
+    const parsed = JSON.parse(document.getElementById('json-text').value);
+    if (!parsed.name || !MODELS[parsed.model]) throw new Error('Invalid');
+    activeWagon = { ...makeStarterWagon(parsed.id || 'w-' + Date.now(), parsed.name), ...parsed };
+    saveActiveWagon(); closeJsonModal(); renderGarageAll();
+  } catch (e) { showToast('Invalid JSON format'); }
+}
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+// Boot
+renderLandingFleet();
+renderReference('combat');
+renderGarageAll();
+</script>
+
+<script>
+(() => {
+  const nav = document.querySelector('nav.top-nav, header.top-nav');
+  if (!nav) return;
+  const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 12);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+</script>
+
+</body>
+</html>
