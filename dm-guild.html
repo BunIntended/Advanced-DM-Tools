@@ -383,12 +383,22 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
       <h1>GUILD RANKS &amp; REPUTATIONS</h1>
       <div class="hero-tagline">One unified standing viewer · Six dedicated guild halls</div>
       <p class="hero-intro">
-        Review every adventurer's stacked active perks across all guilds below, then step into any of the six Major Guild halls to manage points, trials, calculators, and rank codices.
+        Review every character's stacked active perks in Character Guild Ranks, or step into any of the six Major Guild halls to manage points, trials, calculators, and rank codices.
       </p>
     </div>
 
     <!-- 1 MAIN VIEWER: MULTI-GUILD STACKED BENEFITS -->
-    <div id="guild-stacked-benefits-hub" class="mb-8"></div>
+    <button type="button" class="portal-card gold guild-option-card" style="width: 100%; margin-bottom: 8px;" onclick="switchView('char-ranks')">
+      <div class="portal-top">
+        <div class="icon-box" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+      </div>
+      <h2>CHARACTER GUILD RANKS</h2>
+      <p>See every character's rank, points and stacked perks across the guilds in one place.</p>
+      <div class="chip-row"><span class="chip">MCP · CP · BCP · TVP · DS</span></div>
+      <div class="portal-foot"><span>Open Character Guild Ranks</span><span>&rarr;</span></div>
+    </button>
 
     <div class="divider">Six Major Guilds</div>
 
@@ -398,11 +408,27 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
     <footer class="site-footer"> <strong>NEXUS CHRONICLES</strong> &nbsp;&middot;&nbsp; GUILD RANKS &amp; REPUTATIONS &nbsp;&middot;&nbsp; Paperwork, but make it heroic. </footer>
   </section>
 
+  <!-- CHARACTER GUILD RANKS PAGE -->
+  <section id="view-char-ranks" class="view-section guild-shell">
+    <div class="sub-utility-bar">
+      <button type="button" class="btn sm" onclick="switchView('guilds')">&larr; Guild Ranks &amp; Reputations</button>
+      <div class="flex items-center gap-2 flex-wrap">
+        <select id="roster-camp-select" onchange="selectActiveCampaign(this.value)" class="px-3 py-1.5 text-xs border"></select>
+        <button type="button" class="btn sm" onclick="openJsonModal()">JSON</button>
+      </div>
+    </div>
+
+    <div id="guild-stacked-benefits-hub" class="mb-8"></div>
+
+    <footer class="site-footer"> <strong>NEXUS CHRONICLES</strong> &nbsp;&middot;&nbsp; CHARACTER GUILD RANKS &nbsp;&middot;&nbsp; Paperwork, but make it heroic. </footer>
+  </section>
+
   <!-- VIEW 1B: DEDICATED TAILORED LANDING PAGE FOR EACH OF THE 6 GUILDS -->
   <section id="view-guild-detail" class="view-section guild-shell">
     <div class="sub-utility-bar">
       <div class="flex items-center gap-2">
         <button type="button" class="btn sm" onclick="selectMajorGuild(null)">&larr; All 6 Guilds</button>
+        <button type="button" class="btn sm" onclick="switchView('char-ranks')">Character Guild Ranks</button>
         <button type="button" class="btn sm" onclick="switchView('landing')">Main Hall</button>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
@@ -441,7 +467,7 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
       <h1>GUILD QUEST BOARD</h1>
       <div class="hero-tagline" style="color: #6ee7b7;">Fresh contracts pinned daily · Accepted jobs preserved forever</div>
       <p class="hero-intro">
-        Generate 11 daily contracts across the six Major Guilds (or 12 with an Exclusive SS-Rank decree), anchored to your party's current location and bestiary rumors.
+        Generate 11 daily contracts across the six Major Guilds (or 12 with an Exclusive SS-Rank decree), using up to 500 5e.tools creatures and its item catalogue for real targets, requested supplies, and eligible rewards.
       </p>
     </div>
 
@@ -689,23 +715,37 @@ function buildFilteredPlayerPayload() {
       currentLocation: c.currentLocation || "", nearbyLocations: c.nearbyLocations || [],
       isAPlusSurge: Boolean(c.isAPlusSurge),
       regions: c.regions || [], pcs: c.pcs || [], npcs: c.npcs || [], relations: c.relations || {},
-      quests: (c.quests || []).filter(q => q.publishedToPlayers !== false),
-      questList: c.questList || [],
-      completedQuests: c.completedQuests || []
+      quests: (c.quests || []).filter(q => q.publishedToPlayers !== false).map(ncPublic),
+      questList: (c.questList || []).map(ncPublic),
+      completedQuests: (c.completedQuests || []).map(ncPublic),
+      rankHolders: (c.rankHolders || []).filter(h => !h.hidden)
     }))
   };
 }
 
+// DM-only quest details never travel to the player page
+function ncPublic(q){const c={...q};delete c.dossier;delete c.questProvider;delete c.questExecutor;return c}
+const NC_BIG=["bestiaryMonsters","questItemCatalog"];
+function ncLibrary(mode,fn){const r=indexedDB.open("nc_dm_library",1);r.onupgradeneeded=()=>r.result.createObjectStore("lib");r.onsuccess=()=>fn(r.result.transaction("lib",mode).objectStore("lib"))}
 function persistState() {
+  const playerPayload = buildFilteredPlayerPayload();
   try {
-    const playerPayload = buildFilteredPlayerPayload();
-    localStorage.setItem(STORAGE_KEY_MATRIX, JSON.stringify(state));
     localStorage.setItem("player_relationship_matrix_sync_v1", JSON.stringify(playerPayload));
     localStorage.setItem("player_relationship_matrix_v1", JSON.stringify(playerPayload));
-    if (guildSyncChannel) guildSyncChannel.postMessage({ type: "dm-guild-sync", payload: playerPayload });
-    if (matrixSyncChannel) matrixSyncChannel.postMessage({ type: "matrix-sync", payload: playerPayload });
-  } catch (e) {}
+  } catch (e) { showToast("Could not save for the player page: browser storage is full"); }
+  try {
+    localStorage.setItem(STORAGE_KEY_MATRIX, JSON.stringify(state));
+  } catch (e) {
+    try {
+      // Too big: keep the monster and item library in the browser's larger storage
+      ncLibrary("readwrite",st=>state.campaigns.forEach(c=>NC_BIG.forEach(k=>{if(c[k])st.put(c[k],c.id+k)})));
+      localStorage.setItem(STORAGE_KEY_MATRIX, JSON.stringify(state,(k,v)=>NC_BIG.includes(k)?undefined:v));
+    } catch (e2) { showToast("Could not save: browser storage is full"); }
+  }
+  if (guildSyncChannel) guildSyncChannel.postMessage({ type: "dm-guild-sync", payload: playerPayload });
+  if (matrixSyncChannel) matrixSyncChannel.postMessage({ type: "matrix-sync", payload: playerPayload });
 }
+function ncRestoreLibrary(){ncLibrary("readonly",st=>state.campaigns.forEach(c=>NC_BIG.forEach(k=>{if(c[k])return;const g=st.get(c.id+k);g.onsuccess=()=>{if(g.result)c[k]=g.result}})))}
 
 function openJsonModal() {
   document.getElementById("json-textarea").value = JSON.stringify(state, null, 2);
@@ -738,7 +778,7 @@ function importJsonCode() {
 function switchView(v) {
   currentView = v;
   state.currentTab = v;
-  ["landing", "guilds", "guild-detail", "quests"].forEach(id => {
+  ["landing", "guilds", "char-ranks", "guild-detail", "quests"].forEach(id => {
     const el = document.getElementById("view-" + id);
     if (el) el.classList.toggle("active", id === v);
   });
@@ -751,7 +791,7 @@ function renderCurrentView() {
   if (!c) return;
   ensureQuestBoardState(c);
   const campOpts = state.campaigns.map(x => `<option value="${x.id}" ${x.id === state.activeCampaignId ? "selected" : ""}>${escapeHtml(x.name)}</option>`).join("");
-  ["guild-camp-select", "detail-camp-select", "quest-camp-select"].forEach(id => {
+  ["guild-camp-select", "roster-camp-select", "detail-camp-select", "quest-camp-select"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.innerHTML = campOpts;
   });
@@ -762,7 +802,7 @@ function renderCurrentView() {
   if (lCnt) lCnt.textContent = (c.questList || []).length;
   if (cCnt) cCnt.textContent = (c.completedQuests || []).length;
 
-  if (currentView === "guilds" || currentView === "guild-detail") renderGuildRanksView();
+  if (currentView === "guilds" || currentView === "char-ranks" || currentView === "guild-detail") renderGuildRanksView();
   if (currentView === "quests") renderDmQuestBoardView();
 }
 
@@ -1291,7 +1331,7 @@ function renderCurrentView() {
                 PARTY MULTI-GUILD STANDING &amp; STACKED PERKS
               </span>
               <h2 class="font-display text-lg sm:text-xl font-extrabold mt-1" style="color: var(--dnd-crimson);">
-                Adventurer Guild Ledgers
+                Character Guild Ranks
               </h2>
             </div>
             <div class="text-[11px]" style="color: var(--text-muted);">
@@ -1300,7 +1340,7 @@ function renderCurrentView() {
           </div>
 
           <div class="space-y-4 text-xs">
-            ${camp.pcs.map(pc => {
+            ${camp.pcs.filter(ncInParty).map(pc => {
               const agMcp = Math.max(0, Number(pc.agMcp) || 0);
               const artCp = Math.max(0, Number(pc.artCp) || 0);
               const bhgBcp = Math.max(0, Number(pc.bhgBcp) || 0);
@@ -4173,6 +4213,7 @@ function renderCurrentView() {
     function parseCreatureCrValue(crRaw) {
       if (crRaw === null || crRaw === undefined) return 1;
       if (typeof crRaw === "number") return crRaw;
+      if (typeof crRaw === "object") return parseCreatureCrValue(crRaw.cr ?? crRaw.value ?? 1);
       const str = String(crRaw).trim();
       if (str.includes("/")) {
         const [a, b] = str.split("/").map(Number);
@@ -4199,18 +4240,21 @@ function renderCurrentView() {
           const parsed = JSON.parse(raw);
           const list = Array.isArray(parsed)
             ? parsed
-            : Array.isArray(parsed?.monsters)
-              ? parsed.monsters
-              : Array.isArray(parsed?.creatures)
-                ? parsed.creatures
-                : Array.isArray(parsed?.customMonsters)
-                  ? parsed.customMonsters
-                  : [];
+            : Array.isArray(parsed?.monster)
+              ? parsed.monster
+              : Array.isArray(parsed?.monsters)
+                ? parsed.monsters
+                : Array.isArray(parsed?.creatures)
+                  ? parsed.creatures
+                  : Array.isArray(parsed?.customMonsters)
+                    ? parsed.customMonsters
+                    : [];
           if (list.length > 0) {
             return list.map(m => ({
               name: m.name || m.title || "Unknown Creature",
-              cr: m.cr ?? m.challengeRating ?? "1",
-              type: m.type || m.creatureType || ""
+              cr: (m.cr && typeof m.cr === "object") ? (m.cr.cr ?? "1") : (m.cr ?? m.challengeRating ?? "1"),
+              type: typeof m.type === "object" ? (m.type.type || m.type.name || "") : (m.type || m.creatureType || ""),
+              source: m.source || "Imported JSON"
             }));
           }
         } catch (e) {}
@@ -4218,18 +4262,17 @@ function renderCurrentView() {
       return [];
     }
 
-    function pickBestiaryTargetForRank(camp, rankMeta, fallbackMonster) {
+    function pickBestiaryTargetForRank(camp, rankMeta) {
       const pool = getLinkedBestiaryCreatures(camp);
-      if (pool.length === 0) {
-        return `${fallbackMonster} · [advanced-bestiary.json]`;
-      }
+      if (pool.length === 0) return "No bestiary loaded";
       const [minCr, maxCr] = rankMeta.crRange || [0, 30];
       const matching = pool.filter(m => {
         const v = parseCreatureCrValue(m.cr);
         return v >= minCr && v <= maxCr;
       });
-      const chosen = (matching.length > 0 ? matching : pool)[Math.floor(Math.random() * (matching.length > 0 ? matching.length : pool.length))];
-      return `${chosen.name} (CR ${chosen.cr}${chosen.type ? " · " + chosen.type : ""}) · [advanced-bestiary.json]`;
+      const chosen = pickRandomFrom(matching);
+      if (!chosen) return "No CR-appropriate creature in the linked bestiary";
+      return `${chosen.name} (CR ${chosen.cr}${chosen.type ? " · " + chosen.type : ""}) · ${chosen.source || "Imported Bestiary"}`;
     }
 
     function handleBestiaryJsonUpload(event) {
@@ -4241,19 +4284,22 @@ function renderCurrentView() {
           const parsed = JSON.parse(reader.result);
           const list = Array.isArray(parsed)
             ? parsed
-            : Array.isArray(parsed?.monsters)
-              ? parsed.monsters
-              : Array.isArray(parsed?.creatures)
-                ? parsed.creatures
-                : Array.isArray(parsed?.customMonsters)
-                  ? parsed.customMonsters
-                  : [];
+            : Array.isArray(parsed?.monster)
+              ? parsed.monster
+              : Array.isArray(parsed?.monsters)
+                ? parsed.monsters
+                : Array.isArray(parsed?.creatures)
+                  ? parsed.creatures
+                  : Array.isArray(parsed?.customMonsters)
+                    ? parsed.customMonsters
+                    : [];
           if (list.length === 0) throw new Error("No creatures array found in JSON");
           const camp = getActiveCampaign();
           camp.bestiaryMonsters = list.map(m => ({
             name: m.name || m.title || "Unnamed Creature",
-            cr: m.cr ?? m.challengeRating ?? "1",
-            type: m.type || m.creatureType || ""
+            cr: (m.cr && typeof m.cr === "object") ? (m.cr.cr ?? "1") : (m.cr ?? m.challengeRating ?? "1"),
+            type: typeof m.type === "object" ? (m.type.type || m.type.name || "") : (m.type || m.creatureType || ""),
+            source: m.source || "Imported JSON"
           }));
           persistState();
           renderCurrentView();
@@ -4263,6 +4309,387 @@ function renderCurrentView() {
         }
       };
       reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 5ETOOLS REFERENCE DATA + DETAILED QUEST DOSSIERS
+    // Only compact metadata is retained locally; full statblocks/descriptions
+    // are not copied into campaign storage.
+    // =========================================================================
+    const FIVEETOOLS_DATA_ROOTS = [
+      "https://raw.githubusercontent.com/5etools-mirror-3/5etools-src/main/data/",
+      "https://5e.tools/data/"
+    ];
+
+    async function fetch5eToolsJson(relativePath) {
+      let lastError = null;
+      for (const root of FIVEETOOLS_DATA_ROOTS) {
+        try {
+          const response = await fetch(root + relativePath, { cache: "no-store" });
+          if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+          return await response.json();
+        } catch (err) { lastError = err; }
+      }
+      throw lastError || new Error("Unable to retrieve 5e.tools data");
+    }
+
+    function compact5eCreature(m) {
+      const cr = m?.cr && typeof m.cr === "object" ? (m.cr.cr ?? "1") : (m?.cr ?? "1");
+      const type = typeof m?.type === "object" ? (m.type.type || m.type.name || "Unknown") : (m?.type || "Unknown");
+      return { name: m?.name || "Unnamed Creature", cr, type, source: m?.source || "5e.tools" };
+    }
+
+    function compact5eItem(item, kind) {
+      return {
+        name: item?.name || "Unnamed Item",
+        source: item?.source || "5e.tools",
+        rarity: String(item?.rarity || "mundane").toLowerCase(),
+        type: item?.type || item?._category || item?.category || "",
+        value: item?.value || "",
+        kind,
+        wondrous: Boolean(item?.wondrous),
+        weapon: Boolean(item?.weapon),
+        armor: Boolean(item?.armor),
+        firearm: Boolean(item?.firearm),
+        age: item?.age || "",
+        edition: item?.edition || "",
+        valueCopper: Number(item?.value) || 0
+      };
+    }
+
+    async function load5eToolsQuestData() {
+      const button = document.getElementById("load-5etools-data");
+      if (button) { button.disabled = true; button.textContent = "⏳ Loading reference data…"; }
+      try {
+        const camp = getActiveCampaign();
+        const index = await fetch5eToolsJson("bestiary/index.json");
+        const preferredSources = ["MM", "MPMM", "VGM", "MTF", "XGE", "FTD", "MOT", "VRGR", "TCE", "XMM", "GoS", "ToA", "LMoP", "CoS"];
+        const creatures = [];
+        const seenCreatures = new Set();
+        for (const source of preferredSources) {
+          if (creatures.length >= 500) break;
+          const file = index?.[source] || `bestiary-${source.toLowerCase()}.json`;
+          try {
+            const data = await fetch5eToolsJson(`bestiary/${file}`);
+            const list = Array.isArray(data?.monster) ? data.monster : [];
+            for (const raw of list) {
+              const c = compact5eCreature(raw);
+              const key = c.name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+              if (!key || seenCreatures.has(key)) continue;
+              seenCreatures.add(key);
+              creatures.push(c);
+              if (creatures.length >= 500) break;
+            }
+          } catch (e) { /* Some optional source files may not be present in a mirror. */ }
+        }
+        if (creatures.length < 100) throw new Error(`Only ${creatures.length} creatures could be loaded. Check your connection and try again.`);
+
+        const itemResults = await Promise.allSettled([
+          fetch5eToolsJson("items.json"),
+          fetch5eToolsJson("items-base.json")
+        ]);
+        const magicItems = [];
+        const baseItems = [];
+        const seenItems = new Set();
+        itemResults.forEach((result, idx) => {
+          if (result.status !== "fulfilled") return;
+          const data = result.value || {};
+          const candidates = idx === 0
+            ? (Array.isArray(data.item) ? data.item : [])
+            : (Array.isArray(data.baseitem) ? data.baseitem : (Array.isArray(data.item) ? data.item : []));
+          candidates.forEach(raw => {
+            const item = compact5eItem(raw, idx === 0 ? "magic" : "base");
+            const key = `${item.name.toLowerCase()}|${item.source.toLowerCase()}`;
+            if (!item.name || seenItems.has(key)) return;
+            seenItems.add(key);
+            (idx === 0 ? magicItems : baseItems).push(item);
+          });
+        });
+        if (!magicItems.length && !baseItems.length) throw new Error("Creature data loaded, but no item catalogue could be retrieved.");
+
+        camp.bestiaryMonsters = creatures;
+        // Keep both pools represented. Base equipment is needed for quest supplies;
+        // magic items are sampled by rarity for reward eligibility.
+        camp.questItemCatalog = [...magicItems.slice(0, 1200), ...baseItems.slice(0, 600)];
+        camp.questDataSource = "5e.tools";
+        camp.questDataLoadedAt = new Date().toISOString();
+        persistState();
+        renderCurrentView();
+        showToast(`Loaded ${creatures.length} creatures and ${camp.questItemCatalog.length} items from 5e.tools.`);
+      } catch (err) {
+        showToast(`5e.tools data could not be loaded: ${err.message}. You can still import a Bestiary JSON file manually.`);
+      } finally {
+        const currentButton = document.getElementById("load-5etools-data");
+        if (currentButton) { currentButton.disabled = false; currentButton.textContent = "🌐 Load 5e.tools Data (500 Creatures + Items)"; }
+      }
+    }
+
+    function getQuestItemCatalog(camp) {
+      return Array.isArray(camp?.questItemCatalog) ? camp.questItemCatalog : [];
+    }
+
+    function pickRandomFrom(list) {
+      return list && list.length ? list[Math.floor(Math.random() * list.length)] : null;
+    }
+
+    function getCreatureForQuest(camp, rankMeta, guildKey) {
+      const pool = getLinkedBestiaryCreatures(camp);
+      if (!pool.length) return null;
+      const [minCr, maxCr] = rankMeta.crRange || [0, 30];
+      let matching = pool.filter(m => {
+        const cr = parseCreatureCrValue(m.cr);
+        return cr >= minCr && cr <= maxCr;
+      });
+      if (guildKey === "bounty") {
+        const humanoids = matching.filter(m => /humanoid|giant/i.test(String(m.type || "")));
+        if (humanoids.length) matching = humanoids;
+      }
+      if (!matching.length) return null;
+      return pickRandomFrom(matching);
+    }
+
+    const QUEST_EXECUTOR_SYNERGY = {
+      adventurers: ["Artisan's Guild", "Researcher's Guild", "Adventurer's Guild"],
+      researchers: ["Adventurer's Guild", "Researcher's Guild", "Magician's Guild"],
+      merchants: ["Bounty Hunter's Guild", "Adventurer's Guild", "Merchant's Guild"],
+      artisans: ["Adventurer's Guild", "Merchant's Guild", "Artisan's Guild"],
+      bounty: ["Magician's Guild", "Adventurer's Guild", "Bounty Hunter's Guild"],
+      magicians: ["Adventurer's Guild", "Researcher's Guild", "Magician's Guild"]
+    };
+
+    const QUEST_ARCHETYPES = {
+      adventurers: [
+        { kind: "Expedition Survey", title: "Survey the Uncharted Approach", focus: true, brief: "Chart a safe approach through an unfamiliar stretch of terrain and report hazards, landmarks, and viable campsites." },
+        { kind: "Route Clearance", title: "Reopen the Threatened Route", focus: true, brief: "Make a blocked route safe enough for ordinary travelers without causing unnecessary damage to nearby settlements." },
+        { kind: "Rescue & Recovery", title: "Recover the Missing Expedition", focus: true, brief: "Locate a missing field party, establish their condition, and bring survivors and essential records back safely." },
+        { kind: "Relic Retrieval", title: "Recover the Lost Expedition Cache", focus: false, brief: "Find and recover a lost cache before weather, scavengers, or rival claimants destroy its contents." },
+        { kind: "Escort Contract", title: "Escort the Field Team", focus: true, brief: "Protect a small civilian or specialist team while they complete a short assignment beyond the settlement's safe perimeter." }
+      ],
+      researchers: [
+        { kind: "Specimen Collection", title: "Collect a Living Specimen", focus: true, brief: "Obtain a viable specimen and document its habitat, behavior, and visible adaptations. The specimen must arrive intact." },
+        { kind: "Ecological Survey", title: "Document the Local Ecosystem", focus: true, brief: "Record signs of migration, feeding patterns, nesting sites, and changes to the local food chain." },
+        { kind: "Archaeological Survey", title: "Survey the Buried Remains", focus: false, brief: "Map the site, record its layers, and recover contextual evidence without disturbing unrelated remains." },
+        { kind: "Inscription Recovery", title: "Copy the Weathered Inscription", focus: false, brief: "Create a faithful rubbing or transcription of a damaged inscription and identify any repeated names or symbols." },
+        { kind: "Behavioral Observation", title: "Observe the Unusual Migration", focus: true, brief: "Observe the subject from a safe distance and determine what environmental trigger is altering its normal behavior." }
+      ],
+      merchants: [
+        { kind: "Cargo Recovery", title: "Recover the Missing Shipment", focus: false, brief: "Locate the missing cargo, verify its seals and quantities, and return it without compromising the merchant's claim." },
+        { kind: "Trade Route Escort", title: "Secure the Trade Passage", focus: true, brief: "Escort a commercial convoy through a disputed passage and preserve both the cargo and the agreed delivery schedule." },
+        { kind: "Inventory Audit", title: "Audit the Warehouse Ledger", focus: false, brief: "Reconcile physical stock against the ledger, identify the point of discrepancy, and preserve evidence of tampering." },
+        { kind: "Rare Goods Procurement", title: "Procure the Requested Commodity", focus: false, brief: "Acquire a specific commodity at a fair price, verify its provenance, and avoid counterfeit or substituted goods." },
+        { kind: "Commercial Negotiation", title: "Broker the Settlement Accord", focus: false, brief: "Negotiate a workable agreement between competing traders while protecting the guild's stated commercial interests." }
+      ],
+      artisans: [
+        { kind: "Material Procurement", title: "Gather the Required Crafting Stock", focus: true, brief: "Secure the materials needed for a commissioned build. Materials must be correctly identified, undamaged, and properly packed." },
+        { kind: "Prototype Field Test", title: "Field-Test the New Prototype", focus: true, brief: "Test a prototype under controlled field conditions, record failures, and return the device for inspection." },
+        { kind: "Workshop Recovery", title: "Recover the Workshop's Missing Tools", focus: false, brief: "Recover stolen or misplaced tools and identify whether any were modified, damaged, or deliberately sabotaged." },
+        { kind: "Equipment Repair", title: "Restore the Expedition Equipment", focus: false, brief: "Inspect damaged equipment, obtain compatible replacement components, and return the repaired set to service." },
+        { kind: "Special Commission", title: "Fulfil the Custom Commission", focus: false, brief: "Source the specified components and deliver a finished item that meets the patron's written tolerances." }
+      ],
+      bounty: [
+        { kind: "Capture Warrant", title: "Bring the Warranted Target In", focus: true, humanoid: true, brief: "Locate the named target and secure a lawful capture. The guild values reliable identification and a living prisoner unless the warrant states otherwise." },
+        { kind: "Fugitive Tracking", title: "Follow the Fugitive's Trail", focus: true, humanoid: true, brief: "Reconstruct the target's route from witnesses and physical evidence, then report the target's likely destination." },
+        { kind: "Stolen Property Recovery", title: "Recover the Stolen Property", focus: true, humanoid: true, brief: "Identify the current holder of the stolen property, recover it, and document the chain of custody." },
+        { kind: "Witness Protection", title: "Secure the Witness's Passage", focus: true, humanoid: true, brief: "Move a threatened witness to a safe location while preventing intimidation or retaliation." },
+        { kind: "Hideout Investigation", title: "Identify the Hidden Safehouse", focus: true, humanoid: true, brief: "Confirm the location and occupants of a suspected hideout. Do not initiate an assault until the guild has verified the intelligence." }
+      ],
+      magicians: [
+        { kind: "Arcane Survey", title: "Measure the Arcane Disturbance", focus: true, brief: "Record the disturbance's range, periodicity, and effects on nearby objects before attempting any intervention." },
+        { kind: "Component Retrieval", title: "Retrieve the Arcane Component", focus: true, brief: "Recover a component with the required magical properties and preserve its charge during transport." },
+        { kind: "Anomaly Containment", title: "Stabilize the Unbound Anomaly", focus: true, brief: "Establish a safe perimeter, identify the anomaly's trigger, and contain it without expanding its influence." },
+        { kind: "Grimoire Recovery", title: "Recover the Missing Grimoire", focus: false, brief: "Retrieve a missing spellbook and verify that its pages, seals, and marginalia remain intact." },
+        { kind: "Magical Creature Study", title: "Investigate the Arcane Creature", focus: true, brief: "Determine whether the creature is causing the phenomenon or reacting to it, then obtain reliable observations or a safe sample." }
+      ]
+    };
+
+    const QUEST_COMPLICATIONS = [
+      "A second claimant arrives with a competing contract and insists the objective belongs to them.",
+      "Heavy weather has changed the route; the party must choose between a safer detour and a shorter exposed crossing.",
+      "The first witness gives a confident but incomplete account, sending the party toward a plausible false lead.",
+      "The target is not hostile by default; a careless approach could turn a manageable encounter into a fight.",
+      "The requested item is fragile and must be protected from water, heat, vibration, or rough handling.",
+      "A local community depends on the site or creature, creating a negotiation that cannot be solved by force alone.",
+      "The patron's written instructions omit one important detail that becomes clear only after the party reaches the site.",
+      "A rival group has already disturbed the area, leaving misleading tracks and a partially compromised objective."
+    ];
+
+    const QUEST_REWARD_BANDS = {
+      F: { min: 50, max: 500, step: 25, coin: "cp" },
+      E: { min: 5, max: 15, step: 1, coin: "sp" },
+      D: { min: 2, max: 8, step: 1, coin: "gp" },
+      C: { min: 10, max: 30, step: 2, coin: "gp" },
+      B: { min: 35, max: 75, step: 5, coin: "gp" },
+      A: { min: 80, max: 150, step: 5, coin: "gp" },
+      S: { min: 200, max: 500, step: 10, coin: "gp" },
+      SS: { min: 600, max: 1500, step: 50, coin: "pp" }
+    };
+
+    function rollQuestPayout(rank) {
+      const band = QUEST_REWARD_BANDS[rank] || QUEST_REWARD_BANDS.F;
+      const steps = Math.floor((band.max - band.min) / band.step);
+      const amount = band.min + Math.floor(Math.random() * (steps + 1)) * band.step;
+      // 10 gp = 1 pp. Platinum is only used on SS-rank contracts.
+      return `${amount / (band.coin === "pp" ? 10 : 1)} ${band.coin}`;
+    }
+
+    function getQuestItemRequirement(camp, rank, guildKey) {
+      const rankValueLimit = { F: 500, E: 2500, D: 10000, C: 30000, B: 75000, A: 150000, S: 500000, SS: Infinity }[rank] || 500;
+      const keywordPatterns = {
+        adventurers: /rope|rations|torch|lantern|waterskin|tent|piton|grappling|healer|bedroll|pack/i,
+        researchers: /alchemist|magnifying|ink|paper|parchment|book|glass|herbalism|map|compass/i,
+        merchants: /cart|wagon|scale|merchant|container|chest|barrel|sack|gem|trade/i,
+        artisans: /smith|tinker|woodcarver|leatherworker|mason|tools|hammer|anvil|forge/i,
+        bounty: /manacles|net|trap|rope|caltrop|chain|hood|whistle|bolas/i,
+        magicians: /arcane|component pouch|crystal|orb|wand|incense|holy symbol|focus|ink/i
+      }[guildKey] || /rope|tools|pack|lantern/i;
+      const safePool = getQuestItemCatalog(camp).filter(i =>
+        i.kind === "base" && !i.firearm && i.age !== "futuristic" &&
+        (!i.valueCopper || i.valueCopper <= rankValueLimit)
+      );
+      const themedPool = safePool.filter(i => keywordPatterns.test(i.name));
+      const item = pickRandomFrom(themedPool.length ? themedPool : safePool);
+      if (!item) return null;
+      const quantity = pickRandomFrom(rank === "F" ? [1, 2] : [1, 2, 3, 5]);
+      return `${quantity} × ${item.name}`;
+    }
+
+    function getQuestMagicReward(camp, rank) {
+      const allowed = {
+        F: [], E: ["common"], D: ["common"], C: ["common", "uncommon"],
+        B: ["uncommon"], A: ["uncommon", "rare"], S: ["rare", "very rare"], SS: ["very rare", "legendary", "artifact"]
+      }[rank] || [];
+      if (!allowed.length) return null;
+      const chance = { E: 0.12, D: 0.18, C: 0.25, B: 0.30, A: 0.38, S: 0.48, SS: 0.60 }[rank] || 0;
+      if (Math.random() > chance) return null;
+      const pool = getQuestItemCatalog(camp).filter(i => i.kind === "magic" && allowed.includes(String(i.rarity).toLowerCase()));
+      const item = pickRandomFrom(pool);
+      return item ? `${item.name} (${item.rarity}, ${item.source})` : null;
+    }
+
+    function buildQuestDossier(camp, guildObj, rankMeta, tpl) {
+      const archetype = pickRandomFrom(QUEST_ARCHETYPES[guildObj.key] || QUEST_ARCHETYPES.adventurers);
+      const creature = getCreatureForQuest(camp, rankMeta, archetype.humanoid ? "bounty" : guildObj.key);
+      const creatureName = creature ? `${creature.name} (CR ${creature.cr})` : (archetype.focus ? "No CR-appropriate creature found in the linked bestiary" : "No confirmed creature target");
+      const itemRequirement = Math.random() < 0.58 ? getQuestItemRequirement(camp, rankMeta.rank, guildObj.key) : null;
+      const rewardItem = getQuestMagicReward(camp, rankMeta.rank);
+      const executorPool = QUEST_EXECUTOR_SYNERGY[guildObj.key] || [guildObj.name];
+      const executor = pickRandomFrom(executorPool) || guildObj.name;
+      const location = pickQuestLocationNearCurrent(camp);
+      const complication = pickRandomFrom(QUEST_COMPLICATIONS);
+      const timeLimit = pickRandomFrom(["3 days", "5 days", "7 days", "10 days", "14 days"]);
+      const title = `${archetype.title}${creature && archetype.focus ? `: ${creature.name}` : ""}`;
+      const summary = `${archetype.brief}${creature && archetype.focus ? ` Field intelligence identifies ${creature.name} (CR ${creature.cr}) in the area; confirm whether it is directly connected before engaging.` : ""}`;
+      const objectives = [
+        `Confirm the contract's starting facts with ${tpl.patron} and record the party's point of contact.`,
+        archetype.focus && creature ? `Locate and assess ${creature.name} (CR ${creature.cr}); document its behavior and avoid unnecessary collateral damage.` : `Complete the ${archetype.kind.toLowerCase()} objective and preserve verifiable evidence of the result.`,
+        `Return to ${tpl.patron} with the requested evidence, cargo, specimen, or written report before the deadline.`
+      ];
+      const completion = [
+        "Primary objective completed and independently verifiable.",
+        "Any requested cargo, specimen, document, or target delivered in the stated condition.",
+        "Patron receives a concise field report identifying losses, damage, witnesses, and unresolved risks."
+      ];
+      const requirements = [
+        "Party must accept the contract before leaving the settlement.",
+        "No substitution of the target, specimen, or cargo without written approval from the patron.",
+        "Evidence must be returned intact; unsupported claims do not qualify for the full payout."
+      ];
+      if (itemRequirement) requirements.push(`Bring the requested supply: ${itemRequirement}.`);
+      const failure = rankMeta.rank === "F" || rankMeta.rank === "E"
+        ? "Failure forfeits the completion bonus and may require reimbursement for lost guild property."
+        : "Failure may forfeit the completion bonus, trigger a recovery warrant, and reduce the patron's confidence in future commissions.";
+      const bonus = rewardItem
+        ? `Bonus item: ${rewardItem}. Issued only after the primary objective and evidence are accepted.`
+        : pickRandomFrom([
+            "Bonus: a local guide's map and one reliable rumor about the surrounding region.",
+            "Bonus: 10% of the base payout if the contract is completed before the deadline.",
+            "Bonus: a guild service voucher, workshop access, or one specialist consultation.",
+            "Bonus: the patron will disclose one useful lead related to the next expedition."
+          ]);
+      const pointValue = tpl.pts || `+${({F:5,E:10,D:25,C:50,B:100,A:250,S:500,SS:1000}[rankMeta.rank] || 5)} ${guildObj.currency}`;
+      const dcBase = { F: 10, E: 11, D: 12, C: 13, B: 15, A: 17, S: 19, SS: 21 }[rankMeta.rank] || 10;
+      const skillSet = {
+        adventurers: [["Survival", dcBase], ["Perception", dcBase], ["Athletics", dcBase + 1]],
+        researchers: [["Nature", dcBase], ["Investigation", dcBase], ["Survival", dcBase + 1]],
+        merchants: [["Persuasion", dcBase], ["Insight", dcBase], ["Investigation", dcBase + 1]],
+        artisans: [["Investigation", dcBase], ["Arcana", dcBase], ["Sleight of Hand", dcBase + 1]],
+        bounty: [["Investigation", dcBase], ["Survival", dcBase], ["Insight", dcBase + 1]],
+        magicians: [["Arcana", dcBase], ["Investigation", dcBase], ["History", dcBase + 1]]
+      }[guildObj.key] || [["Investigation", dcBase], ["Perception", dcBase]];
+      const fieldChecks = skillSet.map(([skill, dc]) => `${skill} DC ${dc} (suggested; adjust to party level and circumstances)`);
+      const riskLevel = ({ F: "Routine", E: "Low", D: "Guarded", C: "Moderate", B: "High", A: "Severe", S: "Critical", SS: "Catastrophic" })[rankMeta.rank];
+      const expectedDuration = ({ F: "A few hours", E: "Half a day to 1 day", D: "1–2 days", C: "2–4 days", B: "3–7 days", A: "1–2 weeks", S: "Several weeks", SS: "Multi-stage operation" })[rankMeta.rank];
+      const encounterAdvisory = creature
+        ? `The listed CR is a bestiary reference, not a complete encounter budget. The DM should decide creature count, terrain, hazards, reinforcements, and noncombat objectives after considering the party's level and resources.`
+        : `This is a noncombat-first commission. Combat is not a required success condition unless the party's actions or new evidence make it unavoidable.`;
+      return {
+        title,
+        summary,
+        location,
+        creature,
+        creatureName,
+        archetype,
+        executor,
+        itemRequirement,
+        rewardItem,
+        objectives,
+        requirements,
+        completion,
+        fieldChecks,
+        riskLevel,
+        expectedDuration,
+        encounterAdvisory,
+        complication,
+        timeLimit,
+        failure,
+        bonus,
+        rewardGold: rollQuestPayout(rankMeta.rank),
+        rewardPoints: pointValue,
+        briefing: `${tpl.patron} has formally commissioned this ${rankMeta.label} assignment through the ${guildObj.name}. The ${executor} is designated as the field executor, with the issuing guild retaining authority over the contract terms and final acceptance.\n\n${archetype.brief}\n\n${creature && archetype.focus ? `Current intelligence places ${creature.name} (CR ${creature.cr}; ${creature.type || "creature"}) near ${location}. This is a lead, not proof that the creature must be killed. The party is expected to assess the situation and choose a proportionate response.` : `No creature is designated as the primary objective. Any local threat is incidental unless new evidence connects it to the commission.`}`,
+        rewardItemText: rewardItem || "No guaranteed magic item. Any incidental loot is separate from the contract payout."
+      };
+    }
+
+    function renderQuestDossier(q) {
+      if (!q || !q.dossier) return "";
+      const d = q.dossier;
+      const list = arr => (arr || []).map(x => `<li>${escapeHtml(x)}</li>`).join("");
+      return `<details class="mt-2 rounded-[2px] border" style="border-color: var(--border-strong); background: rgba(12,16,25,.48);">
+        <summary class="px-3 py-2 cursor-pointer font-display font-bold text-[11px]" style="color: var(--dnd-crimson);">📜 Open Full Contract Dossier · ${escapeHtml(d.kind || "Detailed Briefing")}</summary>
+        <div class="p-3 space-y-3 text-[11px] leading-relaxed" style="color: var(--text-secondary);">
+          <div><div class="font-bold uppercase text-[9px] tracking-wider" style="color: var(--text-muted);">Issuing Guild / Field Executor</div><strong>${escapeHtml(q.questProvider || q.guild)}</strong> → <strong>${escapeHtml(q.questExecutor || "Unassigned")}</strong></div>
+          <div><div class="font-bold uppercase text-[9px] tracking-wider" style="color: var(--text-muted);">Contract Briefing</div><p style="white-space:pre-line;">${escapeHtml(d.briefing || "")}</p></div>
+          <div><div class="font-bold uppercase text-[9px] tracking-wider" style="color: var(--text-muted);">Primary Objectives</div><ol class="list-decimal pl-5 space-y-1">${list(d.objectives)}</ol></div>
+          <div><div class="font-bold uppercase text-[9px] tracking-wider" style="color: var(--text-muted);">Requirements & Evidence</div><ul class="list-disc pl-5 space-y-1">${list(d.requirements)}</ul></div>
+          <div><div class="font-bold uppercase text-[9px] tracking-wider" style="color: var(--text-muted);">Field Assessment</div><p>Risk: <strong>${escapeHtml(d.riskLevel || "Unrated")}</strong> · Expected duration: ${escapeHtml(d.expectedDuration || "Variable")}</p><ul class="list-disc pl-5 space-y-1">${list(d.fieldChecks)}</ul><p class="mt-1">${escapeHtml(d.encounterAdvisory || "")}</p></div>
+          <div><div class="font-bold uppercase text-[9px] tracking-wider" style="color: var(--text-muted);">Complication</div><p>${escapeHtml(d.complication || "None reported.")}</p></div>
+          <div><div class="font-bold uppercase text-[9px] tracking-wider" style="color: var(--text-muted);">Completion Conditions</div><ul class="list-disc pl-5 space-y-1">${list(d.completion)}</ul></div>
+          <div><div class="font-bold uppercase text-[9px] tracking-wider" style="color: var(--text-muted);">Deadline / Failure Clause</div><p>${escapeHtml(d.timeLimit || "No fixed deadline")} · ${escapeHtml(d.failure || "Standard guild terms apply.")}</p></div>
+          <div class="p-2 rounded-[2px]" style="background: rgba(217,185,120,.08);"><div class="font-bold uppercase text-[9px] tracking-wider" style="color: var(--dnd-crimson);">Reward Conditions</div><p>Base: ${escapeHtml(q.rewardGold)} + ${escapeHtml(q.rewardPoints)}.</p><p>${escapeHtml(d.rewardItemText || "No guaranteed item reward.")}</p><p>${escapeHtml(d.bonus || "No additional bonus.")}</p></div>
+        </div>
+      </details>`;
+    }
+
+    function generateSixSampleQuests() {
+      const camp = getActiveCampaign();
+      ensureQuestBoardState(camp);
+      if (!getLinkedBestiaryCreatures(camp).length) {
+        showToast("Load the 5e.tools Bestiary first so the sample quests use real creature records.");
+        return;
+      }
+      const ranks = ["F", "E", "D", "C", "B", "A"];
+      const used = new Set([...(camp.quests || []).map(q => q.title), ...(camp.questList || []).map(q => q.title)]);
+      const samples = QUEST_SIX_GUILDS.map((guild, index) => {
+        const q = buildSinglePackQuest(camp, guild, getRankMeta(ranks[index]), used);
+        q.isSample = true;
+        q.publishedToPlayers = false;
+        return q;
+      });
+      camp.quests = [...(camp.quests || []), ...samples];
+      questBoardSubTab = "board";
+      persistState();
+      renderCurrentView();
+      showToast("Added six detailed sample contracts (F through A) without replacing your existing board.");
     }
 
     // =========================================================================
@@ -4314,8 +4741,12 @@ function renderCurrentView() {
 
     function parseNumericReward(str) {
       if (!str) return 0;
-      const m = String(str).replace(/,/g, "").match(/(\d+(\.\d+)?)/);
-      return m ? parseFloat(m[1]) : 0;
+      const match = String(str).replace(/,/g, "").match(/(\d+(?:\.\d+)?)\s*(cp|sp|gp|pp)?/i);
+      if (!match) return 0;
+      const amount = parseFloat(match[1]);
+      const denomination = String(match[2] || "gp").toLowerCase();
+      // Normalize all payouts to gp for accurate sorting: 10 cp = 1 sp, 10 sp = 1 gp, 10 gp = 1 pp.
+      return amount * ({ cp: 0.01, sp: 0.1, gp: 1, pp: 10 }[denomination] || 1);
     }
 
     function rollWeightedNonFQuestRank() {
@@ -4411,29 +4842,48 @@ function renderCurrentView() {
       const unused = listForRank.filter(t => !usedTitlesSet.has(t.title));
       const pool = unused.length > 0 ? unused : listForRank;
       const tpl = pool[Math.floor(Math.random() * pool.length)];
-      usedTitlesSet.add(tpl.title);
-
+      const dossier = buildQuestDossier(camp, guildObj, rankMeta, tpl);
+      usedTitlesSet.add(dossier.title);
       const tierDisplay = guildObj.name === "Bounty Hunter's Guild"
         ? `${rankMeta.bhgStar} Warrant (${rankMeta.label})`
         : `${rankMeta.label} Contract`;
-      const bestiaryText = pickBestiaryTargetForRank(camp, rankMeta, tpl.defaultMonster);
-      const locText = pickQuestLocationNearCurrent(camp);
-
+      const bestiaryText = dossier.creature
+        ? `${dossier.creature.name} (CR ${dossier.creature.cr}${dossier.creature.type ? " · " + dossier.creature.type : ""}) · ${dossier.creature.source || "5e.tools"}`
+        : (dossier.archetype.focus ? "No CR-appropriate creature found in the linked 5e.tools bestiary" : "No confirmed creature target");
       return {
         id: "q_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         guild: guildObj.name,
+        questProvider: guildObj.name,
+        questExecutor: dossier.executor,
         icon: guildObj.icon,
         rankLetter: rankMeta.rank,
         rarityTag: rankMeta.tag,
         tier: tierDisplay,
-        title: tpl.title,
+        title: dossier.title,
         patron: tpl.patron,
-        region: locText,
-        rewardGold: tpl.gold,
-        rewardPoints: tpl.pts,
+        region: dossier.location,
+        rewardGold: dossier.rewardGold,
+        rewardPoints: dossier.rewardPoints,
         bestiaryTarget: bestiaryText,
-        weaponReward: tpl.weapon,
-        summary: tpl.summary,
+        weaponReward: dossier.rewardItem || "",
+        itemRequirements: dossier.itemRequirement ? [dossier.itemRequirement] : [],
+        summary: dossier.summary,
+        dossier: {
+          kind: dossier.archetype.kind,
+          briefing: dossier.briefing,
+          objectives: dossier.objectives,
+          requirements: dossier.requirements,
+          completion: dossier.completion,
+          fieldChecks: dossier.fieldChecks,
+          riskLevel: dossier.riskLevel,
+          expectedDuration: dossier.expectedDuration,
+          encounterAdvisory: dossier.encounterAdvisory,
+          complication: dossier.complication,
+          timeLimit: dossier.timeLimit,
+          failure: dossier.failure,
+          bonus: dossier.bonus,
+          rewardItemText: dossier.rewardItemText
+        },
         status: "available",
         publishedToPlayers: true,
         assignedPcIds: []
@@ -4638,6 +5088,10 @@ function renderCurrentView() {
 
       const camp = getActiveCampaign();
       ensureQuestBoardState(camp);
+      if (!getLinkedBestiaryCreatures(camp).length) {
+        showToast("Load the 5e.tools Bestiary first; quest generation is paused to avoid placeholder creature targets.");
+        return;
+      }
       mergePlayerTakenQuestsIntoDm(camp);
 
       const usedTitles = new Set([
@@ -5106,7 +5560,7 @@ function renderCurrentView() {
                       </div>
                       ${q.bestiaryTarget ? `
                         <div class="flex justify-between gap-2">
-                          <span style="color: var(--text-muted);">🐉 Target:</span>
+                          <span style="color: var(--text-muted);">🐉 Monster:</span>
                           <span class="font-semibold text-right">${escapeHtml(q.bestiaryTarget)}</span>
                         </div>
                       ` : ""}
@@ -5181,6 +5635,7 @@ function renderCurrentView() {
       mergePlayerTakenQuestsIntoDm(camp);
 
       const linkedCreatures = getLinkedBestiaryCreatures(camp);
+      const linkedItems = getQuestItemCatalog(camp);
       const linkedLocations = getLinkedGeographyLocations(camp);
       const qList = camp.questList || [];
       const completedList = camp.completedQuests || [];
@@ -5300,6 +5755,11 @@ function renderCurrentView() {
                   style="background-color: var(--dnd-crimson-soft); border-color: var(--dnd-gold); color: var(--dnd-crimson);">
                   ✍️ Write Custom Quest
                 </button>
+                <button type="button" onclick="generateSixSampleQuests()" title="Append six detailed sample contracts, one per guild, without replacing the current board"
+                  class="px-3 py-2.5 rounded-[2px] border text-xs font-bold cursor-pointer"
+                  style="background-color: var(--bg-subtle); border-color: var(--border-strong); color: var(--text-primary);">
+                  🧪 6 Detailed Samples
+                </button>
                 <button type="button" onclick="refreshDailyQuests({ forceExclusiveSS: false, forceAPlusSurge: false })" class="px-4 py-2.5 rounded-[2px] text-xs font-bold shadow-sm cursor-pointer"
                   style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">
                   🔄 Daily Refresh (11)
@@ -5382,10 +5842,15 @@ function renderCurrentView() {
                   <p class="text-[11px]" style="color: var(--text-secondary);">
                     ${linkedCreatures.length > 0
                       ? `<strong>${linkedCreatures.length} creatures linked</strong> — pulled by CR for quest rank.`
-                      : `Auto-checks Bestiary storage or link <code>advanced-bestiary.json</code>.`}
+                      : `No bestiary loaded yet. Load the 5e.tools reference pool or import a compatible JSON file.`}
+                    <br /><strong>${linkedItems.length} quest items</strong> available for requirements and rewards.
                   </p>
+                  <button id="load-5etools-data" type="button" onclick="load5eToolsQuestData()" class="w-full px-2.5 py-2 rounded-[2px] border text-[10px] font-bold"
+                    style="background-color: var(--bg-subtle); border-color: var(--dnd-gold); color: var(--dnd-crimson);">
+                    🌐 Load 5e.tools Data (500 Creatures + Items)
+                  </button>
                 </div>
-                <div class="text-[10px] font-bold" style="color: var(--dnd-crimson);">🗡️ Weapon Lists: Coming Soon</div>
+                <div class="text-[10px] font-bold" style="color: var(--dnd-crimson);">🗡️ Weapon / Item Rewards: sourced from the linked item catalogue</div>
               </div>
 
               <div class="p-3 rounded-[2px] border flex flex-col justify-between gap-2" style="background-color: var(--dnd-callout-bg); border-color: var(--dnd-callout-border);">
@@ -5485,12 +5950,12 @@ function renderCurrentView() {
                         </div>
                         <p class="font-editorial text-xs leading-relaxed" style="color: var(--text-secondary);">${q.summary}</p>
                         <div class="p-2 rounded-[2px] border space-y-1 text-[10px]" style="background-color: var(--bg-surface); border-color: var(--border-hairline);">
+                          ${q.bestiaryTarget ? `<div class="flex justify-between gap-1"><span style="color: var(--text-muted);">🐉 Monster:</span><span class="font-semibold text-right">${escapeHtml(q.bestiaryTarget)}</span></div>` : ""}
                           <div class="flex justify-between gap-1">
-                            <span style="color: var(--text-muted);">Reward:</span>
+                            <span style="color: var(--text-muted);">💰 Coinage:</span>
                             <span class="font-mono-code font-bold">${q.rewardGold} · <span style="color: var(--dnd-crimson);">${q.rewardPoints}</span></span>
                           </div>
-                          ${q.bestiaryTarget ? `<div class="flex justify-between gap-1"><span style="color: var(--text-muted);">🐉 Monster:</span><span class="font-semibold text-right">${q.bestiaryTarget}</span></div>` : ""}
-                          ${q.weaponReward ? `<div class="flex justify-between gap-1"><span style="color: var(--text-muted);">🗡️ Gear:</span><span class="font-semibold text-right">${q.weaponReward}</span></div>` : ""}
+                          ${q.weaponReward ? `<div class="flex justify-between gap-1"><span style="color: var(--text-muted);">🗡️ Potential Item:</span><span class="font-semibold text-right">${escapeHtml(q.weaponReward)}</span></div>` : ""}
                         </div>
                         <div class="flex flex-wrap gap-1 pt-0.5">
                           ${camp.pcs.map(pc => {
@@ -5631,6 +6096,7 @@ function renderCurrentView() {
                           style="background-color: ${rMeta.bg}; color: ${rMeta.color}; border: 1px solid ${rMeta.color}55;">
                           ${q.tier}
                         </span>
+                        ${q.isSample ? `<span class="px-2 py-0.5 rounded-full font-mono-code text-[9px] font-extrabold" style="background: rgba(217,185,120,.12); color: var(--dnd-crimson); border: 1px dashed var(--dnd-gold);">SAMPLE</span>` : ""}
                       </div>
                       <button type="button" onclick="toggleQuestPublished('${q.id}')"
                         class="px-2 py-0.5 rounded-full border font-mono-code text-[10px] font-bold cursor-pointer ${pub ? "bg-emerald-500/15 text-emerald-500 border-emerald-500/30" : "bg-stone-500/15 text-stone-400 border-stone-400/30"}">
@@ -5639,9 +6105,9 @@ function renderCurrentView() {
                     </div>
 
                     <div>
-                      <h3 class="font-display text-base font-extrabold leading-snug" style="color: var(--dnd-crimson);">${q.title}</h3>
+                      <h3 class="font-display text-base font-extrabold leading-snug" style="color: var(--dnd-crimson);">${escapeHtml(q.title)}</h3>
                       <div class="text-[11px] font-semibold mt-0.5" style="color: var(--text-muted);">
-                        ${q.patron} · 📍 ${q.region}
+                        ${escapeHtml(q.patron)} · 📍 ${escapeHtml(q.region)}
                       </div>
                     </div>
 
@@ -5650,27 +6116,28 @@ function renderCurrentView() {
                     </div>
 
                     <p class="font-editorial text-xs leading-relaxed" style="color: var(--text-secondary);">
-                      ${q.summary}
+                      ${escapeHtml(q.summary)}
                     </p>
 
                     <div class="p-2.5 rounded-[2px] border space-y-1 text-[11px]" style="background-color: var(--bg-canvas); border-color: var(--border-hairline);">
-                      <div class="flex justify-between gap-2">
-                        <span style="color: var(--text-muted);">Reward:</span>
-                        <span class="font-mono-code font-bold text-right">${q.rewardGold} · <span style="color: var(--dnd-crimson);">${q.rewardPoints}</span></span>
-                      </div>
                       ${q.bestiaryTarget ? `
                         <div class="flex justify-between gap-2">
                           <span style="color: var(--text-muted);">🐉 Monster:</span>
-                          <span class="font-semibold text-right">${q.bestiaryTarget}</span>
+                          <span class="font-semibold text-right">${escapeHtml(q.bestiaryTarget)}</span>
                         </div>
                       ` : ""}
+                      <div class="flex justify-between gap-2">
+                        <span style="color: var(--text-muted);">💰 Coinage:</span>
+                        <span class="font-mono-code font-bold text-right">${escapeHtml(q.rewardGold)} · <span style="color: var(--dnd-crimson);">${escapeHtml(q.rewardPoints)}</span></span>
+                      </div>
                       ${q.weaponReward ? `
                         <div class="flex justify-between gap-2">
-                          <span style="color: var(--text-muted);">🗡️ Gear:</span>
-                          <span class="font-semibold text-right">${q.weaponReward}</span>
+                          <span style="color: var(--text-muted);">🗡️ Potential Item:</span>
+                          <span class="font-semibold text-right">${escapeHtml(q.weaponReward)}</span>
                         </div>
                       ` : ""}
                     </div>
+                    ${renderQuestDossier(q)}
                   </div>
 
                   <div class="pt-2.5 border-t flex items-center justify-between gap-2" style="border-color: var(--border-hairline);">
@@ -5724,6 +6191,7 @@ function renderCurrentView() {
   if (c) {
     ensureQuestBoardState(c);
     processPendingPlayerActions(false);
+    ncRestoreLibrary();
     persistState();
   }
   renderCurrentView();
@@ -5811,5 +6279,118 @@ var gap=Math.max(0,Math.floor(innerHeight-(f.getBoundingClientRect().bottom+scro
 if(Math.abs(gap-old)>1)f.style.setProperty('margin-top',gap+'px','important')})}
 function q(){if(!t)t=requestAnimationFrame(foot)}
 new MutationObserver(q).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});addEventListener('resize',q);addEventListener('load',q);foot()})();</script>
+<script>
+let ncParty="ALL";
+const ncE=s=>escapeHtml(s), ncPartyOf=p=>(p.party||"").trim()||"Main Party";
+function ncInParty(p){return ncParty==="ALL"||ncPartyOf(p)===ncParty}
+const NC_G={adventurers:["Adventurer's",getAgRankForPc],artisans:["Artisan's",getArtisanRankForPc],bounty:["Bounty",getBhgRankForPc],merchants:["Merchant's",getMgRankForPc],researchers:["Researcher's",getRgRankForPc],magicians:["Magician's",null]};
+const ncBox=(t,b)=>`<div class="phb-card p-5 text-xs" style="margin:16px 0"><h3 class="font-display font-bold" style="font-size:15px;margin:0 0 10px;color:var(--gold2)">${t}</h3>${b}</div>`;
+const ncRow=h=>`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0">${h}</div>`;
+function ncPartyBar(camp,dm){
+  const hub=document.getElementById("guild-stacked-benefits-hub");if(!hub)return;
+  let bar=document.getElementById("nc-party");if(!bar){bar=document.createElement("div");bar.id="nc-party";hub.before(bar)}
+  const names=[...new Set((camp.pcs||[]).map(ncPartyOf))];
+  let h=ncRow(`<span>Show party:</span><select onchange="ncParty=this.value;renderCurrentView()"><option value="ALL">All parties</option>${names.map(n=>`<option ${n===ncParty?"selected":""}>${ncE(n)}</option>`).join("")}</select>`);
+  if(dm)h+=ncRow(`<span>Assign:</span><select id="nc-pc">${camp.pcs.map(p=>`<option value="${p.id}">${ncE(p.name)} (${ncE(ncPartyOf(p))})</option>`).join("")}</select><input id="nc-pn" placeholder="Party name" class="border px-2 py-1"><button type="button" class="btn sm" onclick="ncSetParty()">Save party</button>`);
+  bar.innerHTML=ncBox("Parties",h);
+}
+function ncLadder(camp,dm){
+  const pane=document.getElementById("major-guild-detail-pane"),g=NC_G[activeMajorGuild];if(!pane||!g)return;
+  let el=document.getElementById("nc-ladder");if(!el){el=document.createElement("div");el.id="nc-ladder";pane.after(el)}
+  const all=(g[1]?(camp.pcs||[]).filter(p=>isPcGuildActive(p,activeMajorGuild)).map(p=>({rank:g[1](p).rank,name:p.name,type:ncPartyOf(p)})):[])
+    .concat((camp.rankHolders||[]).filter(x=>x.guild===activeMajorGuild&&(dm||!x.hidden)));
+  const M=["Porcelain","Obsidian","Copper","Iron","Silver","Gold","Platinum","Mithril","Orichalcum","Adamantite"];
+  let h="";
+  M.forEach((m,i)=>{const l=all.filter(x=>x.rank==i+1);
+    h+=`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px 0;border-top:1px solid rgba(255,255,255,.08)"><b style="width:170px">Rank ${i+1}${activeMajorGuild==="magicians"?"":" · "+m}</b>${l.length?l.map(x=>`<span class="border px-2 py-1">${ncE(x.name)} · ${ncE(x.type)}${x.hidden?" · hidden":""}${dm&&x.id?` <button type="button" onclick="ncDelHolder('${x.id}')" title="Remove">✕</button>`:""}</span>`).join(""):`<span style="opacity:.45">—</span>`}</div>`});
+  if(dm)h+=ncRow(`<input id="nc-hn" placeholder="Name" class="border px-2 py-1"><select id="nc-hr">${M.map((m,i)=>`<option value="${i+1}">Rank ${i+1}</option>`).join("")}</select><select id="nc-ht"><option>NPC</option><option>BBEG</option><option>Player</option></select><label><input type="checkbox" id="nc-hh"> Hide from players</label><button type="button" class="btn sm" onclick="ncAddHolder()">Add ranker</button>`);
+  el.innerHTML=ncBox("Known Rankers",h);
+}
+
+function ncSave(msg){persistState();renderGuildRanksView();showToast(msg)}
+function ncSetParty(){const p=getActiveCampaign().pcs.find(p=>p.id===document.getElementById("nc-pc").value),n=document.getElementById("nc-pn").value.trim();if(!p||!n)return showToast("Type a party name first");p.party=n;ncSave("Party saved")}
+function ncAddHolder(){const v=i=>document.getElementById(i),n=v("nc-hn").value.trim(),c=getActiveCampaign();if(!n)return showToast("Type a name first");(c.rankHolders=c.rankHolders||[]).push({id:"h"+Date.now(),guild:activeMajorGuild,rank:+v("nc-hr").value,name:n,type:v("nc-ht").value,hidden:v("nc-hh").checked});ncSave("Rank holder added")}
+function ncDelHolder(id){const c=getActiveCampaign();c.rankHolders=c.rankHolders.filter(x=>x.id!==id);ncSave("Removed")}
+const NC_C={adventurers:["ag","Ag","agLogs","ag-calc-quest-rank"],artisans:["art","Art","artLogs","art-calc-rank"],bounty:["bhg","Bhg","bhgLogs","bhg-calc-star"],merchants:["mg","Mg","mgLogs","mg-calc-quest-rank"],researchers:["rg","Rg","rgLogs","rg-calc-rank"]};
+let ncPending=null;
+function ncQuests(camp){
+  const pane=document.getElementById("major-guild-detail-pane"),g=NC_G[activeMajorGuild];
+  let el=document.getElementById("nc-quests");if(!el){el=document.createElement("div");el.id="nc-quests";pane.before(el)}
+  const list=(camp.completedQuests||[]).filter(q=>!q.guildScored&&(q.guild||"").startsWith(g[0]));
+  const parties=[...new Set(camp.pcs.filter(p=>isPcGuildActive(p,activeMajorGuild)).map(ncPartyOf))];
+  el.innerHTML=ncBox("Cleared quests awaiting points",list.length?list.map(q=>ncRow(`<b>${ncE(q.title)}</b><span>${ncE(q.rank||"")}-Rank · ${ncE(q.rewardPoints||"")}</span>${NC_C[activeMajorGuild]?`<select id="nc-q-${q.id}"><option value="ALL">All members</option>${parties.map(n=>`<option>${ncE(n)}</option>`).join("")}</select><button type="button" class="btn sm" onclick="ncScore('${q.id}')">Score in calculator</button>`:""}<button type="button" class="btn sm" onclick="ncDone('${q.id}')">Dismiss</button>`)).join(""):"<i>Nothing waiting.</i>");
+}
+function ncDone(id){const q=getActiveCampaign().completedQuests.find(q=>String(q.id)===String(id));if(q)q.guildScored=true;ncSave("Quest filed")}
+function ncScore(id){
+  const c=getActiveCampaign(),q=c.completedQuests.find(q=>String(q.id)===String(id)),k=activeMajorGuild,m=NC_C[k],party=document.getElementById("nc-q-"+id).value,r=q.rank||"D";
+  ncPending={id,k};
+  if(k==="adventurers")agCalcMode="quest";if(k==="merchants")mgCalcMode="quest";
+  window["switch"+m[1]+"SubTab"]("calculator");
+  setTimeout(()=>{
+    document.getElementById(m[3]).value=k==="bounty"?{F:"1★",E:"2★",D:"3★",C:"4★",B:"5★",A:"SS★1",S:"SS★3",SS:"SS★5"}[r]:k==="artisans"?{F:"F/E",E:"F/E",D:"D/C",C:"D/C",B:"B/A",A:"B/A",S:"S/SS",SS:"S/SS"}[r]+"-Rank":r+"-Rank";
+    document.getElementById(m[0]+"-calc-note").value=q.title;
+    document.querySelectorAll("."+m[0]+"-award-pc-cb").forEach(b=>{const p=c.pcs.find(p=>p.id===b.value);b.checked=isPcGuildActive(p,k)&&(party==="ALL"||ncPartyOf(p)===party)});
+    window["compute"+m[1]+(k==="artisans"?"":"")+"CalculatorPreview"]();
+    document.getElementById(m[0]+"-calc-note").scrollIntoView({block:"center"});
+  },20);
+}
+Object.entries(NC_C).forEach(([k,m])=>{const n="apply"+m[1]+"CalculatedAward",old=window[n];window[n]=function(){
+  const c=getActiveCampaign(),before=(c[m[2]]||[]).length;old();
+  if(ncPending&&ncPending.k===k&&(c[m[2]]||[]).length>before){const id=ncPending.id;ncPending=null;ncDone(id)}
+}});
+function ncClearLedger(){const c=getActiveCampaign();if(!confirm("Clear every entry in this guild's ledger? Points already awarded stay."))return;c[NC_C[activeMajorGuild][2]]=[];ncSave("Ledger cleared")}
+function ncDmTabs(c){
+  const k=activeMajorGuild,pane=document.getElementById("major-guild-detail-pane"),lad=document.getElementById("nc-ladder"),m=NC_C[k];
+  if(!m){lad.style.display="";return}
+  const tab={adventurers:agActiveSubTab,artisans:artActiveSubTab,bounty:bhgActiveSubTab,merchants:mgActiveSubTab,researchers:rgActiveSubTab}[k];
+  lad.style.display=tab==="rankers"?"":"none";
+  const find=t=>pane.querySelector(`button[onclick$="SubTab('${t}')"]`),ro=find("roster"),ca=find("calculator"),co=find("codex");
+  const rk=co.cloneNode();rk.textContent="Known Rankers";rk.setAttribute("onclick",`switch${m[1]}SubTab('rankers')`);
+  ro.textContent="Members";co.textContent="Ranks & Privilege Codex";ro.after(rk);rk.after(co);co.after(ca);
+  if(tab==="rankers"){
+    rk.style.cssText="background:var(--btn-primary-bg);color:#FFF;border-color:var(--dnd-crimson)";
+    co.style.cssText="background-color:var(--bg-subtle);border-color:var(--border-hairline)";
+    [...pane.firstElementChild.children].slice(1).forEach(x=>x.style.display="none");
+  }
+  if(tab==="calculator"){
+    const h=[...pane.querySelectorAll("h3")].find(h=>h.textContent.includes("Ledger"));
+    h.parentElement.insertAdjacentHTML("afterend",`<button type="button" class="btn sm" onclick="ncClearLedger()" ${(c[m[2]]||[]).length?"":'disabled style="opacity:.4"'}>Clear ledger</button>`);
+  }
+}
+const ncOld=renderGuildRanksView;
+renderGuildRanksView=function(){
+  const c=getActiveCampaign();ncOld();if(!c)return;
+  if(currentView==="guild-detail"&&activeMajorGuild){ncQuests(c);ncLadder(c,true);ncDmTabs(c)}else ncPartyBar(c,true);
+};
+</script>
+<script>
+// Highest quest rank each guild rank opens (position = guild rank 1-10; 1=F ... 8=SS; 0=none)
+const NC_ACCESS={standard:[1,2,3,4,5,6,7,8,8,8],artisans:[2,2,4,4,6,6,6,7,8,8],researchers:[0,1,2,3,4,6,6,7,7,8]};
+const NC_Q=["F","E","D","C","B","A","S","SS"];
+function ncAccess(camp,quest,party){
+  const g=QUEST_SIX_GUILDS.find(x=>x.name===quest.guild),k=g?g.key:"adventurers",need=NC_Q.indexOf(quest.rankLetter||"F")+1;
+  if(k==="magicians"||quest.unlockFor==="ALL"||quest.unlockFor===party)return{ok:true,need:0};
+  const t=NC_ACCESS[k]||NC_ACCESS.standard;
+  const ok=(camp.pcs||[]).some(p=>ncPartyOf(p)===party&&isPcGuildActive(p,k)&&t[NC_G[k][1](p).rank-1]>=need);
+  return{ok,need:t.findIndex(v=>v>=need)+1};
+}
+const ncParties=camp=>[...new Set((camp.pcs||[]).map(ncPartyOf))];
+const ncBadge=(ok,label)=>({allowed:ok,label,cls:ok?"bg-emerald-500/15 text-emerald-400":"bg-rose-500/15 text-rose-400"});
+
+getQuestEligibilityBadge=function(camp,q){
+  const open=ncParties(camp).filter(n=>ncAccess(camp,q,n).ok),r=ncAccess(camp,q,null).need;
+  return open.length?ncBadge(true,`✅ Open to: ${open.join(", ")}${q.unlockFor?" (DM override)":""}`):ncBadge(false,`🔒 Needs guild rank ${r}+`);
+};
+function ncUnlock(id,v){const c=getActiveCampaign();[...c.quests,...c.questList].filter(q=>String(q.id)===id).forEach(q=>q.unlockFor=v);persistState();renderDmQuestBoardView()}
+const ncBoard=renderDmQuestBoardView;
+renderDmQuestBoardView=function(){
+  ncBoard();const c=getActiveCampaign();
+  document.querySelectorAll('#view-quests button[onclick^="addQuestToQuestList"]').forEach(b=>{
+    const id=b.getAttribute("onclick").split("'")[1],q=c.quests.find(x=>String(x.id)===id);if(!q)return;
+    const opts=[["","Follow rank rules"],["ALL","Unlock for every party"],...ncParties(c).map(n=>[n,"Unlock for "+n])];
+    b.parentElement.insertAdjacentHTML("beforebegin",`<select class="border px-2 py-1 text-xs" style="width:100%;margin:6px 0" onchange="ncUnlock('${id}',this.value)">${opts.map(([v,t])=>`<option value="${escapeHtml(v)}" ${(q.unlockFor||"")===v?"selected":""}>${escapeHtml(t)}</option>`).join("")}</select>`);
+  });
+};
+</script>
 </body>
 </html>

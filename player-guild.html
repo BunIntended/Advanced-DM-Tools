@@ -390,11 +390,21 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
       <h1>GUILD RANKS &amp; PERKS</h1>
       <div class="hero-tagline">Synced from the Dungeon Master's Hall · Six Major Guild Codices</div>
       <p class="hero-intro">
-        View each party member's current rank, points, and stacked active perks across all guilds below, or enter any guild hall to inspect rank tiers, abilities, and rules.
+        View each party member's current rank, points, and stacked active perks in Character Guild Ranks, or enter any guild hall to inspect rank tiers, abilities, and rules.
       </p>
     </div>
 
-    <div id="guild-stacked-benefits-hub" class="mb-8"></div>
+    <button type="button" class="portal-card gold guild-option-card" style="width: 100%; margin-bottom: 8px;" onclick="switchView('char-ranks')">
+      <div class="portal-top">
+        <div class="icon-box" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+      </div>
+      <h2>CHARACTER GUILD RANKS</h2>
+      <p>See every character's rank, points and stacked perks across the guilds in one place.</p>
+      <div class="chip-row"><span class="chip">MCP · CP · BCP · TVP · DS</span></div>
+      <div class="portal-foot"><span>Open Character Guild Ranks</span><span>&rarr;</span></div>
+    </button>
 
     <div class="divider">Six Major Guilds</div>
 
@@ -403,11 +413,23 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
     <footer class="site-footer"> <strong>NEXUS CHRONICLES</strong> &nbsp;&middot;&nbsp; GUILD RANKS &amp; PERKS &nbsp;&middot;&nbsp; Climb the ranks, mind the dues. </footer>
   </section>
 
+  <!-- CHARACTER GUILD RANKS PAGE -->
+  <section id="view-char-ranks" class="view-section guild-shell">
+    <div class="sub-utility-bar">
+      <button type="button" class="btn sm" onclick="switchView('guilds')">&larr; Guild Ranks &amp; Perks</button>
+    </div>
+
+    <div id="guild-stacked-benefits-hub" class="mb-8"></div>
+
+    <footer class="site-footer"> <strong>NEXUS CHRONICLES</strong> &nbsp;&middot;&nbsp; CHARACTER GUILD RANKS &nbsp;&middot;&nbsp; Climb the ranks, mind the dues. </footer>
+  </section>
+
   <!-- VIEW 1B: DEDICATED GUILD DETAIL PAGE -->
   <section id="view-guild-detail" class="view-section guild-shell">
     <div class="sub-utility-bar">
       <div class="flex items-center gap-2">
         <button type="button" class="btn sm" onclick="selectMajorGuild(null)">&larr; All 6 Guilds</button>
+        <button type="button" class="btn sm" onclick="switchView('char-ranks')">Character Guild Ranks</button>
         <button type="button" class="btn sm" onclick="switchView('landing')">Guild Ranks &amp; Reps</button>
       </div>
       <button type="button" class="btn sm" onclick="switchView('quests')">Quest Board &rarr;</button>
@@ -925,7 +947,7 @@ if (matrixSyncChannel) {
 function selectPlayerCampaign(id) { playerState.activeCampaignId = id; renderCurrentView(); }
 function switchView(v) {
   currentView = v;
-  ["landing", "guilds", "guild-detail", "quests"].forEach(id => {
+  ["landing", "guilds", "char-ranks", "guild-detail", "quests"].forEach(id => {
     const el = document.getElementById("view-" + id);
     if (el) el.classList.toggle("active", id === v);
   });
@@ -960,7 +982,7 @@ function renderCurrentView() {
   document.getElementById("land-list-cnt").textContent = (c.questList || []).length;
   document.getElementById("land-log-cnt").textContent = (c.completedQuests || []).length;
 
-  if (currentView === "guilds" || currentView === "guild-detail") renderPlayerGuildRanksView();
+  if (currentView === "guilds" || currentView === "char-ranks" || currentView === "guild-detail") renderPlayerGuildRanksView();
   if (currentView === "quests") renderPlayerQuestBoardView();
 }
 
@@ -984,7 +1006,7 @@ function renderPlayerGuildRanksView() {
               PARTY MULTI-GUILD STANDING &amp; STACKED PERKS
             </span>
             <h2 class="font-display text-lg sm:text-xl font-extrabold mt-1" style="color: var(--gold2);">
-              Adventurer Guild Ledgers
+              Character Guild Ranks
             </h2>
           </div>
           <div class="text-[11px]" style="color: var(--text-muted);">
@@ -993,7 +1015,7 @@ function renderPlayerGuildRanksView() {
         </div>
 
         <div class="space-y-4 text-xs">
-          ${(camp.pcs || []).map(pc => {
+          ${(camp.pcs || []).filter(ncInParty).map(pc => {
             const agMcp = Math.max(0, Number(pc.agMcp) || 0);
             const artCp = Math.max(0, Number(pc.artCp) || 0);
             const bhgBcp = Math.max(0, Number(pc.bhgBcp) || 0);
@@ -1059,7 +1081,7 @@ function renderPlayerGuildRanksView() {
 
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
                   ${cells.map(cell => `
-                    <div onclick="selectMajorGuild('${cell.key}')"
+                    <div ${cell.active ? `onclick="selectMajorGuild('${cell.key}')"` : "inert"}
                       class="p-2.5 rounded-[2px] border cursor-pointer transition hover:-translate-y-0.5 flex flex-col justify-between gap-1.5 ${cell.active ? "" : "opacity-50"}"
                       style="background-color: var(--bg-surface); border-color: ${cell.active ? cell.border : "var(--border-hairline)"}; border-top: 2px solid ${cell.active ? cell.accent : "transparent"};">
                       <div class="flex items-center justify-between gap-1">
@@ -1171,7 +1193,7 @@ function renderPlayerGuildDetailPage(camp) {
   detail.innerHTML = `
     <div class="space-y-5 text-xs">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        ${(camp.pcs || []).map(pc => {
+        ${(camp.pcs || []).filter(p => isPcGuildActive(p, activeMajorGuild)).map(pc => {
           const active = isPcGuildActive(pc, activeMajorGuild);
           let title = "", sub = "", ptsLabel = "", perks = [], extra = "";
           if (activeMajorGuild === "adventurers") {
@@ -1432,11 +1454,12 @@ function renderPlayerQuestBoardView() {
                     </div>
                     <p class="font-editorial text-xs leading-relaxed" style="color: var(--text-secondary);">${escapeHtml(q.summary)}</p>
                     <div class="p-2 rounded-[2px] border space-y-1 text-[10px]" style="background-color: var(--bg-surface); border-color: var(--border-hairline);">
+                      ${q.bestiaryTarget ? `<div class="flex justify-between gap-1"><span style="color: var(--text-muted);">🐉 Monster:</span><span class="font-semibold text-right">${escapeHtml(q.bestiaryTarget)}</span></div>` : ""}
                       <div class="flex justify-between gap-1">
-                        <span style="color: var(--text-muted);">Reward:</span>
+                        <span style="color: var(--text-muted);">💰 Coinage:</span>
                         <span class="font-mono-code font-bold">${escapeHtml(q.rewardGold)} · <span style="color: var(--jade);">${escapeHtml(q.rewardPoints)}</span></span>
                       </div>
-                      ${q.bestiaryTarget ? `<div class="flex justify-between gap-1"><span style="color: var(--text-muted);">🐉 Target:</span><span class="font-semibold text-right">${escapeHtml(q.bestiaryTarget)}</span></div>` : ""}
+                      ${q.weaponReward ? `<div class="flex justify-between gap-1"><span style="color: var(--text-muted);">🗡️ Potential Item:</span><span class="font-semibold text-right">${escapeHtml(q.weaponReward)}</span></div>` : ""}
                     </div>
                     <div class="flex flex-wrap gap-1 pt-0.5">
                       ${(camp.pcs || []).map(pc => {
@@ -1546,12 +1569,12 @@ function renderPlayerQuestBoardView() {
                 <p class="font-editorial text-xs leading-relaxed" style="color: var(--text-secondary);">${escapeHtml(q.summary)}</p>
 
                 <div class="p-2.5 rounded-[2px] border space-y-1 text-[11px]" style="background-color: var(--bg-canvas); border-color: var(--border-hairline);">
+                  ${q.bestiaryTarget ? `<div class="flex justify-between gap-2"><span style="color: var(--text-muted);">🐉 Monster:</span><span class="font-semibold text-right">${escapeHtml(q.bestiaryTarget)}</span></div>` : ""}
                   <div class="flex justify-between gap-2">
-                    <span style="color: var(--text-muted);">Reward:</span>
+                    <span style="color: var(--text-muted);">💰 Coinage:</span>
                     <span class="font-mono-code font-bold text-right">${escapeHtml(q.rewardGold)} · <span style="color: var(--jade);">${escapeHtml(q.rewardPoints)}</span></span>
                   </div>
-                  ${q.bestiaryTarget ? `<div class="flex justify-between gap-2"><span style="color: var(--text-muted);">🐉 Target:</span><span class="font-semibold text-right">${escapeHtml(q.bestiaryTarget)}</span></div>` : ""}
-                  ${q.weaponReward ? `<div class="flex justify-between gap-2"><span style="color: var(--text-muted);">🗡️ Gear:</span><span class="font-semibold text-right">${escapeHtml(q.weaponReward)}</span></div>` : ""}
+                  ${q.weaponReward ? `<div class="flex justify-between gap-2"><span style="color: var(--text-muted);">🗡️ Potential Item:</span><span class="font-semibold text-right">${escapeHtml(q.weaponReward)}</span></div>` : ""}
                 </div>
               </div>
 
@@ -1693,5 +1716,91 @@ var gap=Math.max(0,Math.floor(innerHeight-(f.getBoundingClientRect().bottom+scro
 if(Math.abs(gap-old)>1)f.style.setProperty('margin-top',gap+'px','important')})}
 function q(){if(!t)t=requestAnimationFrame(foot)}
 new MutationObserver(q).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});addEventListener('resize',q);addEventListener('load',q);foot()})();</script>
+<script>
+let ncParty="ALL",ncTab="hall";
+const ncE=s=>escapeHtml(s), ncPartyOf=p=>(p.party||"").trim()||"Main Party";
+function ncInParty(p){return ncParty==="ALL"||ncPartyOf(p)===ncParty}
+const NC_G={adventurers:["Adventurer's",getAgRankForPc],artisans:["Artisan's",getArtisanRankForPc],bounty:["Bounty",getBhgRankForPc],merchants:["Merchant's",getMgRankForPc],researchers:["Researcher's",getRgRankForPc],magicians:["Magician's",null]};
+const ncBox=(t,b)=>`<div class="phb-card p-5 text-xs" style="margin:16px 0"><h3 class="font-display font-bold" style="font-size:15px;margin:0 0 10px;color:var(--gold2)">${t}</h3>${b}</div>`;
+const ncRow=h=>`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0">${h}</div>`;
+function ncPartyBar(camp,dm){
+  const hub=document.getElementById("guild-stacked-benefits-hub");if(!hub)return;
+  let bar=document.getElementById("nc-party");if(!bar){bar=document.createElement("div");bar.id="nc-party";hub.before(bar)}
+  const names=[...new Set((camp.pcs||[]).map(ncPartyOf))];
+  let h=ncRow(`<span>Show party:</span><select onchange="ncParty=this.value;renderCurrentView()"><option value="ALL">All parties</option>${names.map(n=>`<option ${n===ncParty?"selected":""}>${ncE(n)}</option>`).join("")}</select>`);
+  if(dm)h+=ncRow(`<span>Assign:</span><select id="nc-pc">${camp.pcs.map(p=>`<option value="${p.id}">${ncE(p.name)} (${ncE(ncPartyOf(p))})</option>`).join("")}</select><input id="nc-pn" placeholder="Party name" class="border px-2 py-1"><button type="button" class="btn sm" onclick="ncSetParty()">Save party</button>`);
+  bar.innerHTML=ncBox("Parties",h);
+}
+function ncLadder(camp,dm){
+  const pane=document.getElementById("major-guild-detail-pane"),g=NC_G[activeMajorGuild];if(!pane||!g)return;
+  let el=document.getElementById("nc-ladder");if(!el){el=document.createElement("div");el.id="nc-ladder";pane.after(el)}
+  const all=(g[1]?(camp.pcs||[]).filter(p=>isPcGuildActive(p,activeMajorGuild)).map(p=>({rank:g[1](p).rank,name:p.name,type:ncPartyOf(p)})):[])
+    .concat((camp.rankHolders||[]).filter(x=>x.guild===activeMajorGuild&&(dm||!x.hidden)));
+  const M=["Porcelain","Obsidian","Copper","Iron","Silver","Gold","Platinum","Mithril","Orichalcum","Adamantite"];
+  let h="";
+  M.forEach((m,i)=>{const l=all.filter(x=>x.rank==i+1);
+    h+=`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px 0;border-top:1px solid rgba(255,255,255,.08)"><b style="width:170px">Rank ${i+1}${activeMajorGuild==="magicians"?"":" · "+m}</b>${l.length?l.map(x=>`<span class="border px-2 py-1">${ncE(x.name)} · ${ncE(x.type)}${x.hidden?" · hidden":""}${dm&&x.id?` <button type="button" onclick="ncDelHolder('${x.id}')" title="Remove">✕</button>`:""}</span>`).join(""):`<span style="opacity:.45">—</span>`}</div>`});
+  if(dm)h+=ncRow(`<input id="nc-hn" placeholder="Name" class="border px-2 py-1"><select id="nc-hr">${M.map((m,i)=>`<option value="${i+1}">Rank ${i+1}</option>`).join("")}</select><select id="nc-ht"><option>NPC</option><option>BBEG</option><option>Player</option></select><label><input type="checkbox" id="nc-hh"> Hide from players</label><button type="button" class="btn sm" onclick="ncAddHolder()">Add ranker</button>`);
+  el.innerHTML=ncBox("Known Rankers",h);
+}
+
+const ncOld=renderPlayerGuildRanksView;
+renderPlayerGuildRanksView=function(){
+  const c=getActiveCampaign();ncOld();if(!c)return;
+  if(currentView==="guild-detail"&&activeMajorGuild){
+    ncLadder(c,false);
+    const pane=document.getElementById("major-guild-detail-pane"),codex=pane.querySelector("table")?.closest(".phb-card"),lad=document.getElementById("nc-ladder");
+    let bar=document.getElementById("nc-tabs");if(!bar){bar=document.createElement("div");bar.id="nc-tabs";pane.before(bar)}
+    bar.innerHTML="";lad.style.display="";if(!codex)return;
+    bar.innerHTML=`<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:18px">${[["hall","Members"],["rankers","Known Rankers"],["codex","Ranks &amp; Privilege Codex"]].map(([k,t])=>`<button type="button" class="btn" aria-pressed="${ncTab===k}" style="${ncTab===k?"border-color:var(--gold2);background:rgba(217,185,120,.22);color:#fff":""}" onclick="ncTab='${k}';renderCurrentView()">${t}</button>`).join("")}</div>`;
+    [...codex.parentElement.children].forEach(x=>x.style.display=(x===codex?ncTab==="codex":ncTab==="hall")?"":"none");
+    lad.style.display=ncTab==="rankers"?"":"none";
+  }else ncPartyBar(c,false);
+};
+const ncPick=selectMajorGuild;
+selectMajorGuild=function(id){ncTab="hall";ncPick(id)};
+</script>
+<script>
+// Highest quest rank each guild rank opens (position = guild rank 1-10; 1=F ... 8=SS; 0=none)
+const NC_ACCESS={standard:[1,2,3,4,5,6,7,8,8,8],artisans:[2,2,4,4,6,6,6,7,8,8],researchers:[0,1,2,3,4,6,6,7,7,8]};
+const NC_Q=["F","E","D","C","B","A","S","SS"];
+function ncAccess(camp,quest,party){
+  const g=QUEST_SIX_GUILDS.find(x=>x.name===quest.guild),k=g?g.key:"adventurers",need=NC_Q.indexOf(quest.rankLetter||"F")+1;
+  if(k==="magicians"||quest.unlockFor==="ALL"||quest.unlockFor===party)return{ok:true,need:0};
+  const t=NC_ACCESS[k]||NC_ACCESS.standard;
+  const ok=(camp.pcs||[]).some(p=>ncPartyOf(p)===party&&isPcGuildActive(p,k)&&t[NC_G[k][1](p).rank-1]>=need);
+  return{ok,need:t.findIndex(v=>v>=need)+1};
+}
+const ncParties=camp=>[...new Set((camp.pcs||[]).map(ncPartyOf))];
+const ncBadge=(ok,label)=>({allowed:ok,label,cls:ok?"bg-emerald-500/15 text-emerald-400":"bg-rose-500/15 text-rose-400"});
+
+let ncQP="";
+function ncMine(c){const n=ncParties(c);if(!n.includes(ncQP))ncQP=n[0];return ncQP}
+getQuestEligibilityBadge=function(c,q){const a=ncAccess(c,q,ncMine(c));return a.ok?ncBadge(true,"✅ Open to your party"):ncBadge(false,`🔒 Needs a member at guild rank ${a.need}+`)};
+const ncPickQ=playerPickQuest;
+playerPickQuest=function(id){
+  const c=getActiveCampaign(),q=(c.quests||[]).find(x=>String(x.id)===String(id));if(!q)return;
+  const p=ncMine(c);if(!ncAccess(c,q,p).ok)return showToast("Your party's guild rank is too low for this quest");
+  q.assignedPcIds=c.pcs.filter(x=>ncPartyOf(x)===p).map(x=>x.id);ncPickQ(id);
+};
+const ncToggle=playerToggleQuestAssignee;
+playerToggleQuestAssignee=function(id,pcId){
+  const c=getActiveCampaign(),q=(c.questList||[]).find(x=>String(x.id)===String(id));if(!q)return;
+  const cur=q.assignedPcIds||[],next=cur.includes(pcId)?cur.filter(x=>x!==pcId):[...cur,pcId];
+  const who=c.pcs.filter(p=>next.includes(p.id));
+  if(who.length&&!ncParties({pcs:who}).some(n=>ncAccess({pcs:who},q,n).ok))return showToast("That group's guild rank is too low for this quest");
+  ncToggle(id,pcId);
+};
+const ncBoard=renderPlayerQuestBoardView;
+renderPlayerQuestBoardView=function(){
+  ncBoard();const c=getActiveCampaign();if(!c)return;
+  let el=document.getElementById("nc-qparty");if(!el){el=document.createElement("div");el.id="nc-qparty";el.style.cssText="text-align:center;margin-bottom:16px";document.querySelector("#view-quests .hero").after(el)}
+  el.innerHTML=`Questing as: <select class="border px-2 py-1" onchange="ncQP=this.value;renderPlayerQuestBoardView()">${ncParties(c).map(n=>`<option ${n===ncMine(c)?"selected":""}>${escapeHtml(n)}</option>`).join("")}</select>`;
+  document.querySelectorAll('#view-quests button[onclick^="playerPickQuest"]').forEach(b=>{
+    const q=c.quests.find(x=>String(x.id)===b.getAttribute("onclick").split("'")[1]);
+    if(q&&!ncAccess(c,q,ncMine(c)).ok){b.disabled=true;b.textContent="🔒 Rank too low";b.style.cssText+=";opacity:.45;cursor:not-allowed"}
+  });
+};
+</script>
 </body>
 </html>

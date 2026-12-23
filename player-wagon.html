@@ -359,7 +359,7 @@ footer strong { font: 500 10px Cinzel, serif; color: #c49b6b; }
 .summary-list strong { color: #f0b6ca; }
 
 /* ==========================================================================
-   PREVIEW SHEETS MODAL (DELVER'S GUIDE 2-PAGE RECREATION)
+   PREVIEW SHEETS MODAL (DELVER'S GUIDE 4-PAGE RECREATION)
    ========================================================================== */
 .sheet-modal-backdrop {
   position: fixed; inset: 0; z-index: 80; background: rgba(8, 6, 6, .92);
@@ -395,6 +395,15 @@ footer strong { font: 500 10px Cinzel, serif; color: #c49b6b; }
 .dg-table th { background: #e6d8bc; border-bottom: 1px solid #3b2f23; font: 700 7.5px Cinzel, serif; text-transform: uppercase; padding: 3px 5px; text-align: left; }
 .dg-table td { border-bottom: 1px solid #cbbba0; padding: 3px 5px; vertical-align: top; }
 .dg-ruled { background-image: repeating-linear-gradient(to bottom, transparent, transparent 14px, rgba(59,47,35,.22) 15px); }
+.dg-page { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.dg-map .grid-board { display: inline-grid; }
+.dg-map .grid-cell { width: var(--cell); height: var(--cell); margin: 0; border: 0; box-shadow: inset 0 0 0 1px #3b2f23; cursor: default; }
+.dg-map .grid-cell.second-story { box-shadow: inset 0 0 0 2px #8b261d; }
+.dg-map .grid-cell.empty-void { box-shadow: none; }
+.dg-deck { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.dg-deck-map { flex: 1; display: flex; align-items: center; justify-content: center; padding: 8px; }
+.dg-inventory tr { break-inside: avoid; }
+.dg-inventory tr.blank td { height: 22px; }
 
 /* Modal & Toast */
 .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.78); display: grid; place-items: center; padding: 16px; }
@@ -427,11 +436,14 @@ footer strong { font: 500 10px Cinzel, serif; color: #c49b6b; }
 
 @media print {
   @page { size: A4 portrait; margin: 4mm; }
-  body { background: #fff !important; }
+  html, body { background: #fff !important; }
+  body::before, footer { display: none !important; }
   .top-nav, #page-landing, #page-garage, #starfield, .sheet-modal-bar, #json-modal, #toast { display: none !important; }
   .sheet-modal-backdrop { position: static !important; background: transparent !important; padding: 0 !important; overflow: visible !important; }
   .dg-page { width: 100% !important; min-height: 284mm !important; box-shadow: none !important; margin: 0 !important; page-break-after: always; }
   .dg-page:last-child { page-break-after: auto; }
+  .dg-page.dg-inventory { display: block; min-height: 0 !important; }
+  .dg-inventory > * { margin-bottom: 8px; }
 }
 
 /* === NEXUS CHRONICLES UNIFIED TOP-NAV & CONTINUITY OVERRIDE === */
@@ -961,7 +973,7 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
             <h4>Add Cargo Item</h4>
             <div class="form-grid cols-3">
               <div class="field"><label>Item Name</label><input id="cg-name" type="text" placeholder="e.g., Water Barrel (20 gal)" /></div>
-              <div class="field"><label>Category</label><select id="cg-cat"><option value="Provisions">Provisions &amp; Water</option><option value="Arms & Gear">Arms &amp; Gear</option><option value="Potions & Alchemy">Potions &amp; Alchemy</option><option value="Monster Salvage">Monster Salvage</option><option value="Treasure & Trade">Treasure &amp; Trade</option></select></div>
+              <div class="field"><label>Category</label><select id="cg-cat"><option value="Arms & Gear">Arms &amp; Gear</option><option value="Monster Salvage">Monster Salvage</option><option value="Potions & Alchemy">Potions &amp; Alchemy</option><option value="Provisions" selected>Provisions &amp; Water</option><option value="Trade Goods">Trade Goods</option><option value="Treasures">Treasures</option><option value="Wondrous Items">Wondrous Items</option></select></div>
               <div class="field"><label>Stowed In</label><select id="cg-loc"><option value="Main Cabin">Main Cabin</option><option value="Roof Rack">Roof Rack</option><option value="Basement">Basement</option><option value="Locked Safe">Locked Safe</option></select></div>
             </div>
             <div class="form-grid cols-4" style="margin-top:10px;">
@@ -1007,7 +1019,7 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
 </div>
 
 <!-- =========================================================================
-     PREVIEW SHEETS MODAL (2-PAGE DELVER'S GUIDE RECREATION)
+     PREVIEW SHEETS MODAL (4-PAGE DELVER'S GUIDE RECREATION)
      ========================================================================= -->
 <div id="preview-sheets-modal" class="sheet-modal-backdrop hidden">
   <div class="sheet-modal-bar">
@@ -1701,9 +1713,9 @@ function renderGarageAll() {
 
   // 8. Cargo
   document.getElementById('cargo-list').innerHTML = activeWagon.cargo.length
-    ? activeWagon.cargo.map((cg, i) => `
+    ? sortedCargo(activeWagon.cargo).map(({ cg, i }) => `
       <div class="installed-row">
-        <div><span class="pill-badge">${esc(cg.cat)} · ${esc(cg.loc)}</span> <strong>${esc(cg.name)}</strong><div style="font-size:10.5px;color:#b9aa98;margin-top:2px;">Total: <strong style="color:#e4b96f;">${cg.qty * cg.wt} lbs</strong> · Value: ${cg.qty * cg.val} gp ${cg.notes ? '· ' + esc(cg.notes) : ''}</div></div>
+        <div><span class="pill-badge">${esc(cargoCat(cg.cat))} · ${esc(cg.loc)}</span> <strong>${esc(cg.name)}</strong><div style="font-size:10.5px;color:#b9aa98;margin-top:2px;">Total: <strong style="color:#e4b96f;">${cg.qty * cg.wt} lbs</strong> · Value: ${cg.qty * cg.val} gp ${cg.notes ? '· ' + esc(cg.notes) : ''}</div></div>
         <div style="display:flex;gap:5px;align-items:center;"><button type="button" class="btn sm" onclick="changeCargoQty(${i},-1)">-</button><span class="mono">${cg.qty}</span><button type="button" class="btn sm" onclick="changeCargoQty(${i},1)">+</button><button type="button" class="btn danger sm" onclick="removeCargo(${i})">&times;</button></div>
       </div>`).join('')
     : '<div style="font-size:11px;color:#8e7e70;">No cargo stowed.</div>';
@@ -2061,8 +2073,28 @@ function toggleBasement() {
 }
 
 // =========================================================================
-// PREVIEW SHEETS (2-PAGE DELVER'S GUIDE RECREATION)
+// PREVIEW SHEETS (4-PAGE DELVER'S GUIDE RECREATION)
 // =========================================================================
+// Printable copy of a blueprint grid: drops the editor's "+" cells and resizes the squares.
+// Pass a fixed square size, or a maximum height in mm to fit the map to the page.
+function sheetMap(id, cell, maxH) {
+  const box = document.createElement('div');
+  box.innerHTML = document.getElementById(id).innerHTML;
+  const board = box.querySelector('.grid-board');
+  if (!board) return '';
+  let cols = parseInt((board.getAttribute('style').match(/repeat\((\d+)/) || [0, 2])[1]);
+  const cells = [...board.children];
+  cells.forEach(c => { if (c.classList.contains('frontier')) { c.className = 'grid-cell empty-void'; c.innerHTML = ''; c.removeAttribute('onclick'); } });
+  const used = cells.map((c, i) => c.classList.contains('empty-void') ? null : [i % cols, Math.floor(i / cols)]).filter(Boolean);
+  const xs = used.map(u => u[0]), ys = used.map(u => u[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  cells.forEach((c, i) => { const x = i % cols, y = Math.floor(i / cols); if (x < x0 || x > x1 || y < y0 || y > y1) c.remove(); });
+  cols = x1 - x0 + 1;
+  board.setAttribute('style', `grid-template-columns:repeat(${cols},var(--cell));`);
+  const size = cell || Math.min(24, 170 / cols, maxH / (y1 - y0 + 1)).toFixed(2) + 'mm';
+  return `<div class="dg-map" style="--cell:${size}">${box.innerHTML}</div>`;
+}
+
 function openPreviewSheets() {
   const met = computeMetrics();
   const kitUses = KIT_DATA[activeWagon.kit]?.uses || 4;
@@ -2101,8 +2133,6 @@ function openPreviewSheets() {
   const lockedStorage = [];
   if (activeWagon.fittings.some(f => f.id === 'armored_storage')) lockedStorage.push('Armored Storage Strongbox (AC 19, 50 HP, DC 17 Lock)');
   if (activeWagon.furnishings.some(f => f.id === 'floor_safe')) lockedStorage.push('Extraspatial Floor Safe (2-ft iron vault)');
-
-  const invText = activeWagon.cargo.map(c => `${c.qty}x ${c.name} (${c.qty * c.wt} lb, ${c.loc})`).join(' · ');
 
   const page1 = `
     <div class="dg-page">
@@ -2174,17 +2204,36 @@ function openPreviewSheets() {
       <div class="dg-box" style="flex:1;padding:8px;display:flex;flex-direction:column;justify-content:space-between;">
         <div style="display:flex;justify-content:space-between;border-bottom:1px solid #3b2f23;padding-bottom:3px;margin-bottom:6px;">
           <span class="cinzel" style="font-size:11px;font-weight:700;">SCHEMATIC</span>
-          <span style="font-size:8px;color:#5b4d3e;">Fixed Exterior (10&times;20) · Roof Deck · Main Interior (${8 + activeWagon.extraCubes.length} sq)</span>
+          <span style="font-size:8px;color:#5b4d3e;">Fixed Exterior (10&times;20 ft) · Roof Deck · 1 square = 5 ft (1 inch when printed at 100%)</span>
         </div>
         <div style="display:flex;justify-content:space-around;align-items:center;flex-wrap:wrap;gap:12px;flex:1;">
-          <div style="text-align:center;"><div class="dg-lbl" style="margin-bottom:4px;">Fixed Exterior</div>${document.getElementById('grid-exterior').innerHTML}</div>
-          <div style="text-align:center;"><div class="dg-lbl" style="margin-bottom:4px;">Roof Deck</div>${document.getElementById('grid-roof').innerHTML}</div>
-          <div style="text-align:center;"><div class="dg-lbl" style="margin-bottom:4px;">Main Interior</div>${document.getElementById('grid-interior').innerHTML}</div>
+          <div style="text-align:center;"><div class="dg-lbl" style="margin-bottom:6px;">Fixed Exterior</div>${sheetMap('grid-exterior', '25.4mm')}</div>
+          <div style="text-align:center;"><div class="dg-lbl" style="margin-bottom:6px;">Roof Deck</div>${sheetMap('grid-roof', '25.4mm')}</div>
         </div>
         <div style="border-top:1px solid #3b2f23;padding-top:5px;margin-top:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font:700 7.5px Cinzel,serif;">
           <span>[H] LADDER &amp; HATCH</span><span>[OH] OVERHANG</span><span>[S/B] SERVICE HATCH</span>
           <span>&#9632; DOOR (RED)</span><span>&#9633; WINDOW (TEAL)</span><span>[RB] RUNNING BOARD</span><span>&#9679; STATION #1–6</span>
         </div>
+      </div>
+    </div>`;
+
+  const deckSchematic = `
+    <div class="dg-page">
+      <div style="display:flex;justify-content:space-between;border-bottom:2px solid #3b2f23;padding-bottom:4px;">
+        <span class="cinzel" style="font-size:12px;font-weight:700;">DECK SCHEMATIC</span>
+        <span style="font-size:9px;color:#5b4d3e;">${esc(activeWagon.name)} &mdash; Level ${met.lvl} ${met.m.name}</span>
+      </div>
+      <div class="dg-box dg-deck">
+        <div class="dg-bar"><span>Main Interior</span><span>${8 + activeWagon.extraCubes.length} squares</span></div>
+        <div class="dg-deck-map">${sheetMap('grid-interior', null, activeWagon.hasBasement ? 100 : 215)}</div>
+      </div>
+      ${activeWagon.hasBasement ? `<div class="dg-box dg-deck">
+        <div class="dg-bar"><span>Basement</span><span>${4 + activeWagon.basementCubes.length} squares</span></div>
+        <div class="dg-deck-map">${sheetMap('grid-basement', null, 100)}</div>
+      </div>` : ''}
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font:700 7.5px Cinzel,serif;">
+        <span>[H] LADDER &amp; HATCH</span><span>[S/B] SERVICE HATCH</span><span>[C] CUBE</span>${activeWagon.hasBasement ? '<span>[UP] STAIRS UP</span>' : ''}
+        <span>&#9632; DOOR (RED)</span><span>&#9633; WINDOW (TEAL)</span><span>&#9679; STATION #1–6</span>
       </div>
     </div>`;
 
@@ -2248,25 +2297,39 @@ function openPreviewSheets() {
           <div style="padding:4px 7px;font-size:8.5px;">4. ${bodyItems[3] ? esc(bodyItems[3].name) : '&mdash;'}</div>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <div class="dg-box" style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
-            <div class="dg-bar"><span>Inventory &amp; Furnishings</span><span>${met.effWt.toLocaleString()} / ${met.cap.toLocaleString()} lbs</span></div>
-            <div class="dg-ruled" style="padding:6px 8px;font-size:8.5px;line-height:15px;flex:1;">
-              <div><strong>Cargo:</strong> ${invText ? esc(invText) : 'None stowed.'}</div>
-              <div style="margin-top:4px;"><strong>Furnishings:</strong> ${activeWagon.furnishings.map(f => `${f.qty > 1 ? f.qty + 'x ' : ''}${FURNISHINGS.find(x => x.id === f.id)?.name}`).join(', ') || 'Bare cabin'}</div>
-            </div>
-          </div>
-          <div class="dg-box" style="min-height:85px;display:flex;flex-direction:column;overflow:hidden;">
-            <div class="dg-subbar">Locked / Protected Storage</div>
-            <div class="dg-ruled" style="padding:6px 8px;font-size:8.5px;line-height:15px;flex:1;">
-              ${lockedStorage.length ? esc(lockedStorage.join(' · ')) : 'None installed.'}
-            </div>
+        <div class="dg-box" style="display:flex;flex-direction:column;overflow:hidden;">
+          <div class="dg-bar"><span>Furnishings</span></div>
+          <div class="dg-ruled" style="padding:6px 8px;font-size:8.5px;line-height:15px;flex:1;">
+            ${activeWagon.furnishings.map(f => `<div>${f.qty > 1 ? f.qty + 'x ' : ''}${esc(FURNISHINGS.find(x => x.id === f.id)?.name)}</div>`).join('') || 'Bare cabin'}
           </div>
         </div>
       </div>
     </div>`;
 
-  document.getElementById('preview-sheets-content').innerHTML = page1 + page2;
+  const invRows = sortedCargo(activeWagon.cargo).map(({ cg: c }) => `<tr><td><strong>${esc(c.name)}</strong></td><td>${esc(cargoCat(c.cat))}</td><td>${esc(c.loc)}</td><td class="mono">${c.qty}</td><td class="mono">${c.qty * c.wt} lb</td><td class="mono">${c.qty * c.val} gp</td><td>${esc(c.notes)}</td></tr>`);
+  while (invRows.length < 30) invRows.push('<tr class="blank"><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
+
+  const page4 = `
+    <div class="dg-page dg-inventory">
+      <div style="display:flex;justify-content:space-between;border-bottom:2px solid #3b2f23;padding-bottom:4px;">
+        <span class="cinzel" style="font-size:12px;font-weight:700;">INVENTORY</span>
+        <span style="font-size:9px;color:#5b4d3e;">${esc(activeWagon.name)} &mdash; Weight ${met.effWt.toLocaleString()} / ${met.cap.toLocaleString()} lbs</span>
+      </div>
+      <div class="dg-box">
+        <table class="dg-table">
+          <thead><tr><th style="width:27%;">Item</th><th style="width:15%;">Category</th><th style="width:13%;">Stowed In</th><th>Qty</th><th>Weight</th><th>Value</th><th style="width:22%;">Notes</th></tr></thead>
+          <tbody>${invRows.join('')}</tbody>
+        </table>
+      </div>
+      <div class="dg-box" style="overflow:hidden;">
+        <div class="dg-subbar">Locked / Protected Storage</div>
+        <div class="dg-ruled" style="padding:6px 8px;font-size:8.5px;line-height:15px;min-height:60px;">
+          ${lockedStorage.length ? esc(lockedStorage.join(' · ')) : 'None installed.'}
+        </div>
+      </div>
+    </div>`;
+
+  document.getElementById('preview-sheets-content').innerHTML = page1 + deckSchematic + page2 + page4;
   document.getElementById('preview-sheets-modal').classList.remove('hidden');
 }
 function closePreviewSheets() { document.getElementById('preview-sheets-modal').classList.add('hidden'); }
@@ -2356,6 +2419,10 @@ function changeFurnQty(id, d) {
   if (activeWagon.furnishings[idx].qty <= 0) activeWagon.furnishings.splice(idx, 1);
   renderGarageAll();
 }
+
+// Cargo categories: older saves are renamed for display, lists read A to Z
+const cargoCat = c => ({ 'Treasure & Trade':'Treasures', 'Treasure':'Treasures' }[c] || c || '');
+const sortedCargo = list => list.map((cg, i) => ({ cg, i })).sort((a, b) => cargoCat(a.cg.cat).localeCompare(cargoCat(b.cg.cat)) || String(a.cg.name).localeCompare(String(b.cg.name)));
 
 function addCargoItem() {
   const name = document.getElementById('cg-name').value.trim(); if (!name) return;
