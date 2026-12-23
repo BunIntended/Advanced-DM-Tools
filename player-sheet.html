@@ -84,8 +84,43 @@ footer strong{color:#d9b878;font-weight:600}
 
 @media(max-width:860px){.grid{grid-template-columns:1fr}.tool{min-height:0}}
 @media(prefers-reduced-motion:reduce){.tool{transition:none}html{scroll-behavior:auto}}
+.sigil-mark{width:76px;height:76px;margin:0 auto 20px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(228,185,111,.42);background:radial-gradient(circle,rgba(228,185,111,.2),rgba(29,20,15,.9) 70%);box-shadow:0 0 38px rgba(228,185,111,.18),inset 0 0 18px rgba(228,185,111,.12)}
+.sigil-mark svg{width:36px;height:36px;fill:none;stroke:#e4b96f;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <script src="nc-sync.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="nc-shared">
+:root{--nch:29,20,15;--ncs:16,14,13;--nca:#e4b96f}
+html,body{overflow-x:clip!important}
+body>nav,body>header.top-nav{position:sticky!important;top:0!important;z-index:100!important;box-sizing:border-box;width:100%!important;max-width:none!important;height:76px!important;min-height:76px!important;margin:0!important;padding:0 max(34px,calc((100% - 1240px)/2 + 34px))!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;background:rgba(var(--nch),.82)!important;backdrop-filter:blur(14px);border:0!important;border-bottom:1px solid color-mix(in srgb,var(--nca) 18%,transparent)!important;box-shadow:none!important;transition:background .25s,box-shadow .25s!important}
+body>nav.nc-scrolled,body>header.top-nav.nc-scrolled{background:rgba(var(--ncs),.97)!important;border-bottom-color:color-mix(in srgb,var(--nca) 34%,transparent)!important;box-shadow:0 10px 32px #0007!important}
+body>nav>div:only-child,.top-nav-inner,.nav-inner{display:contents!important}
+body>nav .brand,body>header .nav-brand{font:500 13px/1.4 Cinzel,serif!important;letter-spacing:.16em!important;color:#f0d8a4!important;text-transform:uppercase!important;text-decoration:none!important;white-space:nowrap;background:none!important;-webkit-text-fill-color:#f0d8a4;text-shadow:none!important;padding:0!important;margin:0!important}
+body>nav .nav-links,body>nav .nav-right,body>header .nav-links{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:28px!important;margin:0 0 0 auto!important;padding:0!important;min-width:0;overflow-x:auto;scrollbar-width:none;background:none!important;border:0!important}
+body>nav :is(.nav-links,.nav-right)>:is(a,button),body>header .nav-links>:is(a,button){font:600 10px/1.4 Manrope,sans-serif!important;letter-spacing:.15em!important;text-transform:uppercase!important;text-decoration:none!important;white-space:nowrap;color:#bbb0a6!important;background:none!important;border:0!important;border-bottom:1px solid transparent!important;border-radius:0!important;box-shadow:none!important;padding:8px 0!important;margin:0!important;cursor:pointer}
+body>nav :is(.nav-links,.nav-right)>:is(a,button):is(:hover,.active),body>header .nav-links>:is(a,button):is(:hover,.active){color:var(--nca)!important}
+body>nav :is(.nav-links,.nav-right)>.active,body>header .nav-links>.active{border-bottom-color:var(--nca)!important}
+footer{box-sizing:border-box;display:block!important;width:100vw!important;max-width:100vw!important;margin:0 0 0 calc(50% - 50vw)!important;padding:26px 34px!important;text-align:center!important;font:400 9px/1.8 Manrope,sans-serif!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:#8d8580!important;background:none!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--nca) 16%,transparent)!important;border-radius:0!important;position:relative;z-index:1}
+footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!important;color:var(--nca)!important}
+.nc-card{--a:var(--nca);position:relative!important;overflow:hidden!important;isolation:isolate;display:flex!important;flex-direction:column!important;align-items:stretch!important;text-align:left!important;min-height:235px!important;padding:24px 24px 20px!important;border:1px solid color-mix(in srgb,var(--a) 27%,transparent)!important;border-radius:0!important;cursor:pointer;transition:transform .25s,border-color .25s,box-shadow .25s!important}
+.nc-card:is(:hover,:focus-visible){transform:translateY(-4px)!important;border-color:var(--a)!important;box-shadow:0 18px 38px #0004,0 0 24px color-mix(in srgb,var(--a) 14%,transparent)!important}
+.nc-card.is-selected{border-color:var(--a)!important}
+.nc-card::after{display:none!important}
+.nc-card::before{content:""!important;display:block!important;position:absolute!important;inset:-95px -85px auto auto!important;width:190px!important;height:190px!important;z-index:-1;opacity:1!important;background:none!important;border:1px solid color-mix(in srgb,var(--a) 30%,transparent)!important;border-radius:50%!important;box-shadow:0 0 0 17px color-mix(in srgb,var(--a) 8%,transparent),0 0 0 37px color-mix(in srgb,var(--a) 5%,transparent);transition:transform .5s!important;pointer-events:none}
+.nc-card:hover::before{transform:scale(1.12)}
+.nc-card :is(.icon-wrap,.icon-box,.menu-icon,.portal-icon-box){width:49px!important;height:49px!important;flex:0 0 49px;display:grid!important;place-items:center;border-radius:0!important;border:1px solid color-mix(in srgb,var(--a) 40%,transparent)!important;background:color-mix(in srgb,var(--a) 11%,transparent)!important;box-shadow:0 0 24px color-mix(in srgb,var(--a) 10%,transparent);transition:transform .35s,box-shadow .35s,border-color .35s!important}
+.nc-card:is(:hover,:focus-visible) :is(.icon-wrap,.icon-box,.menu-icon,.portal-icon-box){transform:translateY(-4px);border-color:var(--a)!important;box-shadow:0 0 30px color-mix(in srgb,var(--a) 35%,transparent),0 0 14px color-mix(in srgb,var(--a) 30%,transparent)!important}
+.nc-card :is(.icon-wrap,.icon-box,.menu-icon,.portal-icon-box) svg{width:25px!important;height:25px!important}
+.nc-card>:is(.card-top,.portal-top,.portal-card-top,.tool-top,.menu-icon){margin-bottom:23px!important}
+.nc-card>:is(.card-top,.portal-top,.portal-card-top){display:flex!important;justify-content:space-between;align-items:center;gap:12px}
+.nc-card :is(h2,h3,.station-title){font:500 19px/1.35 Cinzel,serif!important;letter-spacing:.01em!important;margin:0 0 10px!important}
+.nc-card p{font:400 11px/1.85 Manrope,sans-serif!important;margin:0 0 21px!important}
+.nc-card>.nc-foot{margin:auto 0 0!important;align-self:flex-start;display:flex!important;justify-content:flex-start!important;gap:13px;width:max-content!important;max-width:100%;padding:0 0 9px!important;background:none!important;border:0!important;border-bottom:1px solid color-mix(in srgb,var(--a) 45%,transparent)!important;border-radius:0!important;font:700 9px/1.6 Manrope,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase;color:var(--a)!important}
+.nc-foot *{font-size:inherit!important;color:inherit!important}
+.nc-foot>span:last-child{display:inline-block;transition:transform .2s}.nc-card:hover .nc-foot>span:last-child{transform:translateX(5px)}
+@media(max-width:560px){body>nav,body>header.top-nav{padding:0 18px!important}body>nav .nav-links,body>nav .nav-right,body>header .nav-links{gap:16px!important}body>nav .brand,body>header .nav-brand{font-size:11px!important}footer{padding:24px 20px!important}}
+@media(prefers-reduced-motion:reduce){.nc-card,.nc-card *,.nc-card::before{transition:none!important}}
+</style>
 </head>
 <body>
 <canvas id="starfield" aria-hidden="true"></canvas>
@@ -101,6 +136,7 @@ footer strong{color:#d9b878;font-weight:600}
 
 <main>
   <section class="hero">
+    <div class="sigil-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/><path d="m9 9 1.2 1.2L13 7.5"/></svg></div>
     <div class="eyebrow">Player's Campfire</div>
     <h1>Advanced Character Sheet</h1>
     <p class="intro">Forge a new hero, check what they carry, or gather your characters into parties for each campaign. Everything is saved right here in your browser.</p>
@@ -109,19 +145,19 @@ footer strong{color:#d9b878;font-weight:600}
   <section class="tools">
     <div class="grid">
       <a class="tool create" href="player-sheet-create.html">
-        <div class="tool-top"><div class="icon-wrap"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M19 7v6M16 10h6"/></svg></div><span class="number">01 / 03</span></div>
+        <div class="tool-top"><div class="icon-wrap"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M19 7v6M16 10h6"/></svg></div></div>
         <h3>Create a New Character</h3>
         <p>Choose a race, class and background, assign abilities, and build a brand-new hero from the ground up.</p>
         <div class="tool-foot"><span>Forge a hero</span><span>→</span></div>
       </a>
       <a class="tool inventory" href="player-sheet-inventory.html">
-        <div class="tool-top"><div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M6 8h12l1.5 12h-15z"/><path d="M9 8V6a3 3 0 0 1 6 0v2M9 13h6"/></svg></div><span class="number">02 / 03</span></div>
+        <div class="tool-top"><div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M6 8h12l1.5 12h-15z"/><path d="M9 8V6a3 3 0 0 1 6 0v2M9 13h6"/></svg></div></div>
         <h3>Character Inventory</h3>
         <p>Open a character's satchel. Manage equipment, attunement, weight, stored items and treasure.</p>
         <div class="tool-foot"><span>Check the satchel</span><span>→</span></div>
       </a>
       <a class="tool campaign" href="#campaign" id="campaign-card">
-        <div class="tool-top"><div class="icon-wrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.5"/><circle cx="5" cy="17" r="2.5"/><circle cx="19" cy="17" r="2.5"/><path d="m10.8 8.3-4.4 6.6m6.8-6.6 4.4 6.6"/></svg></div><span class="number">03 / 03</span></div>
+        <div class="tool-top"><div class="icon-wrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.5"/><circle cx="5" cy="17" r="2.5"/><circle cx="19" cy="17" r="2.5"/><path d="m10.8 8.3-4.4 6.6m6.8-6.6 4.4 6.6"/></svg></div></div>
         <h3>Campaign</h3>
         <p>Sort your characters into parties for each campaign, or keep them as solo adventurers.</p>
         <div class="tool-foot"><span>Gather your party</span><span>↓</span></div>
@@ -144,7 +180,7 @@ footer strong{color:#d9b878;font-weight:600}
   </section>
 </main>
 
-<footer><strong>NEXUS CHRONICLES</strong> &nbsp;·&nbsp; ADVANCED CHARACTER SHEET &nbsp;·&nbsp; Every hero needs a story</footer>
+<footer> <strong>NEXUS CHRONICLES</strong> &nbsp;&middot;&nbsp; Advanced Character Sheet &nbsp;&middot;&nbsp; Every hero needs a story. </footer>
 
 <script>
 // ---- Data (characters come from the same storage the other sheet pages use) ----
@@ -310,5 +346,87 @@ loadParties(); render();
   resize(); frame();
 })();
 </script>
+<script>(function(){var o=document.getElementById("starfield");if(o)o.replaceWith(o.cloneNode())})();</script>
+<script>(()=>{
+const canvas = document.getElementById('starfield');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pointer = { x: -1000, y: -1000, active: false };
+  let width = 0, height = 0, dpr = 1, stars = [];
+  const rand = (min, max) => Math.random() * (max - min) + min;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth; height = window.innerHeight;
+    canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+    canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.max(38, Math.min(105, Math.round(width * height / 12500)));
+    stars = Array.from({ length: count }, () => ({ x: rand(0, width), y: rand(0, height), vx: rand(-0.13, 0.13), vy: rand(-0.11, 0.11), r: rand(0.65, 1.65), phase: rand(0, Math.PI * 2) }));
+    draw();
+  }
+  function draw() {
+    ctx.clearRect(0, 0, width, height);
+    const time = performance.now() * 0.001;
+    const linkDistance = width < 700 ? 105 : 145;
+    const cursorDistance = width < 700 ? 0 : 190;
+    for (const star of stars) {
+      if (!reduceMotion) {
+        star.x += star.vx; star.y += star.vy;
+        if (star.x < -8) star.x = width + 8; if (star.x > width + 8) star.x = -8;
+        if (star.y < -8) star.y = height + 8; if (star.y > height + 8) star.y = -8;
+      }
+      star.alpha = 0.58 + 0.42 * Math.sin(time * 1.25 + star.phase);
+    }
+    for (let i = 0; i < stars.length; i++) {
+      const a = stars[i];
+      for (let j = i + 1; j < stars.length; j++) {
+        const b = stars[j];
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        if (dist < linkDistance) {
+          const alpha = (1 - dist / linkDistance) * 0.15 * Math.min(a.alpha, b.alpha);
+          ctx.strokeStyle = `rgba(196, 213, 235, ${alpha})`; ctx.lineWidth = 0.65;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+    }
+    if (pointer.active && cursorDistance) {
+      const nearby = stars.map(star => ({ star, dist: Math.hypot(star.x - pointer.x, star.y - pointer.y) })).filter(item => item.dist < cursorDistance).sort((a, b) => a.dist - b.dist).slice(0, 12);
+      for (const item of nearby) {
+        const alpha = (1 - item.dist / cursorDistance) * 0.48;
+        ctx.strokeStyle = `rgba(226, 235, 249, ${alpha})`; ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.moveTo(pointer.x, pointer.y); ctx.lineTo(item.star.x, item.star.y); ctx.stroke();
+      }
+      const glow = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 95);
+      glow.addColorStop(0, 'rgba(205, 222, 246, 0.075)'); glow.addColorStop(1, 'rgba(205, 222, 246, 0)');
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 95, 0, Math.PI * 2); ctx.fill();
+    }
+    for (const star of stars) {
+      ctx.beginPath(); ctx.fillStyle = `rgba(238, 244, 255, ${0.48 + star.alpha * 0.48})`;
+      ctx.shadowBlur = 7 * star.alpha; ctx.shadowColor = 'rgba(206, 225, 255, 0.72)';
+      ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    if (!reduceMotion) requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('pointermove', event => { pointer.x = event.clientX; pointer.y = event.clientY; pointer.active = true; if (reduceMotion) draw(); }, { passive: true });
+  window.addEventListener('pointerleave', () => { pointer.active = false; if (reduceMotion) draw(); });
+  resize();
+})();
+</script>
+<script id="nc-shared-js">(function(){
+var h=document.querySelector('body>nav,body>header.top-nav');
+function sc(){if(h)h.classList.toggle('nc-scrolled',scrollY>10)}addEventListener('scroll',sc,{passive:true});sc();
+function cards(){document.querySelectorAll('.menu-card,.portal-card,.option-card,.station-card,a.tool').forEach(function(c){if(c.classList.contains('nc-card'))return;
+var i=c.querySelector('.icon-wrap,.icon-box,.menu-icon,.portal-icon-box');if(i)c.style.setProperty('--a',getComputedStyle(i).color);
+c.classList.add('nc-card');if(c.lastElementChild)c.lastElementChild.classList.add('nc-foot')})}
+var t;function foot(){t=0;cards();document.querySelectorAll('footer').forEach(function(f){if(!f.offsetParent)return;
+for(var p=f.parentElement;p&&p!==document.body;p=p.parentElement){p.style.paddingBottom='0';p.style.marginBottom='0'}
+document.body.style.paddingBottom='0';var old=parseFloat(f.style.getPropertyValue('margin-top'))||0;
+var gap=Math.max(0,Math.floor(innerHeight-(f.getBoundingClientRect().bottom+scrollY-old)));
+if(Math.abs(gap-old)>1)f.style.setProperty('margin-top',gap+'px','important')})}
+function q(){if(!t)t=requestAnimationFrame(foot)}
+new MutationObserver(q).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});addEventListener('resize',q);addEventListener('load',q);foot()})();</script>
 </body>
 </html>

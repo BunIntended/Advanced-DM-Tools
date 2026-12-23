@@ -1668,6 +1668,55 @@ nav.top-nav.is-scrolled, header.top-nav.is-scrolled {
 }
 
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="nc-shared">
+:root{--nch:40,21,19;--ncs:23,11,10;--nca:#f0bf6c}
+html,body{overflow-x:clip!important}
+body>nav,body>header.top-nav{position:sticky!important;top:0!important;z-index:100!important;box-sizing:border-box;width:100%!important;max-width:none!important;height:76px!important;min-height:76px!important;margin:0!important;padding:0 max(34px,calc((100% - 1240px)/2 + 34px))!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;background:rgba(var(--nch),.82)!important;backdrop-filter:blur(14px);border:0!important;border-bottom:1px solid color-mix(in srgb,var(--nca) 18%,transparent)!important;box-shadow:none!important;transition:background .25s,box-shadow .25s!important}
+body>nav.nc-scrolled,body>header.top-nav.nc-scrolled{background:rgba(var(--ncs),.97)!important;border-bottom-color:color-mix(in srgb,var(--nca) 34%,transparent)!important;box-shadow:0 10px 32px #0007!important}
+body>nav>div:only-child,.top-nav-inner,.nav-inner{display:contents!important}
+body>nav .brand,body>header .nav-brand{font:500 13px/1.4 Cinzel,serif!important;letter-spacing:.16em!important;color:#f0d8a4!important;text-transform:uppercase!important;text-decoration:none!important;white-space:nowrap;background:none!important;-webkit-text-fill-color:#f0d8a4;text-shadow:none!important;padding:0!important;margin:0!important}
+body>nav .nav-links,body>nav .nav-right,body>header .nav-links{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:28px!important;margin:0 0 0 auto!important;padding:0!important;min-width:0;overflow-x:auto;scrollbar-width:none;background:none!important;border:0!important}
+body>nav :is(.nav-links,.nav-right)>:is(a,button),body>header .nav-links>:is(a,button){font:600 10px/1.4 Manrope,sans-serif!important;letter-spacing:.15em!important;text-transform:uppercase!important;text-decoration:none!important;white-space:nowrap;color:#bbb0a6!important;background:none!important;border:0!important;border-bottom:1px solid transparent!important;border-radius:0!important;box-shadow:none!important;padding:8px 0!important;margin:0!important;cursor:pointer}
+body>nav :is(.nav-links,.nav-right)>:is(a,button):is(:hover,.active),body>header .nav-links>:is(a,button):is(:hover,.active){color:var(--nca)!important}
+body>nav :is(.nav-links,.nav-right)>.active,body>header .nav-links>.active{border-bottom-color:var(--nca)!important}
+footer{box-sizing:border-box;display:block!important;width:100vw!important;max-width:100vw!important;margin:0 0 0 calc(50% - 50vw)!important;padding:26px 34px!important;text-align:center!important;font:400 9px/1.8 Manrope,sans-serif!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:#8d8580!important;background:none!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--nca) 16%,transparent)!important;border-radius:0!important;position:relative;z-index:1}
+footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!important;color:var(--nca)!important}
+.nc-card{--a:var(--nca);position:relative!important;overflow:hidden!important;isolation:isolate;display:flex!important;flex-direction:column!important;align-items:stretch!important;text-align:left!important;min-height:235px!important;padding:24px 24px 20px!important;border:1px solid color-mix(in srgb,var(--a) 27%,transparent)!important;border-radius:0!important;cursor:pointer;transition:transform .25s,border-color .25s,box-shadow .25s!important}
+.nc-card:is(:hover,:focus-visible){transform:translateY(-4px)!important;border-color:var(--a)!important;box-shadow:0 18px 38px #0004,0 0 24px color-mix(in srgb,var(--a) 14%,transparent)!important}
+.nc-card.is-selected{border-color:var(--a)!important}
+.nc-card::after{display:none!important}
+.nc-card::before{content:""!important;display:block!important;position:absolute!important;inset:-95px -85px auto auto!important;width:190px!important;height:190px!important;z-index:-1;opacity:1!important;background:none!important;border:1px solid color-mix(in srgb,var(--a) 30%,transparent)!important;border-radius:50%!important;box-shadow:0 0 0 17px color-mix(in srgb,var(--a) 8%,transparent),0 0 0 37px color-mix(in srgb,var(--a) 5%,transparent);transition:transform .5s!important;pointer-events:none}
+.nc-card:hover::before{transform:scale(1.12)}
+.nc-card :is(.icon-wrap,.icon-box,.menu-icon,.portal-icon-box){width:49px!important;height:49px!important;flex:0 0 49px;display:grid!important;place-items:center;border-radius:0!important;border:1px solid color-mix(in srgb,var(--a) 40%,transparent)!important;background:color-mix(in srgb,var(--a) 11%,transparent)!important;box-shadow:0 0 24px color-mix(in srgb,var(--a) 10%,transparent);transition:transform .35s,box-shadow .35s,border-color .35s!important}
+.nc-card:is(:hover,:focus-visible) :is(.icon-wrap,.icon-box,.menu-icon,.portal-icon-box){transform:translateY(-4px);border-color:var(--a)!important;box-shadow:0 0 30px color-mix(in srgb,var(--a) 35%,transparent),0 0 14px color-mix(in srgb,var(--a) 30%,transparent)!important}
+.nc-card :is(.icon-wrap,.icon-box,.menu-icon,.portal-icon-box) svg{width:25px!important;height:25px!important}
+.nc-card>:is(.card-top,.portal-top,.portal-card-top,.tool-top,.menu-icon){margin-bottom:23px!important}
+.nc-card>:is(.card-top,.portal-top,.portal-card-top){display:flex!important;justify-content:space-between;align-items:center;gap:12px}
+.nc-card :is(h2,h3,.station-title){font:500 19px/1.35 Cinzel,serif!important;letter-spacing:.01em!important;margin:0 0 10px!important}
+.nc-card p{font:400 11px/1.85 Manrope,sans-serif!important;margin:0 0 21px!important}
+.nc-card>.nc-foot{margin:auto 0 0!important;align-self:flex-start;display:flex!important;justify-content:flex-start!important;gap:13px;width:max-content!important;max-width:100%;padding:0 0 9px!important;background:none!important;border:0!important;border-bottom:1px solid color-mix(in srgb,var(--a) 45%,transparent)!important;border-radius:0!important;font:700 9px/1.6 Manrope,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase;color:var(--a)!important}
+.nc-foot *{font-size:inherit!important;color:inherit!important}
+.nc-foot>span:last-child{display:inline-block;transition:transform .2s}.nc-card:hover .nc-foot>span:last-child{transform:translateX(5px)}
+@media(max-width:560px){body>nav,body>header.top-nav{padding:0 18px!important}body>nav .nav-links,body>nav .nav-right,body>header .nav-links{gap:16px!important}body>nav .brand,body>header .nav-brand{font-size:11px!important}footer{padding:24px 20px!important}}
+@media(prefers-reduced-motion:reduce){.nc-card,.nc-card *,.nc-card::before{transition:none!important}}
+</style>
+<style>.station-card .station-badge-tag{display:none!important}</style>
+<style>
+.sim-portal-card{position:relative!important;overflow:hidden!important;isolation:isolate;transition:transform .25s,border-color .25s,box-shadow .25s!important}
+.sim-portal-card::before{content:""!important;display:block!important;position:absolute!important;inset:-95px -85px auto auto!important;width:190px!important;height:190px!important;z-index:-1;opacity:1!important;background:none!important;border:1px solid rgba(232,90,100,.34)!important;border-radius:50%!important;box-shadow:0 0 0 17px rgba(232,90,100,.08),0 0 0 37px rgba(232,90,100,.05);transform:scale(1);transition:transform .5s!important;pointer-events:none}
+.sim-portal-card:is(:hover,:focus-visible){transform:translateY(-4px)!important;border-color:var(--crimson)!important;box-shadow:0 18px 38px rgba(0,0,0,.25),0 0 24px rgba(232,90,100,.16)!important}
+.sim-portal-card:hover::before{transform:scale(1.12)!important}
+.sim-portal-card .icon-wrap{transition:transform .35s,box-shadow .35s!important}
+.sim-portal-card:is(:hover,:focus-visible) .icon-wrap{transform:translateY(-4px);box-shadow:0 0 30px rgba(232,90,100,.45),0 0 14px rgba(232,90,100,.4)!important}
+@media(prefers-reduced-motion:reduce){.sim-portal-card,.sim-portal-card *,.sim-portal-card::before{transition:none!important}}
+</style>
+<style>
+.dice-tray .dice-tray-head{flex-wrap:wrap}
+.dice-tray:not(.minimized) .dice-quick-btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem;width:100%}
+.dice-tray .dice-quick-btns button{justify-content:center}
+.dice-tray .dice-quick-btns .btn-rose{grid-column:span 3}
+</style>
 </head>
 <body>
   <!-- Interactive Constellation Starfield -->
@@ -1888,23 +1937,25 @@ nav.top-nav.is-scrolled, header.top-nav.is-scrolled {
       </section>
     </section>
 
-    <footer class="site-footer">
-      NEXUS CHRONICLES · BESTIARY &amp; BATTLE SIMULATOR · HOME-FIELD ADVANTAGE &amp; DM TACTICS INTEGRATED
-    </footer>
+    <footer class="site-footer"> <strong>NEXUS CHRONICLES</strong> &nbsp;&middot;&nbsp; Bestiary &nbsp;&middot;&nbsp; It only looks friendly until initiative. </footer>
   </main>
 
-  <!-- Hideable Floating Bottom-Right DM Dice Tray -->
+  <!-- Hideable Floating Bottom-Right DM Tray -->
   <div class="dice-tray" id="dm-dice-tray">
     <div class="dice-tray-head" id="dice-tray-header">
       <span style="display:inline-flex; align-items:center; gap:0.35rem;">
-        <span>&#127922; DM Dice Tray</span>
+        <span>&#127922; DM Tray</span>
         <span id="dice-tray-last-badge" class="mono" style="font-size:0.68rem; color:var(--crimson);"></span>
       </span>
       <div class="dice-quick-btns">
-        <button type="button" class="btn btn-ghost btn-xs" onclick="event.stopPropagation(); rollTrayDice('1d20','Quick d20')">d20</button>
-        <button type="button" class="btn btn-ghost btn-xs" onclick="event.stopPropagation(); rollTrayDice('1d12','Quick d12')">d12</button>
-        <button type="button" class="btn btn-ghost btn-xs" onclick="event.stopPropagation(); rollTrayDice('1d8','Quick d8')">d8</button>
+        <button type="button" class="btn btn-ghost btn-xs" onclick="event.stopPropagation(); rollTrayDice('1d2','Quick d2')">d2</button>
+        <button type="button" class="btn btn-ghost btn-xs" onclick="event.stopPropagation(); rollTrayDice('1d4','Quick d4')">d4</button>
         <button type="button" class="btn btn-ghost btn-xs" onclick="event.stopPropagation(); rollTrayDice('1d6','Quick d6')">d6</button>
+        <button type="button" class="btn btn-ghost btn-xs" onclick="event.stopPropagation(); rollTrayDice('1d8','Quick d8')">d8</button>
+        <button type="button" class="btn btn-ghost btn-xs" onclick="event.stopPropagation(); rollTrayDice('1d10','Quick d10')">d10</button>
+        <button type="button" class="btn btn-ghost btn-xs" onclick="event.stopPropagation(); rollTrayDice('1d12','Quick d12')">d12</button>
+        <button type="button" class="btn btn-ghost btn-xs" onclick="event.stopPropagation(); rollTrayDice('1d20','Quick d20')">d20</button>
+        <button type="button" class="btn btn-ghost btn-xs" onclick="event.stopPropagation(); rollTrayDice('1d100','Quick d100')">d100</button>
         <button type="button" class="btn btn-rose btn-xs" onclick="event.stopPropagation(); clearTrayLog()">Clear</button>
         <button type="button" class="btn btn-ghost btn-xs" id="btn-hide-dicetray" onclick="event.stopPropagation(); toggleDiceTray(true)" title="Hide Dice Tray">&#8212;</button>
       </div>
@@ -3977,5 +4028,18 @@ nav.top-nav.is-scrolled, header.top-nav.is-scrolled {
 })();
 </script>
 
+<script id="nc-shared-js">(function(){
+var h=document.querySelector('body>nav,body>header.top-nav');
+function sc(){if(h)h.classList.toggle('nc-scrolled',scrollY>10)}addEventListener('scroll',sc,{passive:true});sc();
+function cards(){document.querySelectorAll('.menu-card,.portal-card,.option-card,.station-card,a.tool').forEach(function(c){if(c.classList.contains('nc-card'))return;
+var i=c.querySelector('.icon-wrap,.icon-box,.menu-icon,.portal-icon-box');if(i)c.style.setProperty('--a',getComputedStyle(i).color);
+c.classList.add('nc-card');if(c.lastElementChild)c.lastElementChild.classList.add('nc-foot')})}
+var t;function foot(){t=0;cards();document.querySelectorAll('footer').forEach(function(f){if(!f.offsetParent)return;
+for(var p=f.parentElement;p&&p!==document.body;p=p.parentElement){p.style.paddingBottom='0';p.style.marginBottom='0'}
+document.body.style.paddingBottom='0';var old=parseFloat(f.style.getPropertyValue('margin-top'))||0;
+var gap=Math.max(0,Math.floor(innerHeight-(f.getBoundingClientRect().bottom+scrollY-old)));
+if(Math.abs(gap-old)>1)f.style.setProperty('margin-top',gap+'px','important')})}
+function q(){if(!t)t=requestAnimationFrame(foot)}
+new MutationObserver(q).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});addEventListener('resize',q);addEventListener('load',q);foot()})();</script>
 </body>
 </html>
