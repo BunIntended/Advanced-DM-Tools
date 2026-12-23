@@ -1667,6 +1667,107 @@ nav.top-nav.is-scrolled, header.top-nav.is-scrolled {
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55) !important;
 }
 
+
+
+    /* COMPILED BESTIARY ARCHIVE — intentionally scoped to this category only */
+    .compiled-archive { display:grid; gap:1.25rem; }
+    .compiled-intro { position:relative; overflow:hidden; padding:1.35rem 1.5rem; border:1px solid rgba(220,65,82,.42); border-radius:var(--radius-md); background:linear-gradient(120deg,rgba(91,23,35,.36),rgba(20,14,17,.94) 62%,rgba(118,67,30,.15)); box-shadow:var(--shadow-card); }
+    .compiled-intro:after { content:""; position:absolute; width:220px; height:220px; right:-75px; top:-115px; border:1px solid rgba(240,123,138,.2); border-radius:50%; box-shadow:0 0 0 22px rgba(240,123,138,.025),0 0 0 48px rgba(240,123,138,.02); pointer-events:none; }
+    .compiled-kicker { color:var(--crimson); font: .68rem var(--font-mono); letter-spacing:.2em; text-transform:uppercase; }
+    .compiled-intro h3 { margin:.25rem 0 .3rem; color:var(--text-main); font: clamp(1.35rem,2.6vw,2rem) var(--font-display); letter-spacing:.08em; }
+    .compiled-intro p { color:var(--text-muted); max-width:760px; font-size:.88rem; }
+    .compiled-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.65rem; margin-top:1rem; max-width:720px; }
+    .compiled-stat { padding:.65rem .8rem; border:1px solid var(--border-subtle); border-radius:var(--radius-sm); background:rgba(0,0,0,.24); }
+    .compiled-stat strong { display:block; color:var(--gold); font:1.35rem var(--font-display); }
+    .compiled-stat span { color:var(--text-dim); font:.62rem var(--font-mono); letter-spacing:.1em; text-transform:uppercase; }
+    .compiled-section-head { display:flex; align-items:end; justify-content:space-between; gap:1rem; margin:.15rem 0 .65rem; }
+    .compiled-section-head h3 { color:var(--text-main); font:1rem var(--font-display); letter-spacing:.1em; }
+    .compiled-section-head p { color:var(--text-dim); font-size:.75rem; }
+    .compiled-type-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:.55rem; }
+    .compiled-type-tile { display:flex; align-items:center; gap:.65rem; min-height:58px; padding:.65rem .75rem; text-align:left; color:var(--text-main); background:rgba(16,12,10,.72); border:1px solid var(--border-subtle); border-radius:var(--radius-sm); cursor:pointer; transition:var(--transition); }
+    .compiled-type-tile:hover,.compiled-type-tile.active { border-color:var(--crimson); background:var(--crimson-dim); transform:translateY(-2px); }
+    .compiled-type-icon { font-size:1.25rem; }
+    .compiled-type-name { display:block; font: .72rem var(--font-display); letter-spacing:.06em; }
+    .compiled-type-count { display:block; color:var(--text-dim); font:.65rem var(--font-mono); margin-top:.12rem; }
+    .compiled-feature { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:1rem; padding:1rem 1.15rem; border:1px solid rgba(240,191,108,.28); border-left:3px solid var(--gold); border-radius:var(--radius-sm); background:linear-gradient(100deg,rgba(240,191,108,.08),rgba(16,12,10,.72)); }
+    .compiled-feature-label { color:var(--gold); font:.63rem var(--font-mono); letter-spacing:.16em; text-transform:uppercase; }
+    .compiled-feature h4 { margin:.18rem 0; color:var(--text-main); font:1.15rem var(--font-display); }
+    .compiled-feature p { color:var(--text-muted); font-size:.78rem; }
+    .compiled-feature-meta { display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.4rem; }
+    .compiled-feature-action { white-space:nowrap; }
+    .compiled-search-panel { padding:1rem; border:1px solid var(--border-subtle); border-radius:var(--radius-md); background:rgba(10,8,8,.38); }
+    .compiled-search-main { display:grid; grid-template-columns:minmax(220px,2fr) repeat(2,minmax(130px,1fr)); gap:.55rem; }
+    .compiled-search-main input,.compiled-search-main select,.compiled-filter-grid select { width:100%; min-width:0; }
+    .compiled-filter-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.55rem; margin-top:.55rem; }
+    .compiled-filter-label { display:block; color:var(--text-dim); font:.61rem var(--font-mono); letter-spacing:.1em; text-transform:uppercase; margin:0 0 .25rem .1rem; }
+    .compiled-quickfilters { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; margin-top:.75rem; }
+    .compiled-quickfilters .btn.active { border-color:var(--crimson); color:var(--rose); background:var(--crimson-dim); }
+    .compiled-results-bar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.65rem; margin:.85rem 0; color:var(--text-muted); font:.72rem var(--font-mono); }
+    .compiled-results-tools { display:flex; align-items:center; gap:.45rem; }
+    .compiled-result-card { min-width:0; scroll-margin-top:95px; }
+    .compiled-result-card .compiled-card-tags { display:flex; flex-wrap:wrap; gap:.3rem; margin:0 0 .35rem; }
+    .compiled-result-card .compiled-card-tags span { padding:.13rem .42rem; border:1px solid var(--border-subtle); border-radius:99px; color:var(--text-dim); font:.58rem var(--font-mono); text-transform:uppercase; letter-spacing:.06em; }
+    .compiled-empty { padding:2rem 1rem; text-align:center; color:var(--text-muted); border:1px dashed var(--border-subtle); border-radius:var(--radius-md); }
+    @media(max-width:760px){ .compiled-search-main{grid-template-columns:1fr 1fr}.compiled-search-main input{grid-column:1/-1}.compiled-filter-grid{grid-template-columns:1fr 1fr}.compiled-stats{grid-template-columns:repeat(2,1fr)} }
+    @media(max-width:480px){ .compiled-feature{grid-template-columns:1fr}.compiled-feature-action{justify-self:start}.compiled-filter-grid{grid-template-columns:1fr 1fr} }
+
+</style>
+<style id="nc-swarm-system">
+  .swarm-portal-card{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:1.25rem;padding:1.1rem 1.25rem;border:1px solid rgba(196,122,67,.32);border-left:3px solid #a86632;border-radius:var(--radius-md);background:linear-gradient(105deg,rgba(168,102,50,.12),rgba(16,12,10,.78));color:var(--text-main);text-align:left;cursor:pointer;transition:border-color .2s,transform .2s,background .2s}
+  .swarm-portal-card:hover{border-color:#c47a43;transform:translateY(-2px);background:linear-gradient(105deg,rgba(168,102,50,.18),rgba(16,12,10,.88))}
+  .swarm-portal-card h3{font:600 1rem var(--font-display);letter-spacing:.08em;color:#f4dfc5;margin:0 0 .25rem}
+  .swarm-portal-card p{font-size:.78rem;color:var(--text-muted);margin:0;max-width:760px;line-height:1.55}
+  .swarm-portal-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border:1px solid rgba(196,122,67,.4);background:rgba(168,102,50,.12);color:#c47a43;font-size:1.35rem}
+  .swarm-manager-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.8rem}
+  .swarm-template-card{padding:1rem;border:1px solid rgba(196,122,67,.25);border-top:3px solid #a86632;border-radius:var(--radius-md);background:rgba(15,11,11,.72);display:flex;flex-direction:column;gap:.65rem;min-width:0}
+  .swarm-template-card h4{font:600 .95rem var(--font-display);color:var(--text-main);margin:0}
+  .swarm-template-meta{display:flex;flex-wrap:wrap;gap:.3rem}
+  .swarm-template-meta span{font:.62rem var(--font-mono);color:var(--text-dim);border:1px solid var(--border-subtle);padding:.15rem .4rem;border-radius:3px}
+  .swarm-template-actions{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:auto}
+  .swarm-modal{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,.78);backdrop-filter:blur(5px)}
+  .swarm-modal.open{display:flex}
+  .swarm-modal-panel{width:min(900px,96vw);max-height:90vh;overflow:auto;background:#171111;border:1px solid rgba(196,122,67,.48);border-top:3px solid #a86632;border-radius:8px;box-shadow:0 24px 80px #000b;padding:1.2rem}
+  .swarm-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+  .swarm-modal-head h3{font:600 1.1rem var(--font-display);color:#f0d8b7;letter-spacing:.06em;margin:0}
+  .swarm-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+  .swarm-field{display:flex;flex-direction:column;gap:.25rem;min-width:0}
+  .swarm-field.full{grid-column:1/-1}
+  .swarm-field label,.swarm-field-label{font:.63rem var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim)}
+  .swarm-field input,.swarm-field select,.swarm-field textarea{width:100%;min-width:0}
+  .swarm-check-row{display:flex;flex-wrap:wrap;gap:.6rem .9rem;padding:.55rem .65rem;border:1px solid var(--border-subtle);border-radius:4px;background:rgba(0,0,0,.15)}
+  .swarm-check-row label{display:flex;align-items:center;gap:.35rem;color:var(--text-muted);font-size:.75rem;letter-spacing:0;text-transform:none}
+  .swarm-modal-actions{display:flex;justify-content:flex-end;gap:.5rem;flex-wrap:wrap;margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--border-subtle)}
+  .swarm-info-note{padding:.65rem .75rem;border-left:2px solid #a86632;background:rgba(168,102,50,.09);color:var(--text-muted);font-size:.75rem;line-height:1.55}
+  .swarm-integrity-chip{display:inline-flex;align-items:center;gap:.25rem;padding:.12rem .42rem;border-radius:3px;font:.6rem var(--font-mono);text-transform:uppercase;letter-spacing:.06em;border:1px solid rgba(196,122,67,.3);color:#d9a16d;background:rgba(168,102,50,.12)}
+  .swarm-integrity-chip.disrupted{color:#e3b45e;border-color:rgba(227,180,94,.35);background:rgba(227,180,94,.1)}
+  .swarm-integrity-chip.broken,.swarm-integrity-chip.defeated{color:#ef8790;border-color:rgba(239,135,144,.35);background:rgba(239,135,144,.1)}
+  .swarm-card-subline{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;color:var(--text-dim);font:.62rem var(--font-mono)}
+  .swarm-morale-alert{color:#e7b45d;font:.62rem var(--font-mono);letter-spacing:.04em}
+  @media(max-width:620px){.swarm-portal-card{align-items:flex-start;flex-direction:column}.swarm-form-grid{grid-template-columns:1fr}.swarm-field.full{grid-column:auto}.swarm-modal-panel{padding:.85rem}}
+</style>
+<style id="nc-hub-1331-revision">
+
+/* === HUB 1-3-3-1 STATION ARRANGEMENT === */
+#station-grid > .station-card--wide,
+#station-grid > .sim-portal-card {
+  grid-column: 1 / -1;
+}
+.station-card[data-station="swarm_templates"] {
+  --accent: #d7a16d;
+  --card-soft: rgba(215, 161, 109, 0.14);
+  --card-line: rgba(215, 161, 109, 0.44);
+  --card-glow: rgba(196, 122, 67, 0.20);
+  --card-border: rgba(215, 161, 109, 0.34);
+  --card-bg: linear-gradient(145deg, rgba(66, 39, 24, 0.97), rgba(27, 19, 15, 0.99));
+}
+@media (max-width: 980px) {
+  #station-grid > .station-card--wide,
+  #station-grid > .sim-portal-card { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  #station-grid > .station-card--wide,
+  #station-grid > .sim-portal-card { grid-column: 1; }
+}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style id="nc-shared">
@@ -1759,11 +1860,11 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
         </p>
       </div>
 
-      <div class="fire-divider"><span>Select Your Station · 3-3 Forge</span></div>
+      <div class="fire-divider"><span>Select Your Station · 1-3-3-1 Forge</span></div>
 
-      <!-- 3-3 GRID OF 6 LARGE WAGON/SHIP-STATURE CATEGORY CARDS -->
+      <!-- 1-3-3-1 STATION FLOW: CAMPAIGN / THREE / THREE / BATTLE SIMULATOR -->
       <div class="station-grid-6" id="station-grid">
-        <button type="button" class="station-card" data-station="campaign">
+        <button type="button" class="station-card station-card--wide" data-station="campaign">
           <div class="card-top">
             <div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
             <span class="station-badge-tag">Bay 01 · <span id="cnt-campaign">0</span> Units</span>
@@ -1822,16 +1923,25 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
           <p class="station-desc">Canonical 5e monsters with Lair Actions, DM Tactics &amp; Harvestable Loot, scaling &amp; 5etools JSON import.</p>
           <div class="station-cta"><span>Open Compiled Bestiary Page</span><span class="arrow">&rarr;</span></div>
         </button>
-      </div>
 
-      <!-- FULL-WIDTH BATTLE SIMULATOR PORTAL CARD UNDERNEATH 3-3 GRID -->
-      <button type="button" class="sim-portal-card" id="hub-sim-portal">
+      <button type="button" class="station-card" data-station="swarm_templates" id="hub-swarm-portal">
+        <div class="card-top">
+          <div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M16 11c1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3 1.3 3 3 3zM8 11c1.7 0 3-1.3 3-3S9.7 5 8 5 5 6.3 5 8s1.3 3 3 3z"/><path d="M2.5 20c.3-3 2.3-5 5.5-5s5.2 2 5.5 5M13 15.4c.8-.9 1.9-1.4 3.5-1.4 3.1 0 5 2 5.2 5"/><path d="M12 3v3m-1.5-1.5h3"/></svg></div>
+          <span class="station-badge-tag">Bay 07 · <span id="cnt-swarm-templates">0</span> Templates</span>
+        </div>
+        <h3 class="station-title">SWARM TEMPLATES</h3>
+        <p class="station-desc">Create reusable horde units from creatures in your Compiled Bestiary or DM's Bestiary, then deploy them into the Battle Simulator with shared HP and assisted integrity tracking.</p>
+        <div class="station-cta"><span>Open Swarm Workshop</span><span class="arrow">&rarr;</span></div>
+      </button>
+
+      <!-- FULL-WIDTH BATTLE SIMULATOR PORTAL: FINAL ROW -->
+      <button type="button" class="sim-portal-card station-card--wide" id="hub-sim-portal">
         <div style="display:flex; align-items:center; gap:1.15rem; position:relative; z-index:1;">
           <div class="icon-wrap" style="width:54px; height:54px; border-color:var(--crimson); background:var(--crimson-dim); color:var(--crimson);">
             <svg viewBox="0 0 24 24" style="width:27px; height:27px;"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>
           </div>
           <div>
-            <div class="eyebrow crimson" style="margin-bottom:0.2rem;">Bay 07 · Dedicated Tactical Combat Arena</div>
+            <div class="eyebrow crimson" style="margin-bottom:0.2rem;">Bay 08 · Dedicated Tactical Combat Arena</div>
             <h3 style="font-size:1.35rem; letter-spacing:0.1em; color:#fff6eb; margin-bottom:0.25rem;">BATTLE SIMULATOR</h3>
             <p style="font-size:0.86rem; color:var(--text-muted); max-width:650px;" id="hub-sim-meta">
               Launch the dedicated Battle Simulator landing page with drag-and-drop Campaign Roster staging, draggable condition tokens, Initiative 20 Lair Actions, and live Creature Stat Blocks.
@@ -1842,6 +1952,7 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
           <span class="btn btn-crimson">Enter Battle Simulator &rarr;</span>
         </div>
       </button>
+      </div>
     </section>
 
     <!-- ======================================================================
@@ -1892,6 +2003,8 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
             <button type="button" class="btn btn-emerald btn-sm" id="btn-next-turn">Next Turn &#9197;</button>
             <button type="button" class="btn btn-ghost btn-sm" id="btn-roll-init">&#127922; Roll Initiatives</button>
             <button type="button" class="btn btn-crimson btn-sm" id="btn-auto-turn">&#9889; Auto-Turn</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-sim-add-swarm">&#9876; Add Swarm</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-sim-create-swarm">+ Create Template</button>
             <button type="button" class="btn btn-rose btn-sm" id="btn-sim-back-hub">Exit Simulator &#10005;</button>
           </div>
         </div>
@@ -1980,6 +2093,13 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
         <button type="button" class="btn btn-teal" id="btn-import-json">&#128228; Import Backup / 5etools JSON</button>
         <input type="file" id="import-json-file" accept=".json" multiple style="display:none;" />
       </div>
+    </div>
+  </div>
+
+  <!-- SWARM SYSTEM MODAL: shared by Bestiary Template Workshop and Battle Simulator -->
+  <div class="swarm-modal" id="swarm-modal" role="dialog" aria-modal="true" aria-labelledby="swarm-modal-title">
+    <div class="swarm-modal-panel">
+      <div id="swarm-modal-content"></div>
     </div>
   </div>
 
@@ -2665,7 +2785,8 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
       pcs: structuredClone(DEFAULT_PCS),
       dmNpcs: structuredClone(DEFAULT_DM_NPCS),
       dmBestiary: [],
-      extraCompiled: []
+      extraCompiled: [],
+      swarmTemplates: []
     };
 
     let currentCategory = null; // null = Hub, or 'campaign'|'pcs'|'dm_npc'|'premade_npc'|'dm_bestiary'|'compiled'
@@ -2691,6 +2812,7 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
           if (Array.isArray(parsed.dmNpcs)) state.dmNpcs = parsed.dmNpcs;
           if (Array.isArray(parsed.dmBestiary)) state.dmBestiary = parsed.dmBestiary;
           if (Array.isArray(parsed.extraCompiled)) state.extraCompiled = parsed.extraCompiled;
+          if (Array.isArray(parsed.swarmTemplates)) state.swarmTemplates = parsed.swarmTemplates;
         }
       } catch (err) {
         console.warn('Could not load saved Bestiary state:', err);
@@ -2813,10 +2935,311 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
       document.getElementById('cnt-premade-npc').textContent = PREMADE_NPCS.length;
       document.getElementById('cnt-dm-bestiary').textContent = state.dmBestiary.length;
       document.getElementById('cnt-compiled').textContent = getAllCompiled().length;
+      const swarmCount = document.getElementById('cnt-swarm-templates');
+      if (swarmCount) swarmCount.textContent = (state.swarmTemplates || []).length;
       const metaEl = document.getElementById('hub-sim-meta');
       if (metaEl && camp) {
         metaEl.textContent = `Active Campaign: "${camp.name}" (${sim.combatants.length} combatants staged in arena) — Click to launch the full-page Battle Simulator.`;
       }
+    }
+
+    /* ========================================================================
+       SWARM SYSTEM — TEMPLATE WORKSHOP, DEPLOYMENT & ASSISTED COMBAT STATE
+       ======================================================================== */
+    function swarmEscape(value) {
+      return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function getSwarmSourceEntities() {
+      return [
+        ...getAllCompiled().map(x => ({...x, _sourceType:'compiled'})),
+        ...(state.dmBestiary || []).map(x => ({...x, _sourceType:'custom'}))
+      ].filter(x => x && x.id && x.name);
+    }
+
+    function getSwarmTemplate(id) {
+      return (state.swarmTemplates || []).find(t => t.id === id) || null;
+    }
+
+    function getSwarmIntegrity(combatant) {
+      if (!combatant || combatant.combatantType !== 'swarm') return '';
+      if (combatant.hp <= 0) return 'defeated';
+      if (combatant.integrityConfig?.enabled === false) return 'untracked';
+      const pct = combatant.maxHp > 0 ? (combatant.hp / combatant.maxHp) * 100 : 0;
+      const disrupted = Number(combatant.integrityConfig?.disruptedAt ?? 50);
+      const broken = Number(combatant.integrityConfig?.brokenAt ?? 25);
+      if (pct <= broken) return 'broken';
+      if (pct <= disrupted) return 'disrupted';
+      return 'intact';
+    }
+
+    function refreshSwarmIntegrity(combatant, previousState = null) {
+      if (!combatant || combatant.combatantType !== 'swarm') return;
+      const oldState = previousState || combatant.currentIntegrity || 'intact';
+      combatant.currentIntegrity = getSwarmIntegrity(combatant);
+      if (combatant.integrityConfig?.enabled !== false && combatant.currentIntegrity !== oldState) {
+        addLog(`${combatant.name} integrity changed: ${oldState.toUpperCase()} → ${combatant.currentIntegrity.toUpperCase()}.`, 'hit');
+        const triggers = Array.isArray(combatant.moraleConfig?.triggers) ? combatant.moraleConfig.triggers : [];
+        if (combatant.moraleConfig?.enabled && ['disrupted','broken'].includes(combatant.currentIntegrity) && triggers.includes(combatant.currentIntegrity) && !(combatant.moraleChecks || []).includes(combatant.currentIntegrity)) {
+          combatant.moralePending = true;
+          combatant.moralePendingStage = combatant.currentIntegrity;
+          addLog(`${combatant.name} requires a DM-assisted morale check (${combatant.currentIntegrity} integrity).`, 'down');
+        }
+      }
+    }
+
+    function renderSwarmTemplateManager() {
+      const panel = document.getElementById('category-workspace');
+      const templates = state.swarmTemplates || [];
+      panel.innerHTML = `
+        <div class="ws-toolbar" style="justify-content:space-between;">
+          <div><span class="eyebrow" style="color:#c47a43;">SWARM ARCHIVE</span><div style="font:600 1rem var(--font-display);color:var(--text-main);margin-top:.2rem;">${templates.length} SAVED TEMPLATE${templates.length === 1 ? '' : 'S'}</div></div>
+          <button type="button" class="btn btn-crimson btn-sm" id="btn-swarm-new-template">+ Create Swarm Template</button>
+        </div>
+        <div class="swarm-info-note" style="margin-bottom:1rem;">Templates are reusable definitions. Deploying one creates an independent encounter instance with its own HP, initiative, formation and morale state. Editing a template will not rewrite an already deployed unit.</div>
+        <div class="swarm-manager-grid" id="swarm-template-grid">
+          ${templates.length ? templates.map(t => `
+            <article class="swarm-template-card">
+              <div style="display:flex;justify-content:space-between;gap:.6rem;align-items:flex-start;"><h4>${swarmEscape(t.name)}</h4><span class="swarm-integrity-chip">${swarmEscape(t.tactics?.role || 'custom')}</span></div>
+              <div class="swarm-template-meta"><span>${Number(t.composition?.initialMembers || 1)} members</span><span>${Number(t.combat?.maxHP || 1)} shared HP</span><span>AC ${Number(t.combat?.armorClass || 10)}</span></div>
+              <div style="font-size:.74rem;color:var(--text-muted);">Source: ${swarmEscape(t.sourceCreature?.creatureName || 'Custom unit')} · ${t.sourceCreature?.sourceType === 'custom' ? "DM's Bestiary" : 'Compiled Bestiary'}</div>
+              <div style="font-size:.72rem;color:var(--text-dim);">${swarmEscape(t.description || 'No tactical notes added.')}</div>
+              <div class="swarm-template-actions">
+                <button type="button" class="btn btn-crimson btn-xs" data-swarm-deploy="${swarmEscape(t.id)}">Deploy</button>
+                <button type="button" class="btn btn-ghost btn-xs" data-swarm-edit="${swarmEscape(t.id)}">Edit</button>
+                <button type="button" class="btn btn-ghost btn-xs" data-swarm-duplicate="${swarmEscape(t.id)}">Duplicate</button>
+                <button type="button" class="btn btn-rose btn-xs" data-swarm-delete="${swarmEscape(t.id)}">Delete</button>
+              </div>
+            </article>`).join('') : '<div class="compiled-empty" style="grid-column:1/-1;">No swarm templates yet. Create one from a creature in your Bestiary, then deploy it into an encounter.</div>'}
+        </div>`;
+      document.getElementById('btn-swarm-new-template')?.addEventListener('click', () => openSwarmBuilder(null, false));
+      panel.querySelectorAll('[data-swarm-deploy]').forEach(b => b.addEventListener('click', () => {
+        const template = getSwarmTemplate(b.dataset.swarmDeploy);
+        if (template) { openSimulatorPage(); stageSwarmTemplate(template.id); }
+      }));
+      panel.querySelectorAll('[data-swarm-edit]').forEach(b => b.addEventListener('click', () => openSwarmBuilder(b.dataset.swarmEdit, false)));
+      panel.querySelectorAll('[data-swarm-duplicate]').forEach(b => b.addEventListener('click', () => {
+        const t = getSwarmTemplate(b.dataset.swarmDuplicate); if (!t) return;
+        const copy = structuredClone(t); copy.id = uid('swarm'); copy.name = `${copy.name} (Copy)`; copy.updatedAt = new Date().toISOString();
+        state.swarmTemplates.push(copy); saveState(); renderSwarmTemplateManager(); showToast('Swarm template duplicated.', 'teal');
+      }));
+      panel.querySelectorAll('[data-swarm-delete]').forEach(b => b.addEventListener('click', () => {
+        const t = getSwarmTemplate(b.dataset.swarmDelete); if (!t) return;
+        if (!confirm(`Delete the saved template "${t.name}"? Existing encounters will keep their deployed snapshots.`)) return;
+        state.swarmTemplates = state.swarmTemplates.filter(x => x.id !== t.id); saveState(); renderSwarmTemplateManager(); showToast('Swarm template deleted.');
+      }));
+    }
+
+    function openSwarmBuilder(templateId = null, fromSimulator = false) {
+      const existing = templateId ? getSwarmTemplate(templateId) : null;
+      const sources = getSwarmSourceEntities();
+      const sourceOptions = sources.map(x => `<option value="${x._sourceType}|${swarmEscape(x.id)}" ${existing && existing.sourceCreature?.creatureId === x.id ? 'selected' : ''}>${swarmEscape(x.name)} — ${x._sourceType === 'custom' ? "DM's Bestiary" : 'Compiled Bestiary'}</option>`).join('');
+      const defaultSource = sources[0];
+      const initialSource = existing?.sourceCreature ? sources.find(x => x.id === existing.sourceCreature.creatureId) : defaultSource;
+      const sourceValue = existing?.sourceCreature ? `${existing.sourceCreature.sourceType}|${existing.sourceCreature.creatureId}` : (defaultSource ? `${defaultSource._sourceType}|${defaultSource.id}` : '');
+      const formations = ['compact','spread','encircling','column'];
+      const selectedFormations = existing?.tactics?.availableFormations || ['compact','spread','column'];
+      const moraleTriggers = existing?.moraleConfig?.triggers || ['disrupted','broken'];
+      const sourceHp = Number(initialSource?.hp || 10);
+      const html = `
+        <div class="swarm-modal-head"><div><div class="eyebrow" style="color:#c47a43;">SWARM TEMPLATE WORKSHOP</div><h3 id="swarm-modal-title">${existing ? 'EDIT SWARM TEMPLATE' : 'CREATE SWARM TEMPLATE'}</h3><div style="font-size:.74rem;color:var(--text-muted);margin-top:.25rem;">Configure a reusable tactical unit. Source creature records remain unchanged.</div></div><button type="button" class="btn btn-ghost btn-sm" id="btn-swarm-modal-close">&times; Close</button></div>
+        <form id="swarm-template-form" data-edit-id="${existing ? swarmEscape(existing.id) : ''}" data-from-sim="${fromSimulator ? '1' : '0'}">
+          <div class="swarm-form-grid">
+            <div class="swarm-field full"><label for="swarm-source">Source creature</label><select id="swarm-source" name="sourceRef" ${sources.length ? '' : 'disabled'}>${sourceOptions || '<option value="">No creatures available</option>'}</select></div>
+            <div class="swarm-field"><label for="swarm-name">Template name</label><input id="swarm-name" name="name" required maxlength="90" value="${swarmEscape(existing?.name || (initialSource ? `${initialSource.name} Swarm` : 'New Swarm Unit'))}"></div>
+            <div class="swarm-field"><label for="swarm-role">Tactical role</label><select id="swarm-role" name="role"><option value="infantry" ${existing?.tactics?.role === 'infantry' ? 'selected' : ''}>Infantry</option><option value="ranged" ${existing?.tactics?.role === 'ranged' ? 'selected' : ''}>Ranged</option><option value="skirmisher" ${existing?.tactics?.role === 'skirmisher' ? 'selected' : ''}>Skirmisher</option><option value="command" ${existing?.tactics?.role === 'command' ? 'selected' : ''}>Command</option><option value="custom" ${!existing || existing?.tactics?.role === 'custom' ? 'selected' : ''}>Custom</option></select></div>
+            <div class="swarm-field full"><label for="swarm-description">Tactical description / DM notes</label><textarea id="swarm-description" name="description" rows="2" maxlength="500">${swarmEscape(existing?.description || '')}</textarea></div>
+            <div class="swarm-field"><label for="swarm-members">Initial members</label><input id="swarm-members" name="members" type="number" min="1" max="10000" value="${Number(existing?.composition?.initialMembers || 10)}" required></div>
+            <div class="swarm-field"><label for="swarm-hp">Shared maximum HP</label><input id="swarm-hp" name="maxHP" type="number" min="1" max="1000000" value="${Number(existing?.combat?.maxHP || sourceHp)}" required></div>
+            <div class="swarm-field"><label for="swarm-ac">Armor Class</label><input id="swarm-ac" name="armorClass" type="number" min="1" max="40" value="${Number(existing?.combat?.armorClass || initialSource?.ac || 10)}" required></div>
+            <div class="swarm-field"><label for="swarm-init">Initiative modifier</label><input id="swarm-init" name="initiativeModifier" type="number" min="-10" max="20" value="${Number(existing?.combat?.initiativeModifier ?? initialSource?.init ?? 0)}"></div>
+            <div class="swarm-field"><label for="swarm-speed">Movement</label><input id="swarm-speed" name="movement" maxlength="60" value="${swarmEscape(existing?.combat?.movement || initialSource?.speed || '30 ft.')}"></div>
+            <div class="swarm-field"><label for="swarm-attack-name">Collective attack name</label><input id="swarm-attack-name" name="attackName" maxlength="80" value="${swarmEscape(existing?.combat?.attackProfiles?.[0]?.name || initialSource?.atkName || 'Coordinated Strike')}"></div>
+            <div class="swarm-field"><label for="swarm-attack-bonus">Attack bonus</label><input id="swarm-attack-bonus" name="attackBonus" type="number" min="-20" max="30" value="${Number(existing?.combat?.attackProfiles?.[0]?.attackBonus ?? initialSource?.atkBonus ?? 4)}"></div>
+            <div class="swarm-field"><label for="swarm-damage">Damage expression</label><input id="swarm-damage" name="damage" maxlength="30" value="${swarmEscape(existing?.combat?.attackProfiles?.[0]?.damage || initialSource?.dmg || '1d6+2')}"></div>
+            <div class="swarm-field full"><span class="swarm-field-label">Available formations</span><div class="swarm-check-row">${formations.map(f => `<label><input type="checkbox" name="formations" value="${f}" ${selectedFormations.includes(f) ? 'checked' : ''}> ${f.charAt(0).toUpperCase()+f.slice(1)}</label>`).join('')}</div></div>
+            <div class="swarm-field full"><span class="swarm-field-label">Integrity tracking</span><div class="swarm-check-row"><label><input type="checkbox" name="integrityEnabled" ${existing?.integrity?.enabled === false ? '' : 'checked'}> Enable automatic integrity stages</label></div></div>
+            <div class="swarm-field"><label for="swarm-disrupted">Disrupted at or below (%)</label><input id="swarm-disrupted" name="disruptedAt" type="number" min="2" max="99" value="${Number(existing?.integrity?.disruptedAt ?? 50)}"></div>
+            <div class="swarm-field"><label for="swarm-broken">Broken at or below (%)</label><input id="swarm-broken" name="brokenAt" type="number" min="1" max="98" value="${Number(existing?.integrity?.brokenAt ?? 25)}"></div>
+            <div class="swarm-field full"><span class="swarm-field-label">Morale assistance</span><div class="swarm-check-row"><label><input type="checkbox" name="moraleEnabled" ${existing?.moraleConfig?.enabled ? 'checked' : ''}> Enable DM-assisted morale prompts</label><label><input type="checkbox" name="moraleDisrupted" ${moraleTriggers.includes('disrupted') ? 'checked' : ''}> Prompt when Disrupted</label><label><input type="checkbox" name="moraleBroken" ${moraleTriggers.includes('broken') ? 'checked' : ''}> Prompt when Broken</label></div></div>
+            <div class="swarm-field"><label for="swarm-morale-mod">Morale modifier</label><input id="swarm-morale-mod" name="moraleModifier" type="number" min="-10" max="20" value="${Number(existing?.moraleConfig?.modifier || 0)}"></div>
+            <div class="swarm-field"><label for="swarm-morale-dc">Suggested morale DC</label><input id="swarm-morale-dc" name="moraleDC" type="number" min="5" max="30" value="${Number(existing?.moraleConfig?.dc || 15)}"></div>
+            ${fromSimulator && !existing ? '<div class="swarm-field full"><div class="swarm-check-row"><label><input type="checkbox" name="deployAfterSave" checked> Deploy this swarm into the current encounter after saving</label></div></div>' : ''}
+          </div>
+          <div class="swarm-info-note" style="margin-top:.8rem;">Shared HP represents the unit's collective combat capacity, not an exact casualty count. Collective attacks use the explicit profile above; damage is never multiplied automatically by member count.</div>
+          <div class="swarm-modal-actions"><button type="button" class="btn btn-ghost btn-sm" id="btn-swarm-cancel">Cancel</button><button type="button" class="btn btn-ghost btn-sm" id="btn-swarm-apply-source">Apply source creature stats</button><button type="submit" class="btn btn-crimson btn-sm">${existing ? 'Save Template Changes' : 'Save Swarm Template'}</button></div>
+        </form>`;
+      openSwarmModal(html);
+      document.getElementById('btn-swarm-modal-close')?.addEventListener('click', closeSwarmModal);
+      document.getElementById('btn-swarm-cancel')?.addEventListener('click', closeSwarmModal);
+      document.getElementById('btn-swarm-apply-source')?.addEventListener('click', applySwarmSourceStats);
+      document.getElementById('swarm-source')?.addEventListener('change', applySwarmSourceStats);
+      document.getElementById('swarm-template-form')?.addEventListener('submit', saveSwarmTemplateFromForm);
+    }
+
+    function openSwarmModal(html) {
+      const modal = document.getElementById('swarm-modal');
+      document.getElementById('swarm-modal-content').innerHTML = html;
+      modal.classList.add('open');
+    }
+
+    function closeSwarmModal() {
+      document.getElementById('swarm-modal')?.classList.remove('open');
+    }
+
+    function getSelectedSwarmSource() {
+      const value = document.getElementById('swarm-source')?.value || '';
+      const [sourceType, ...idParts] = value.split('|');
+      const id = idParts.join('|');
+      const pool = sourceType === 'custom' ? state.dmBestiary : getAllCompiled();
+      const entity = pool.find(x => x.id === id);
+      return entity ? {entity, sourceType} : null;
+    }
+
+    function applySwarmSourceStats() {
+      const found = getSelectedSwarmSource(); if (!found) return;
+      const e = found.entity;
+      const fields = {
+        'swarm-name': `${e.name} Swarm`, 'swarm-hp': Number(e.hp || 10), 'swarm-ac': Number(e.ac || 10),
+        'swarm-init': Number(e.init || 0), 'swarm-speed': e.speed || '30 ft.',
+        'swarm-attack-name': e.atkName || 'Coordinated Strike', 'swarm-attack-bonus': Number(e.atkBonus || 4),
+        'swarm-damage': e.dmg || '1d6+2'
+      };
+      Object.entries(fields).forEach(([id,value]) => { const el = document.getElementById(id); if (el) el.value = value; });
+      showToast(`Applied source statistics from ${e.name}.`);
+    }
+
+    function saveSwarmTemplateFromForm(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const data = new FormData(form);
+      const source = getSelectedSwarmSource();
+      if (!source) { showToast('Choose a valid source creature first.', 'crimson'); return; }
+      const disruptedAt = Number(data.get('disruptedAt'));
+      const brokenAt = Number(data.get('brokenAt'));
+      if (brokenAt >= disruptedAt) { showToast('Broken threshold must be lower than Disrupted threshold.', 'crimson'); return; }
+      const formations = data.getAll('formations');
+      if (!formations.length) { showToast('Select at least one available formation.', 'crimson'); return; }
+      const editId = form.dataset.editId;
+      const existing = editId ? getSwarmTemplate(editId) : null;
+      const template = {
+        id: existing?.id || uid('swarm'),
+        name: String(data.get('name') || '').trim(),
+        description: String(data.get('description') || '').trim(),
+        sourceCreature: { sourceType: source.sourceType, creatureId: source.entity.id, creatureName: source.entity.name },
+        composition: { initialMembers: Math.max(1, Number(data.get('members')) || 1) },
+        combat: {
+          maxHP: Math.max(1, Number(data.get('maxHP')) || 1), armorClass: Math.max(1, Number(data.get('armorClass')) || 10),
+          initiativeModifier: Number(data.get('initiativeModifier')) || 0, movement: String(data.get('movement') || '30 ft.'),
+          attackProfiles: [{ name: String(data.get('attackName') || 'Coordinated Strike'), attackBonus: Number(data.get('attackBonus')) || 0, damage: String(data.get('damage') || '1d6+2'), targeting: 'single' }]
+        },
+        tactics: { role: String(data.get('role') || 'custom'), availableFormations: formations, abilities: existing?.tactics?.abilities || [] },
+        integrity: { enabled: data.has('integrityEnabled'), disruptedAt, brokenAt },
+        moraleConfig: { enabled: data.has('moraleEnabled'), modifier: Number(data.get('moraleModifier')) || 0, dc: Number(data.get('moraleDC')) || 15, triggers: [data.has('moraleDisrupted') ? 'disrupted' : null, data.has('moraleBroken') ? 'broken' : null].filter(Boolean) },
+        createdAt: existing?.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString()
+      };
+      if (!template.name) { showToast('Template name is required.', 'crimson'); return; }
+      if (existing) state.swarmTemplates = state.swarmTemplates.map(t => t.id === existing.id ? template : t);
+      else state.swarmTemplates.push(template);
+      saveState();
+      const shouldDeploy = data.has('deployAfterSave') && !existing;
+      closeSwarmModal();
+      if (currentCategory === 'swarm_templates') renderSwarmTemplateManager();
+      showToast(existing ? 'Swarm template updated.' : 'Swarm template saved.', 'teal');
+      if (shouldDeploy) stageSwarmTemplate(template.id);
+    }
+
+    function openSwarmDeployPicker() {
+      const templates = state.swarmTemplates || [];
+      const html = `<div class="swarm-modal-head"><div><div class="eyebrow" style="color:#c47a43;">BATTLE SIMULATOR · DEPLOYMENT</div><h3 id="swarm-modal-title">ADD SWARM UNIT</h3><div style="font-size:.74rem;color:var(--text-muted);margin-top:.25rem;">Choose a saved template to create a new independent combatant.</div></div><button type="button" class="btn btn-ghost btn-sm" id="btn-swarm-modal-close">&times; Close</button></div>
+        <div class="swarm-manager-grid">${templates.length ? templates.map(t => `<article class="swarm-template-card"><h4>${swarmEscape(t.name)}</h4><div class="swarm-template-meta"><span>${Number(t.composition?.initialMembers || 1)} members</span><span>${Number(t.combat?.maxHP || 1)} shared HP</span><span>${swarmEscape(t.tactics?.role || 'custom')}</span></div><div style="font-size:.72rem;color:var(--text-muted);">${swarmEscape(t.sourceCreature?.creatureName || 'Custom unit')}</div><div class="swarm-template-actions"><button type="button" class="btn btn-crimson btn-xs" data-deploy-now="${swarmEscape(t.id)}">Deploy as Enemy</button><button type="button" class="btn btn-ghost btn-xs" data-deploy-ally="${swarmEscape(t.id)}">Deploy as Ally</button></div></article>`).join('') : '<div class="compiled-empty" style="grid-column:1/-1;">No saved swarm templates. Create one here or open the Swarm Templates workshop.</div>'}</div>
+        <div class="swarm-modal-actions"><button type="button" class="btn btn-ghost btn-sm" id="btn-swarm-create-from-sim">+ Create Template</button></div>`;
+      openSwarmModal(html);
+      document.getElementById('btn-swarm-modal-close')?.addEventListener('click', closeSwarmModal);
+      document.getElementById('btn-swarm-create-from-sim')?.addEventListener('click', () => openSwarmBuilder(null, true));
+      document.querySelectorAll('[data-deploy-now]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.deployNow; closeSwarmModal(); stageSwarmTemplate(id, 'enemy'); }));
+      document.querySelectorAll('[data-deploy-ally]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.deployAlly; closeSwarmModal(); stageSwarmTemplate(id, 'ally'); }));
+    }
+
+    function stageSwarmTemplate(templateId, side = 'enemy') {
+      const template = getSwarmTemplate(templateId); if (!template) return;
+      const profile = template.combat?.attackProfiles?.[0] || {};
+      const combatant = {
+        cid: uid('swarmunit'), combatantType: 'swarm', templateId: template.id, templateSnapshot: structuredClone(template),
+        refId: template.sourceCreature?.creatureId || null, baseName: template.name, name: template.name,
+        source: 'Swarm', side, hp: Number(template.combat?.maxHP || 1), maxHp: Number(template.combat?.maxHP || 1), tempHp: 0, inspiration: false,
+        ac: Number(template.combat?.armorClass || 10), initBonus: Number(template.combat?.initiativeModifier || 0), initiative: 10 + Number(template.combat?.initiativeModifier || 0),
+        pp: 10, xp: 0, atkName: profile.name || 'Coordinated Strike', atkBonus: Number(profile.attackBonus || 0), dmg: profile.damage || '1d6+2', conditions: [],
+        initialMembers: Number(template.composition?.initialMembers || 1), swarmRole: template.tactics?.role || 'custom',
+        availableFormations: [...(template.tactics?.availableFormations || ['compact'])], currentFormation: template.tactics?.availableFormations?.[0] || 'compact',
+        integrityConfig: structuredClone(template.integrity || {enabled:true,disruptedAt:50,brokenAt:25}), moraleConfig: structuredClone(template.moraleConfig || {enabled:false,modifier:0,dc:15,triggers:[]}),
+        moraleChecks: [], moralePending: false, moraleStatus: 'Unresolved', currentIntegrity: 'intact'
+      };
+      refreshSwarmIntegrity(combatant, 'intact');
+      sim.combatants.push(combatant);
+      addLog(`Deployed ${combatant.name} (${combatant.initialMembers} members) as a ${side} swarm unit.`, 'hit');
+      renderSimulator();
+      showToast(`${combatant.name} deployed into the Arena.`, 'teal');
+    }
+
+    function openSwarmDetails(cid) {
+      const c = sim.combatants.find(x => x.cid === cid && x.combatantType === 'swarm'); if (!c) return;
+      const formations = c.availableFormations || ['compact'];
+      const html = `<div class="swarm-modal-head"><div><div class="eyebrow" style="color:#c47a43;">ACTIVE SWARM UNIT</div><h3 id="swarm-modal-title">${swarmEscape(c.name)}</h3><div style="font-size:.74rem;color:var(--text-muted);margin-top:.25rem;">${c.initialMembers} initial members · ${swarmEscape(c.swarmRole)} · ${c.hp}/${c.maxHp} shared HP</div></div><button type="button" class="btn btn-ghost btn-sm" id="btn-swarm-modal-close">&times; Close</button></div>
+        <div class="swarm-form-grid">
+          <div class="swarm-field"><label for="active-swarm-formation">Current formation</label><select id="active-swarm-formation">${formations.map(f => `<option value="${swarmEscape(f)}" ${c.currentFormation === f ? 'selected' : ''}>${swarmEscape(f.charAt(0).toUpperCase()+f.slice(1))}</option>`).join('')}</select></div>
+          <div class="swarm-field"><label>Current integrity</label><div class="swarm-integrity-chip ${c.currentIntegrity}">${swarmEscape(c.currentIntegrity)}</div></div>
+          <div class="swarm-field full"><label>Shared HP adjustment</label><div style="display:flex;gap:.45rem;flex-wrap:wrap;"><input id="active-swarm-hp-adjust" type="number" min="1" max="1000000" placeholder="Amount" style="flex:1;min-width:100px;"><button type="button" class="btn btn-rose btn-sm" id="btn-swarm-apply-damage">Apply Damage</button><button type="button" class="btn btn-teal btn-sm" id="btn-swarm-apply-healing">Apply Healing</button></div></div>
+          <div class="swarm-field full"><label>Morale status</label><div style="color:var(--text-muted);font-size:.8rem;">${swarmEscape(c.moraleStatus || 'Unresolved')} ${c.moralePending ? '· Check pending' : ''}</div></div>
+        </div>
+        <div class="swarm-info-note" style="margin-top:.7rem;">Formation is currently recorded as a tactical state; this release does not apply automatic formation bonuses, penalties or area-effect multipliers. The DM adjudicates those effects.</div>
+        ${c.moralePending ? `<div class="swarm-info-note" style="margin-top:.8rem;"><strong>Morale trigger:</strong> This unit entered ${swarmEscape(c.moralePendingStage)} integrity. Roll d20 + ${Number(c.moraleConfig?.modifier || 0)} against DC ${Number(c.moraleConfig?.dc || 15)}. The system will suggest an outcome but will not decide the unit's behavior.</div>` : ''}
+        <div class="swarm-modal-actions" style="justify-content:space-between;"><button type="button" class="btn btn-ghost btn-sm" id="btn-swarm-clear-morale">Clear morale status</button><div style="display:flex;gap:.4rem;flex-wrap:wrap;"><button type="button" class="btn btn-ghost btn-sm" id="btn-swarm-save-formation">Apply Formation</button><button type="button" class="btn btn-crimson btn-sm" id="btn-swarm-morale-roll" ${c.moraleConfig?.enabled ? '' : 'disabled'}>Roll Morale Check</button></div></div>
+        <div class="swarm-field full" style="margin-top:.8rem;"><label for="active-swarm-morale-outcome">DM-confirmed outcome</label><div style="display:flex;gap:.45rem;flex-wrap:wrap;"><select id="active-swarm-morale-outcome" style="flex:1;min-width:180px;"><option>Holding position</option><option>Retreating</option><option>Scattering</option><option>Surrendering</option><option>Repositioning</option><option>Custom / adjudicated</option></select><button type="button" class="btn btn-ghost btn-sm" id="btn-swarm-apply-morale-outcome">Record Outcome</button></div></div>
+        <div id="swarm-morale-result" style="margin-top:.65rem;"></div>`;
+      openSwarmModal(html);
+      document.getElementById('btn-swarm-modal-close')?.addEventListener('click', closeSwarmModal);
+      document.getElementById('btn-swarm-save-formation')?.addEventListener('click', () => {
+        const next = document.getElementById('active-swarm-formation').value;
+        c.currentFormation = next; addLog(`${c.name} changed formation to ${next}.`, 'hit'); renderSimulator(); openSwarmDetails(cid); showToast('Formation updated.');
+      });
+      document.getElementById('btn-swarm-apply-damage')?.addEventListener('click', () => {
+        const amount = Math.max(0, Number(document.getElementById('active-swarm-hp-adjust')?.value) || 0);
+        if (!amount) { showToast('Enter a damage amount first.', 'crimson'); return; }
+        handleSwarmDamageChange(c, -amount); renderSimulator(); openSwarmDetails(cid);
+      });
+      document.getElementById('btn-swarm-apply-healing')?.addEventListener('click', () => {
+        const amount = Math.max(0, Number(document.getElementById('active-swarm-hp-adjust')?.value) || 0);
+        if (!amount) { showToast('Enter a healing amount first.', 'crimson'); return; }
+        handleSwarmDamageChange(c, amount); renderSimulator(); openSwarmDetails(cid);
+      });
+      document.getElementById('btn-swarm-clear-morale')?.addEventListener('click', () => { c.moralePending = false; c.moralePendingStage = null; c.moraleStatus = 'Unresolved'; renderSimulator(); closeSwarmModal(); });
+      document.getElementById('btn-swarm-apply-morale-outcome')?.addEventListener('click', () => {
+        const outcome = document.getElementById('active-swarm-morale-outcome')?.value || 'Holding position';
+        c.moraleStatus = outcome; addLog(`${c.name} morale outcome set by DM: ${outcome}.`, 'hit'); renderSimulator(); openSwarmDetails(cid);
+      });
+      document.getElementById('btn-swarm-morale-roll')?.addEventListener('click', () => {
+        const roll = d(20); const total = roll + Number(c.moraleConfig?.modifier || 0); const dc = Number(c.moraleConfig?.dc || 15); const success = total >= dc;
+        const stage = c.moralePendingStage || c.currentIntegrity;
+        c.moraleChecks = [...(c.moraleChecks || []), stage]; c.moralePending = false; c.moralePendingStage = null;
+        c.lastMoraleCheck = {roll, total, dc, success, stage, at: new Date().toISOString()};
+        c.moraleStatus = success ? 'Held formation' : 'Failed check — DM decision pending';
+        addLog(`${c.name} morale check: d20 ${roll} ${Number(c.moraleConfig?.modifier || 0) >= 0 ? '+' : ''}${Number(c.moraleConfig?.modifier || 0)} = ${total} vs DC ${dc} (${success ? 'success' : 'failure'}). DM decides outcome.`, success ? 'heal' : 'down');
+        renderSimulator();
+        const result = document.getElementById('swarm-morale-result');
+        if (result) result.innerHTML = `<div class="swarm-info-note"><strong>Roll: ${roll} ${Number(c.moraleConfig?.modifier || 0) >= 0 ? '+' : ''}${Number(c.moraleConfig?.modifier || 0)} = ${total} vs DC ${dc}</strong><br>${success ? 'Success — the unit holds its nerve.' : 'Failure — consider retreat, scatter or surrender.'} <br><em>DM chooses the actual outcome.</em></div>`;
+      });
+    }
+
+    function handleSwarmDamageChange(combatant, delta) {
+      const previous = combatant.currentIntegrity || getSwarmIntegrity(combatant);
+      if (delta < 0) {
+        let damage = Math.abs(delta);
+        if (combatant.tempHp > 0) { const absorbed = Math.min(combatant.tempHp, damage); combatant.tempHp -= absorbed; damage -= absorbed; }
+        combatant.hp = Math.max(0, combatant.hp - damage);
+      } else combatant.hp = Math.min(combatant.maxHp, combatant.hp + delta);
+      refreshSwarmIntegrity(combatant, previous);
+      addLog(`${combatant.name} ${delta > 0 ? 'healed +' + delta : 'took ' + Math.abs(delta) + ' damage'} (${combatant.hp}/${combatant.maxHp} shared HP).`, delta > 0 ? 'heal' : 'hit');
     }
 
     /* ========================================================================
@@ -2828,7 +3251,8 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
       dm_npc: { eyebrow: "Bay 03 · Homemade NPCs & BBEGs", title: "DM's NPC VAULT", desc: 'Forge personal NPCs and campaign BBEGs complete with Home-Field Advantage Lair Actions, DM Tactics & Harvestable Loot.', accent: 'var(--rose)' },
       premade_npc: { eyebrow: 'Bay 04 · Module Villains & Allies', title: 'PRE-MADE NPC / BBEG', desc: 'Canonical module villains and allies with clickable dice rolls, Minion/Elite/Lair scaling, HFA Lair Actions, and DM Tactics & Loot.', accent: 'var(--violet)' },
       dm_bestiary: { eyebrow: "Bay 05 · Homemade Monsters", title: "DM's BESTIARY FORGE", desc: 'Create homebrew monsters or customize creatures cloned from the Compiled Bestiary with custom Lair Actions, Tactics & Loot.', accent: 'var(--orange)' },
-      compiled: { eyebrow: 'Bay 06 · Module Monsters', title: 'COMPILED BESTIARY', desc: 'Complete monster reference with Home-Field Advantage: Lair Actions (Init 20), DM Tactics & Harvestable Loot, scaling, and 5etools JSON import.', accent: 'var(--crimson)' }
+      compiled: { eyebrow: 'Bay 06 · Module Monsters', title: 'COMPILED BESTIARY', desc: 'Complete monster reference with Home-Field Advantage: Lair Actions (Init 20), DM Tactics & Harvestable Loot, scaling, and 5etools JSON import.', accent: 'var(--crimson)' },
+      swarm_templates: { eyebrow: 'Bay 07 · Tactical Unit Workshop', title: 'SWARM TEMPLATES', desc: 'Build reusable horde units from existing creatures. Configure shared HP, integrity, roles, formations and morale, then deploy them into the Battle Simulator.', accent: '#c47a43' }
     };
 
     function openHub() {
@@ -3016,6 +3440,12 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
        ======================================================================== */
     function renderCategoryPage(cat) {
       const panel = document.getElementById('category-workspace');
+
+      // 0. SWARM TEMPLATE WORKSHOP
+      if (cat === 'swarm_templates') {
+        renderSwarmTemplateManager();
+        return;
+      }
 
       // 1. CAMPAIGN PAGE
       if (cat === 'campaign') {
@@ -3355,50 +3785,155 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
         return;
       }
 
-      // 6. COMPILED BESTIARY PAGE
+      // 6. COMPILED BESTIARY PAGE — archive-only redesign
       if (cat === 'compiled') {
         const allMonsters = getAllCompiled();
-        const types = [...new Set(allMonsters.map(m => m.type))].sort();
+        const types = [...new Set(allMonsters.map(m => m.type || 'Unknown'))].sort();
+        const sizes = [...new Set(allMonsters.map(m => m.size || 'Unknown'))].sort();
+        const environments = [...new Set(allMonsters.flatMap(m => String(m.biome || '').split('/').map(x => x.trim()).filter(Boolean)))].sort();
+        const crValues = [...new Set(allMonsters.map(m => String(m.cr ?? m.crNum ?? '0')))].sort((a,b) => {
+          const val = x => x.includes('/') ? Number(x.split('/')[0])/Number(x.split('/')[1]) : Number(x);
+          return val(a)-val(b);
+        });
+        const typeIcons = {Aberration:'◉',Beast:'♞',Celestial:'✦',Construct:'⚙',Dragon:'🐉',Elemental:'♨',Fey:'❧',Fiend:'♜',Giant:'♟',Humanoid:'♙',Monstrosity:'☠',Ooze:'◌',Plant:'❋',Undead:'☠'};
+        const featured = allMonsters.length ? allMonsters[Math.floor(Math.random() * allMonsters.length)] : null;
+        const legendaryText = m => /legendary/i.test(`${m.traits || ''} ${m.role || ''} ${JSON.stringify(m.legendaryActions || [])}`);
+        const sourceOf = m => String(m.id || '').startsWith('5et') || /import/i.test(m.source || '') ? 'Imported' : 'Core Archive';
+        const safe = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         panel.innerHTML = `
-          <div class="ws-toolbar">
-            <input type="text" id="cm-search" placeholder="Search Monsters, Traits, Lair Actions, Tactics, or Loot..." />
-            <select id="cm-type">
-              <option value="ALL">All Types</option>
-              ${types.map(t => `<option value="${t}">${t}</option>`).join('')}
-            </select>
-            <select id="cm-cr-tier">
-              <option value="ALL">All CR Tiers</option>
-              <option value="low">Low (CR 0 – 2)</option>
-              <option value="mid">Mid (CR 3 – 7)</option>
-              <option value="high">High (CR 8 – 15)</option>
-              <option value="epic">Epic (CR 16+)</option>
-            </select>
-          </div>
-          <div class="entity-grid" id="cm-grid"></div>`;
+          <div class="compiled-archive">
+            <section class="compiled-intro">
+              <div class="compiled-kicker">Nexus Chronicles · Creature Archives</div>
+              <h3>THE COMPILED BESTIARY</h3>
+              <p>Search the known creatures of the realms, study their capabilities, and prepare the next encounter. Every entry remains connected to your campaign and DM's Bestiary tools.</p>
+              <div class="compiled-stats">
+                <div class="compiled-stat"><strong id="cm-stat-total">${allMonsters.length}</strong><span>Creatures</span></div>
+                <div class="compiled-stat"><strong id="cm-stat-types">${types.length}</strong><span>Creature Types</span></div>
+                <div class="compiled-stat"><strong id="cm-stat-sources">${new Set(allMonsters.map(sourceOf)).size}</strong><span>Sources</span></div>
+                <div class="compiled-stat"><strong id="cm-stat-maxcr">${allMonsters.length ? safe(allMonsters.reduce((a,b) => Number(a.crNum||0) > Number(b.crNum||0) ? a : b).cr || '—') : '—'}</strong><span>Highest CR</span></div>
+              </div>
+            </section>
 
+            <section>
+              <div class="compiled-section-head"><div><h3>BROWSE BY CREATURE TYPE</h3><p>Choose a classification to narrow the archive.</p></div></div>
+              <div class="compiled-type-grid" id="cm-type-grid">
+                <button type="button" class="compiled-type-tile active" data-type="ALL"><span class="compiled-type-icon">✧</span><span><span class="compiled-type-name">All Creatures</span><span class="compiled-type-count">${allMonsters.length} entries</span></span></button>
+                ${types.map(t => `<button type="button" class="compiled-type-tile" data-type="${safe(t)}"><span class="compiled-type-icon">${typeIcons[t] || '◇'}</span><span><span class="compiled-type-name">${safe(t)}</span><span class="compiled-type-count">${allMonsters.filter(m => (m.type || 'Unknown') === t).length} entries</span></span></button>`).join('')}
+              </div>
+            </section>
+
+            ${featured ? `<section class="compiled-feature" id="cm-featured">
+              <div><div class="compiled-feature-label">✦ Creature Spotlight</div><h4>${safe(featured.name)}</h4>
+              <p>${safe(featured.size || 'Unknown')} ${safe(featured.type || 'Creature')} · ${safe(featured.biome || 'Environment unrecorded')}</p>
+              <div class="compiled-feature-meta"><span class="badge crimson">CR ${safe(featured.cr || featured.crNum)}</span><span class="badge">${Number(featured.xp || 0).toLocaleString()} XP</span>${(featured.lairActions || []).length ? '<span class="badge">Lair Actions</span>' : ''}</div></div>
+              <button type="button" class="btn btn-ghost btn-sm compiled-feature-action" id="cm-feature-jump">View Creature ↓</button>
+            </section>` : ''}
+
+            <section class="compiled-search-panel" id="cm-search-panel">
+              <div class="compiled-section-head"><div><h3>SEARCH THE ARCHIVE</h3><p>Search creature details, abilities, tactics, lairs, and loot.</p></div></div>
+              <div class="compiled-search-main">
+                <input type="search" id="cm-search" placeholder="Search name, ability, environment, tactic, damage type..." autocomplete="off" />
+                <select id="cm-type"><option value="ALL">All Types</option>${types.map(t => `<option value="${safe(t)}">${safe(t)}</option>`).join('')}</select>
+                <select id="cm-cr-tier"><option value="ALL">All CR Tiers</option><option value="low">Low (CR 0–2)</option><option value="mid">Mid (CR 3–7)</option><option value="high">High (CR 8–15)</option><option value="epic">Epic (CR 16+)</option></select>
+              </div>
+              <div class="compiled-filter-grid">
+                <label><span class="compiled-filter-label">Exact Challenge Rating</span><select id="cm-cr-exact"><option value="ALL">Any CR</option>${crValues.map(v => `<option value="${safe(v)}">CR ${safe(v)}</option>`).join('')}</select></label>
+                <label><span class="compiled-filter-label">Creature Size</span><select id="cm-size"><option value="ALL">All Sizes</option>${sizes.map(v => `<option value="${safe(v)}">${safe(v)}</option>`).join('')}</select></label>
+                <label><span class="compiled-filter-label">Environment</span><select id="cm-biome"><option value="ALL">All Environments</option>${environments.map(v => `<option value="${safe(v)}">${safe(v)}</option>`).join('')}</select></label>
+                <label><span class="compiled-filter-label">Archive Source</span><select id="cm-source"><option value="ALL">All Sources</option><option value="Core Archive">Core Archive</option><option value="Imported">Imported</option></select></label>
+              </div>
+              <div class="compiled-quickfilters" id="cm-quickfilters">
+                <span class="compiled-filter-label" style="margin:0 .25rem 0 0;">Quick filters</span>
+                <button type="button" class="btn btn-ghost btn-xs" data-flag="lair">Has Lair Actions</button>
+                <button type="button" class="btn btn-ghost btn-xs" data-flag="legendary">Legendary</button>
+                <button type="button" class="btn btn-ghost btn-xs" data-flag="tactics">Has Tactics</button>
+                <button type="button" class="btn btn-ghost btn-xs" data-flag="loot">Has Loot</button>
+                <button type="button" class="btn btn-ghost btn-xs" data-flag="imported">Imported</button>
+                <button type="button" class="btn btn-ghost btn-xs" data-flag="homebrew">Homebrew</button>
+              </div>
+            </section>
+
+            <div class="compiled-results-bar"><span id="cm-result-count">Showing ${allMonsters.length} creatures</span><div class="compiled-results-tools"><label for="cm-sort">Sort</label><select id="cm-sort" class="btn btn-ghost btn-xs"><option value="name">Name A–Z</option><option value="cr-asc">CR: Low to High</option><option value="cr-desc">CR: High to Low</option><option value="xp-desc">XP: High to Low</option><option value="type">Creature Type</option></select><button type="button" class="btn btn-ghost btn-xs" id="cm-clear">Clear Filters</button><button type="button" class="btn btn-ghost btn-xs" id="cm-view">Compact View</button></div></div>
+            <div class="entity-grid" id="cm-grid"></div>
+          </div>`;
+
+        const grid = document.getElementById('cm-grid');
+        const activeFlags = new Set();
+        const crNumber = m => Number(m.crNum ?? (String(m.cr || '0').includes('/') ? String(m.cr).split('/')[0] / String(m.cr).split('/')[1] : m.cr) ?? 0) || 0;
+        const searchableText = m => {
+          const values = [m.name,m.type,m.biome,m.size,m.role,m.cr,m.xp,m.ac,m.hp,m.speed,m.traits,m.tactics,m.loot,m.lairRef,m.atkName,m.dmg,m.source];
+          if (Array.isArray(m.lairActions)) m.lairActions.forEach(a => values.push(a.name,a.desc));
+          if (Array.isArray(m.regionalEffects)) values.push(...m.regionalEffects);
+          if (Array.isArray(m.legendaryActions)) values.push(...m.legendaryActions.map(a => typeof a === 'string' ? a : `${a.name || ''} ${a.desc || ''}`));
+          return values.filter(Boolean).join(' ').toLowerCase();
+        };
         const drawCompiled = () => {
-          const q = (document.getElementById('cm-search').value || '').trim().toLowerCase();
+          const q = document.getElementById('cm-search').value.trim().toLowerCase();
           const tp = document.getElementById('cm-type').value;
           const tier = document.getElementById('cm-cr-tier').value;
-          const list = getAllCompiled().filter(m => {
-            if (tp !== 'ALL' && m.type !== tp) return false;
-            if (tier === 'low' && m.crNum > 2) return false;
-            if (tier === 'mid' && (m.crNum < 3 || m.crNum > 7)) return false;
-            if (tier === 'high' && (m.crNum < 8 || m.crNum > 15)) return false;
-            if (tier === 'epic' && m.crNum < 16) return false;
-            if (q && !`${m.name} ${m.type} ${m.biome} ${m.traits} ${m.tactics} ${m.loot}`.toLowerCase().includes(q)) return false;
+          const exact = document.getElementById('cm-cr-exact').value;
+          const size = document.getElementById('cm-size').value;
+          const biome = document.getElementById('cm-biome').value;
+          const source = document.getElementById('cm-source').value;
+          let list = getAllCompiled().filter(m => {
+            const cr = crNumber(m);
+            if (tp !== 'ALL' && (m.type || 'Unknown') !== tp) return false;
+            if (tier === 'low' && cr > 2) return false;
+            if (tier === 'mid' && (cr < 3 || cr > 7)) return false;
+            if (tier === 'high' && (cr < 8 || cr > 15)) return false;
+            if (tier === 'epic' && cr < 16) return false;
+            if (exact !== 'ALL' && String(m.cr ?? m.crNum) !== exact) return false;
+            if (size !== 'ALL' && (m.size || 'Unknown') !== size) return false;
+            if (biome !== 'ALL' && !String(m.biome || '').toLowerCase().split('/').map(x => x.trim()).includes(biome.toLowerCase())) return false;
+            if (source !== 'ALL' && sourceOf(m) !== source) return false;
+            if (q && !searchableText(m).includes(q)) return false;
+            if (activeFlags.has('lair') && !(m.lairActions || []).length) return false;
+            if (activeFlags.has('legendary') && !legendaryText(m)) return false;
+            if (activeFlags.has('tactics') && !String(m.tactics || '').trim()) return false;
+            if (activeFlags.has('loot') && !String(m.loot || '').trim()) return false;
+            if (activeFlags.has('imported') && sourceOf(m) !== 'Imported') return false;
+            if (activeFlags.has('homebrew') && !(m.homebrew || m.isHomebrew || /homebrew|custom/i.test(m.source || ''))) return false;
             return true;
           });
-          document.getElementById('cm-grid').innerHTML = list.map(m => renderRichStatblockCard(m, {
-            badgeCls: 'crimson',
-            addBtnCls: 'btn-crimson',
-            sourceLabel: 'Compiled',
+          const sort = document.getElementById('cm-sort').value;
+          list.sort((a,b) => sort === 'cr-asc' ? crNumber(a)-crNumber(b) : sort === 'cr-desc' ? crNumber(b)-crNumber(a) : sort === 'xp-desc' ? Number(b.xp||0)-Number(a.xp||0) : sort === 'type' ? String(a.type).localeCompare(String(b.type)) || String(a.name).localeCompare(String(b.name)) : String(a.name).localeCompare(String(b.name)));
+          document.getElementById('cm-result-count').textContent = `Showing ${list.length} of ${getAllCompiled().length} creatures`;
+          grid.innerHTML = list.length ? list.map(m => `<div class="compiled-result-card" id="cm-card-${safe(m.id)}" data-monster-id="${safe(m.id)}"><div class="compiled-card-tags"><span>${safe(sourceOf(m))}</span>${m.role ? `<span>${safe(m.role)}</span>` : ''}${(m.lairActions || []).length ? '<span>HFA Lair</span>' : ''}</div>${renderRichStatblockCard(m, {
+            badgeCls: 'crimson', addBtnCls: 'btn-crimson', sourceLabel: 'Compiled',
             cloneBtnHtml: `<button type="button" class="btn btn-orange btn-xs" onclick="cloneToDmBestiary('${m.id}')">Clone to DM's Bestiary</button>`
-          })).join('');
+          })}</div>`).join('') : '<div class="compiled-empty">No creatures match these search criteria.<br><button type="button" class="btn btn-ghost btn-sm" id="cm-empty-clear" style="margin-top:.75rem;">Clear filters and show all creatures</button></div>';
+          const emptyClear = document.getElementById('cm-empty-clear');
+          if (emptyClear) emptyClear.addEventListener('click', clearFilters);
+          document.querySelectorAll('#cm-type-grid [data-type]').forEach(b => b.classList.toggle('active', b.dataset.type === tp));
         };
-        document.getElementById('cm-search').addEventListener('input', drawCompiled);
-        document.getElementById('cm-type').addEventListener('change', drawCompiled);
-        document.getElementById('cm-cr-tier').addEventListener('change', drawCompiled);
+        function clearFilters() {
+          ['cm-search','cm-type','cm-cr-tier','cm-cr-exact','cm-size','cm-biome','cm-source'].forEach(id => { const el = document.getElementById(id); if (el) el.value = id === 'cm-search' ? '' : 'ALL'; });
+          activeFlags.clear();
+          document.querySelectorAll('#cm-quickfilters [data-flag]').forEach(b => b.classList.remove('active'));
+          drawCompiled();
+        }
+        ['cm-search','cm-type','cm-cr-tier','cm-cr-exact','cm-size','cm-biome','cm-source','cm-sort'].forEach(id => {
+          const el = document.getElementById(id); el.addEventListener(id === 'cm-search' ? 'input' : 'change', drawCompiled);
+        });
+        document.getElementById('cm-type-grid').addEventListener('click', e => {
+          const b = e.target.closest('[data-type]'); if (!b) return;
+          document.getElementById('cm-type').value = b.dataset.type; drawCompiled();
+          document.getElementById('cm-search-panel')?.scrollIntoView({behavior:'smooth',block:'start'});
+        });
+        document.getElementById('cm-quickfilters').addEventListener('click', e => {
+          const b = e.target.closest('[data-flag]'); if (!b) return;
+          const flag = b.dataset.flag; activeFlags.has(flag) ? activeFlags.delete(flag) : activeFlags.add(flag);
+          b.classList.toggle('active', activeFlags.has(flag)); drawCompiled();
+        });
+        document.getElementById('cm-clear').addEventListener('click', clearFilters);
+        document.getElementById('cm-view').addEventListener('click', e => {
+          grid.classList.toggle('compact'); e.currentTarget.textContent = grid.classList.contains('compact') ? 'Comfortable View' : 'Compact View';
+        });
+        const featureJump = document.getElementById('cm-feature-jump');
+        if (featureJump && featured) featureJump.addEventListener('click', () => {
+          const card = document.getElementById(`cm-card-${featured.id}`);
+          if (card) card.scrollIntoView({behavior:'smooth',block:'start'});
+        });
         drawCompiled();
       }
     }
@@ -3717,6 +4252,9 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
           const roleClass = c.source === 'PC' ? 'pc' : (c.side === 'ally' ? 'neutral' : 'enemy');
           const roleText = c.source === 'PC' ? 'PC' : (c.side === 'ally' ? 'NEUTRAL' : 'ENEMY');
           const foes = sim.combatants.filter(f => f.side !== c.side && f.hp > 0);
+          const isSwarm = c.combatantType === 'swarm';
+          if (isSwarm) refreshSwarmIntegrity(c);
+          const swarmIntegrity = isSwarm ? (c.currentIntegrity || 'intact') : '';
 
           return `
             <div class="sim-card side-${roleClass} ${isTurn ? 'active-turn' : ''} ${isDowned ? 'downed' : ''}" draggable="true" data-cid="${c.cid}">
@@ -3731,6 +4269,7 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
               <div>
                 ${isTurn ? '<div class="active-turn-tag">&#9654; ACTIVE TURN</div>' : ''}
                 <div class="sim-card-name" title="${c.name}">${c.name}</div>
+                ${isSwarm ? `<div class="swarm-card-subline"><span>${Number(c.initialMembers || 1)} initial members</span><span>·</span><span>${swarmEscape(c.swarmRole || 'custom')}</span><span class="swarm-integrity-chip ${swarmIntegrity}">${swarmIntegrity}</span></div>${c.moralePending ? '<div class="swarm-morale-alert">⚑ MORALE CHECK PENDING</div>' : ''}` : ''}
               </div>
 
               <div class="init-ac-grid">
@@ -3745,7 +4284,7 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
               </div>
 
               <div class="hp-thp-row">
-                <span>HP ${c.hp}/${c.maxHp}</span>
+                <span>${isSwarm ? 'SHARED HP' : 'HP'} ${c.hp}/${c.maxHp}</span>
                 <span class="thp-chip">THP:${c.tempHp || 0} <button type="button" class="thp-plus-btn btn-thp" data-cid="${c.cid}" title="Add +5 Temp HP">+5</button></span>
               </div>
 
@@ -3767,6 +4306,7 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
                 <button type="button" class="btn btn-crimson btn-xs btn-manual-atk" data-cid="${c.cid}" ${isDowned || !foes.length ? 'disabled' : ''} title="Roll ${c.atkName} (+${c.atkBonus}, ${c.dmg})">&#9876;</button>
               </div>
 
+              ${isSwarm ? `<button type="button" class="btn btn-ghost btn-xs btn-swarm-details" data-cid="${c.cid}" style="width:100%;border-color:rgba(196,122,67,.35);color:#d7a16d;">Manage Swarm · ${swarmEscape(c.currentFormation || 'compact')}</button>` : ''}
               <div class="cond-drop-zone">
                 ${c.conditions.length
                   ? c.conditions.map(cond => `<span class="cond-badge cond-pill" data-cid="${c.cid}" data-cond="${cond}" title="Click to remove">${cond} &times;</span>`).join('')
@@ -3811,7 +4351,9 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
         listEl.querySelectorAll('.btn-cycle-side').forEach(b => b.addEventListener('click', () => {
           const c = sim.combatants.find(x => x.cid === b.dataset.cid);
           if (!c) return;
-          if (c.side === 'enemy') { c.side = 'ally'; c.source = 'Neutral'; }
+          if (c.combatantType === 'swarm') {
+            c.side = c.side === 'enemy' ? 'ally' : 'enemy';
+          } else if (c.side === 'enemy') { c.side = 'ally'; c.source = 'Neutral'; }
           else if (c.source === 'Neutral') { c.side = 'ally'; c.source = 'PC'; }
           else { c.side = 'enemy'; c.source = 'Bestiary'; }
           renderSimulator();
@@ -3837,18 +4379,16 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
           const c = sim.combatants.find(x => x.cid === b.dataset.cid);
           if (!c) return;
           const delta = Number(b.dataset.d);
-          if (delta < 0) {
-            let dmg = Math.abs(delta);
-            if (c.tempHp > 0) {
-              const abs = Math.min(c.tempHp, dmg);
-              c.tempHp -= abs;
-              dmg -= abs;
-            }
-            c.hp = Math.max(0, c.hp - dmg);
+          if (c.combatantType === 'swarm') {
+            handleSwarmDamageChange(c, delta);
           } else {
-            c.hp = Math.min(c.maxHp, c.hp + delta);
+            if (delta < 0) {
+              let dmg = Math.abs(delta);
+              if (c.tempHp > 0) { const abs = Math.min(c.tempHp, dmg); c.tempHp -= abs; dmg -= abs; }
+              c.hp = Math.max(0, c.hp - dmg);
+            } else c.hp = Math.min(c.maxHp, c.hp + delta);
+            addLog(`${c.name} ${delta > 0 ? 'healed +' + delta : 'took ' + Math.abs(delta) + ' dmg'} (HP: ${c.hp}/${c.maxHp}).`, delta > 0 ? 'heal' : 'hit');
           }
-          addLog(`${c.name} ${delta > 0 ? 'healed +' + delta : 'took ' + Math.abs(delta) + ' dmg'} (HP: ${c.hp}/${c.maxHp}).`, delta > 0 ? 'heal' : 'hit');
           renderSimulator();
         }));
         listEl.querySelectorAll('.cond-pill').forEach(b => b.addEventListener('click', () => {
@@ -3862,8 +4402,10 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
           const atk = sim.combatants.find(x => x.cid === b.dataset.cid);
           const tgt = sim.combatants.find(x => x.cid === document.getElementById(`tgt-${b.dataset.cid}`).value);
           performAttack(atk, tgt);
+          if (tgt?.combatantType === 'swarm') refreshSwarmIntegrity(tgt);
           renderSimulator();
         }));
+        listEl.querySelectorAll('.btn-swarm-details').forEach(b => b.addEventListener('click', () => openSwarmDetails(b.dataset.cid)));
       }
 
       const logEl = document.getElementById('sim-combat-log');
@@ -3935,6 +4477,10 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
       document.getElementById('nav-btn-hub').addEventListener('click', () => openHub());
       document.getElementById('nav-btn-sim').addEventListener('click', () => openSimulatorPage());
       document.getElementById('hub-sim-portal').addEventListener('click', () => openSimulatorPage());
+      /* Swarm Template card uses the shared #station-grid station-card click handler. */
+      document.getElementById('btn-sim-add-swarm').addEventListener('click', openSwarmDeployPicker);
+      document.getElementById('btn-sim-create-swarm').addEventListener('click', () => openSwarmBuilder(null, true));
+      document.getElementById('swarm-modal').addEventListener('click', e => { if (e.target.id === 'swarm-modal') closeSwarmModal(); });
       document.getElementById('sim-subtab-tracker').addEventListener('click', () => switchSimSubTab('tracker'));
       document.getElementById('sim-subtab-statblocks').addEventListener('click', () => switchSimSubTab('statblocks'));
       const arenaDrop = document.getElementById('sim-arena-dropzone');
@@ -4001,6 +4547,7 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
             if (Array.isArray(data.pcs)) state.pcs = data.pcs;
             if (Array.isArray(data.dmNpcs)) state.dmNpcs = data.dmNpcs;
             if (Array.isArray(data.dmBestiary)) state.dmBestiary = data.dmBestiary;
+            if (Array.isArray(data.swarmTemplates)) state.swarmTemplates = data.swarmTemplates;
             const mList = Array.isArray(data.monster) ? data.monster : (Array.isArray(data.monsters) ? data.monsters : []);
             mList.forEach(item => {
               if (item && !item._copy) { state.extraCompiled.unshift(normalizeFiveToolsEntry(item)); importedCount++; }

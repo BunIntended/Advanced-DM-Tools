@@ -343,6 +343,7 @@ footer strong{font:500 10px Cinzel,serif;color:var(--gold)}
 @keyframes drift-wave{50%{transform:translateX(3px)}}
 </style>
 <script src="nc-sync.js"></script>
+<script src="nc-magic.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style id="nc-shared">
 :root{--nch:29,20,15;--ncs:16,14,13;--nca:#e8c47c}
@@ -376,6 +377,81 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
 @media(max-width:560px){body>nav,body>header.top-nav{padding:0 18px!important}body>nav .nav-links,body>nav .nav-right,body>header .nav-links{gap:16px!important}body>nav .brand,body>header .nav-brand{font-size:11px!important}footer{padding:24px 20px!important}}
 @media(prefers-reduced-motion:reduce){.nc-card,.nc-card *,.nc-card::before{transition:none!important}}
 </style>
+<style>
+.ncx{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:20px}
+.ncx label{display:block;padding:16px;background:rgba(10,7,13,.45);border:1px solid rgba(255,255,255,.1);border-top:2px solid var(--gold,#e8c47c)}
+.ncx b{display:block;font:600 15px Cinzel,serif;color:var(--gold,#e8c47c)}
+.ncx small{display:block;margin:4px 0 10px;font-size:11px;opacity:.7}
+.ncx textarea{width:100%;min-height:130px;resize:vertical;box-sizing:border-box;padding:10px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.14);color:inherit;font:400 13px/1.7 Manrope,sans-serif}
+.ncx textarea:focus{outline:none;border-color:var(--gold,#e8c47c)}
+</style>
+<script>
+/* Stored items, treasure and quest notes: same code on Inventory and Campaign Sheet */
+function ncExtrasHtml(c){
+  const stored=(c.inventory||[]).filter(i=>i.container==='stored').map(i=>i.name+(i.qty>1?' ×'+i.qty:'')).join('\n');
+  return '<div class="ncx">'+[
+    ['stored','Stored Items','One item per line. Add ×3 for quantity.',stored],
+    ['extraTreasure','Additional Treasure','Gems, art, deeds, trade goods.',c.extraTreasure],
+    ['questItems','Quest Items','Keys, letters, relics and clues.',c.questItems]
+  ].map(([k,t,h,v])=>`<label><b>${t}</b><small>${h} Saves as you type.</small><textarea oninput="ncSaveExtra('${k}',this.value)">\n${escapeHtml(v||'')}</textarea></label>`).join('')+'</div>';
+}
+function ncSaveExtra(k,v){
+  const c=getChar();
+  if(k!=='stored') c[k]=v;
+  else{
+    const inv=c.inventory||[], old=inv.filter(i=>i.container==='stored');
+    const items=v.split('\n').map(l=>l.trim()).filter(Boolean).map((l,n)=>{
+      const m=l.match(/^(.*?)\s+[×x]\s*(\d+)$/), name=m?m[1]:l, qty=m?Math.max(1,+m[2]):1;
+      const at=old.findIndex(i=>i.name===name), prev=at<0?null:old.splice(at,1)[0];
+      return {...(prev||{id:'st_'+Date.now()+'_'+n,category:'Gear',container:'stored',weight:0,notes:''}),name,qty};
+    });
+    c.inventory=[...inv.filter(i=>i.container!=='stored'),...items];
+  }
+  saveStore();
+}
+</script>
+<style>
+.ncf-tools{display:flex;gap:8px;margin-bottom:10px}
+.ncf{border-bottom:1px solid rgba(255,255,255,.09);padding:8px 0}
+.ncf-head{display:flex;align-items:center;gap:8px}
+.ncf-toggle{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:4px 0;color:inherit;font:700 12.5px Manrope,sans-serif;text-align:left;cursor:pointer}
+.ncf-toggle i{font-style:normal;width:10px;color:var(--gold,#e8c47c)}
+.ncf p{margin:4px 0 2px 18px;white-space:pre-line;font-size:12px;line-height:1.7;opacity:.82}
+.ncf input,.ncf textarea{width:100%;box-sizing:border-box;margin-top:6px;padding:8px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.18);color:inherit;font:400 12.5px/1.6 Manrope,sans-serif}
+.ncf textarea{min-height:90px;resize:vertical}
+.ncf-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+</style>
+<script>
+/* Collapsible, editable features. Changes are saved per character; originals stay intact. */
+const ncBase={}; let ncEditing=null;
+function ncTrait(key,title,desc,badge){ ncBase[key]={title,desc:desc||'',badge:badge||''}; return ncCard(key); }
+function ncCard(key){
+  const o=ncBase[key], e=(getChar().traitEdits||{})[key]||{}, t=e.title??o.title, d=e.desc??o.desc, k=escapeAttr(key);
+  if(ncEditing===key) return `<div class="ncf" data-k="${k}"><input aria-label="Title" value="${escapeAttr(t)}"><textarea aria-label="Details">\n${escapeHtml(d)}</textarea><div class="ncf-actions"><button class="btn sm primary" onclick="ncDo(this,'save')">Save</button><button class="btn sm ghost" onclick="ncDo(this,'cancel')">Cancel</button><button class="btn sm ghost" onclick="ncDo(this,'reset')">Restore original</button></div></div>`;
+  return `<div class="ncf" data-k="${k}"><div class="ncf-head"><button class="ncf-toggle" aria-expanded="${!e.min}" onclick="ncDo(this,'toggle')"><i>${e.min?'▸':'▾'}</i>${escapeHtml(t)} ${o.badge}</button><button class="btn sm ghost" onclick="ncDo(this,'edit')">Edit</button></div>${e.min?'':`<p>${escapeHtml(d)||'No details yet. Choose Edit to add some.'}</p>`}</div>`;
+}
+function ncDo(btn,act){
+  const el=btn.closest('.ncf'), key=el.dataset.k, c=getChar(), all=c.traitEdits=c.traitEdits||{}, e=all[key]=all[key]||{};
+  if(act==='edit'){
+    const open=ncEditing; ncEditing=null;
+    if(open) document.querySelectorAll('.ncf').forEach(x=>{ if(x.dataset.k===open) x.outerHTML=ncCard(open); });
+    ncEditing=key;
+  } else {
+    if(act==='toggle') e.min=!e.min;
+    if(act==='save'){ e.title=el.querySelector('input').value.trim()||ncBase[key].title; e.desc=el.querySelector('textarea').value.trim(); e.min=false; }
+    if(act==='reset'){ delete e.title; delete e.desc; }
+    if(act!=='toggle') ncEditing=null;
+    saveStore();
+  }
+  el.outerHTML=ncCard(key);
+}
+function ncAll(min){
+  const c=getChar(), all=c.traitEdits=c.traitEdits||{};
+  ncEditing=null;
+  document.querySelectorAll('.ncf').forEach(x=>{ const k=x.dataset.k; (all[k]=all[k]||{}).min=min; x.outerHTML=ncCard(k); });
+  saveStore();
+}
+</script>
 </head>
 <body>
 <canvas id="starfield" aria-hidden="true"></canvas>
@@ -755,10 +831,7 @@ function getFinalAb(c) {
 }
 const getMaxAttunements = c => Math.max(1, 3 + modOf(getFinalAb(c).CON));
 function getAttunedItems(c) {
-  const list = [], s = c.bg3?.slots || {};
-  Object.entries(s).forEach(([k,v]) => { if (v && v.name && v.attuned) list.push({ slot:k, name:v.name, bonus:v.bonus }); });
-  (c.bg3?.accessories || []).forEach(a => { if (a.name && a.attuned) list.push({ slot:a.type||'Accessory', name:a.name, bonus:a.bonus }); });
-  return list;
+  return NCMagic.attuned(c).map(x => ({ name:x.name, bonus:x.bonus }));
 }
 function getMaxHp(c) {
   const cl = CLASS_MAP[c.classId] || CLASS_MAP.fighter, con = modOf(getFinalAb(c).CON), lvl = Math.max(1, Number(c.level||1));
@@ -981,22 +1054,17 @@ function renderPage1(c, root) {
         <div class="box">
           <h4>Features, Talents &amp; Traits <small>High-Level List</small></h4>
           <div class="right-scroll">
+            <div class="ncf-tools"><button class="btn sm ghost" onclick="ncAll(false)">Expand all</button><button class="btn sm ghost" onclick="ncAll(true)">Minimize all</button></div>
             <div class="prof-group"><strong>Racial Traits (${race.name})</strong></div>
-            ${(race.traits||[]).map(([t,d]) => `<div class="trait-item"><strong>${escapeHtml(t)}</strong><p>${escapeHtml(d)}</p></div>`).join('')}
-
+            ${(race.traits||[]).map(([t,d]) => ncTrait('race:'+t,t,d)).join('')}
             <div class="prof-group" style="margin-top:12px"><strong>Class Traits</strong></div>
-            ${(c.classTraits||[]).map(t => `<div class="trait-item"><strong>${escapeHtml(t.name)}</strong><p>${escapeHtml(t.desc)}</p></div>`).join('')}
-
+            ${(c.classTraits||[]).map(t => ncTrait('class:'+t.name,t.name,t.desc)).join('')}
             <div class="prof-group" style="margin-top:12px"><strong>Race &amp; Homebrew Talents</strong></div>
-            ${(c.raceTalents||[]).map(t => `<div class="trait-item"><strong>${escapeHtml(t.name)}</strong> <span class="tag">Race Talent</span><p>${escapeHtml(t.desc)}</p></div>`).join('')}
-            ${(c.talents||[]).map(tid => {
-              const t = store.talents.find(x => x.id === tid);
-              return t ? `<div class="trait-item"><strong>${escapeHtml(t.name)}</strong> <span class="tag gold">${escapeHtml(t.source)}</span><p>${escapeHtml(t.desc)}</p></div>` : '';
-            }).join('')}
-
+            ${(c.raceTalents||[]).map(t => ncTrait('rt:'+t.name,t.name,t.desc,'<span class="tag">Race Talent</span>')).join('')}
+            ${(c.talents||[]).map(id => { const t = store.talents.find(x => x.id === id); return t ? ncTrait('talent:'+id,t.name,t.desc,`<span class="tag gold">${escapeHtml(t.source)}</span>`) : ''; }).join('')}
             <div class="prof-group" style="margin-top:12px"><strong>Feats &amp; Extra Features</strong></div>
-            ${(c.feats||[]).length ? `<div style="margin-bottom:8px">${c.feats.map(f=>`<span class="tag ok">${escapeHtml(f)}</span>`).join('')}</div>` : ''}
-            ${c.additionalFeatures ? `<div class="trait-item"><strong>Additional Features</strong><p>${escapeHtml(c.additionalFeatures)}</p></div>` : ''}
+            ${(c.feats||[]).map(f => ncTrait('feat:'+f,f,'','<span class="tag ok">Feat</span>')).join('')}
+            ${c.additionalFeatures ? ncTrait('extra','Additional Features',c.additionalFeatures) : ''}
           </div>
         </div>
       </div>
@@ -1272,26 +1340,32 @@ function renderPage4(c, root) {
   `;
 }
 function setSilGender(g){ getChar().silhouetteGender = g; saveStore(); renderAll(); }
-function setSlot(k,f,v){ const c=getChar(); c.bg3.slots[k]=c.bg3.slots[k]||{name:'',bonus:'',attuned:false}; c.bg3.slots[k][f]=v; saveStore(); renderAll(); }
+function setSlot(k,f,v){ const c=getChar(); c.bg3.slots[k]=c.bg3.slots[k]||{name:'',bonus:'',attuned:false}; c.bg3.slots[k][f]=v; if(f==='attuned') NCMagic.sync(c,c.bg3.slots[k].name,v); saveStore(); renderAll(); }
 function toggleBracer(){ getChar().bg3.bracerSplit=!getChar().bg3.bracerSplit; saveStore(); renderAll(); }
 function set2H(v){ getChar().bg3.twoHanded=v; saveStore(); renderAll(); }
 function addAccessory(){ getChar().bg3.accessories.push({type:'Spellwrought Tattoo',name:'',bonus:'',acBonus:0,attuned:false}); saveStore(); renderAll(); }
 function delAcc(i){ getChar().bg3.accessories.splice(i,1); saveStore(); renderAll(); }
-function setAcc(i,k,v){ getChar().bg3.accessories[i][k]=v; saveStore(); renderAll(); }
+function setAcc(i,k,v){ getChar().bg3.accessories[i][k]=v; if(k==='attuned') NCMagic.sync(getChar(),getChar().bg3.accessories[i].name,v); saveStore(); renderAll(); }
 
 /* ---------- PAGE 5: INLINE TYPE & ADD + INLINE EDIT EXISTING ITEMS ---------- */
 function renderPage5(c, root) {
-  const inv = c.inventory||[], wOf = ct => inv.filter(i=>i.container===ct).reduce((s,i)=>s+Number(i.weight||0)*Number(i.qty||1),0);
-  const pWt=wOf('person'), bWt=wOf('bag'), hWt=wOf('holding'), items=inv.filter(i=>i.container===invCont);
+  const inv = c.inventory||[], boxes = storageOf(c);
+  if (!['person','magic'].includes(invCont) && !boxes.some(k => k.id===invCont)) invCont = 'person';
+  const items = inv.filter(i=>i.container===invCont);
+  const carried = sumOf(c,'person','weight') + boxes.filter(k => k.in==='person').reduce((t,k) => t + outerLb(c,k), 0);
+  const tab = (id,title,info,over) => `<button class="inv-tab ${invCont===id?'active':''}" ${over?'style="border-color:var(--danger)"':''} onclick="invCont='${id}';editingItemId=null;renderAll()"><strong>${escapeHtml(title)}</strong><span>${info}</span></button>`;
+  const tabs = [tab('person','On Person',`${sumOf(c,'person','weight').toFixed(1)} lbs`), ...boxes.map(k => {
+    const over = loadLb(c,k.id) > k.maxLb || sumOf(c,k.id,'vol') > k.maxVol, host = boxes.find(h => h.id===k.in);
+    return tab(k.id, k.name, `${k.magic?'Magical':'Normal'}${host?' · inside '+escapeHtml(host.name):''}<br>${loadLb(c,k.id).toFixed(1)} / ${k.maxLb} lb · ${sumOf(c,k.id,'vol').toFixed(1)} / ${k.maxVol} cu ft<br>Empty weight ${k.selfLb} lb${over?' · <b style="color:var(--danger)">Over capacity</b>':''}`, over);
+  })];
+  const at = boxes.findIndex(k => k.id==='holding');
+  tabs.splice(at < 0 ? tabs.length : at+2, 0, tab('magic','Magic Items',`${(c.magicItems||[]).length} items`));
 
   root.innerHTML = `
     <div class="box">
-      <h4>Inventory &amp; Packs <small>Carried: ${(pWt+bWt).toFixed(1)} / ${getFinalAb(c).STR*15} lbs · Holding: ${hWt.toFixed(1)}/500 lbs</small></h4>
-      <div class="inv-tabs">
-        <button class="inv-tab ${invCont==='person'?'active':''}" onclick="invCont='person';editingItemId=null;renderAll()"><strong>On Person</strong><span>${pWt.toFixed(1)} lbs</span></button>
-        <button class="inv-tab ${invCont==='bag'?'active':''}" onclick="invCont='bag';editingItemId=null;renderAll()"><strong>Adventurer's Bag</strong><span>${bWt.toFixed(1)} lbs</span></button>
-        <button class="inv-tab ${invCont==='holding'?'active':''}" onclick="invCont='holding';editingItemId=null;renderAll()"><strong>Bag of Holding</strong><span>${hWt.toFixed(1)} / 500 lbs</span></button>
-      </div>
+      <h4>Inventory &amp; Packs <small>Carried: ${carried.toFixed(1)} / ${getFinalAb(c).STR*15} lbs</small></h4>
+      <div class="inv-tabs" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">${tabs.join('')}</div>
+      ${invCont==='magic' ? magicHtml(c) : `
       <div class="inline-bar" style="grid-template-columns:2fr 1fr 70px 75px 1.4fr auto">
         <input id="q-name" type="text" placeholder="Type item name and hit Enter..." onkeydown="if(event.key==='Enter')quickAdd()">
         <select id="q-cat"><option>Gear</option><option>Weapon</option><option>Armor</option><option>Consumable</option><option>Magic Item</option><option>Quest</option></select>
@@ -1318,9 +1392,7 @@ function renderPage5(c, root) {
                   <td><input id="ed-wt" type="number" step="0.1" min="0" value="${it.weight}" style="width:68px"></td>
                   <td>
                     <select id="ed-cont">
-                      <option value="person" ${it.container==='person'?'selected':''}>On Person</option>
-                      <option value="bag" ${it.container==='bag'?'selected':''}>Bag</option>
-                      <option value="holding" ${it.container==='holding'?'selected':''}>Holding</option>
+${destOpts(c, it.container)}
                     </select>
                   </td>
                   <td style="white-space:nowrap">
@@ -1338,9 +1410,7 @@ function renderPage5(c, root) {
                 <td>${(Number(it.weight||0)*Number(it.qty||1)).toFixed(1)} lb</td>
                 <td>
                   <select style="width:auto;padding:4px 6px;font-size:11px" onchange="moveInv('${it.id}',this.value)">
-                    <option value="person" ${it.container==='person'?'selected':''}>On Person</option>
-                    <option value="bag" ${it.container==='bag'?'selected':''}>Bag</option>
-                    <option value="holding" ${it.container==='holding'?'selected':''}>Holding</option>
+${destOpts(c, it.container)}
                   </select>
                 </td>
                 <td style="white-space:nowrap">
@@ -1351,29 +1421,54 @@ function renderPage5(c, root) {
             `;
           }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px">Empty container — type an item above!</td></tr>'}
         </tbody>
-      </table>
+      </table>`}
+      ${ncExtrasHtml(c)}
     </div>
   `;
 }
 
+/* Magic Items tab lives in nc-magic.js */
+
+/* ---- Storage set up on the Inventory page (c.containers) ---- */
+function storageOf(c) {
+  const std = { bag:{id:'bag',name:"Adventurer's Bag",magic:false,maxLb:30,maxVol:1,selfLb:5,in:'person'}, holding:{id:'holding',name:'Bag of Holding',magic:true,maxLb:500,maxVol:64,selfLb:15,in:'person'} };
+  const list = [...(c.containers || [])];
+  Object.keys(std).forEach(id => { if (!list.some(k => k.id===id) && (!c.containers || (c.inventory||[]).some(i => i.container===id))) list.push(std[id]); });
+  return list;
+}
+const sumOf = (c,id,f) => (c.inventory||[]).filter(i => i.container===id).reduce((t,i) => t + Number(i[f]||0)*Number(i.qty||1), 0);
+const loadLb = (c,id) => sumOf(c,id,'weight') + storageOf(c).filter(k => k.in===id).reduce((t,k) => t + outerLb(c,k), 0);
+const outerLb = (c,k) => Number(k.selfLb) + (k.magic ? 0 : loadLb(c,k.id));
+const destOpts = (c,sel) => [{id:'person',name:'On Person'}, ...storageOf(c)].map(k => `<option value="${k.id}" ${k.id===sel?'selected':''}>${escapeHtml(k.name)}</option>`).join('');
+function blockedMove(dest, name) {
+  const list = storageOf(getChar());
+  const inMagic = id => { const k = list.find(x => x.id===id); return !!k && (k.magic || inMagic(k.in)); };
+  const bad = inMagic(dest) && /bag of holding|haversack|portable hole/i.test(name);
+  if (bad) showToast('Blocked: a magical container cannot go inside another one.');
+  return bad;
+}
+
 function quickAdd(){
   const n=document.getElementById('q-name').value.trim(); if(!n)return;
+  if (blockedMove(invCont, n)) return;
   getChar().inventory.push({id:'i_'+Date.now(),name:n,category:document.getElementById('q-cat').value,qty:Math.max(1,Number(document.getElementById('q-qty').value||1)),weight:Math.max(0,Number(document.getElementById('q-wt').value||0)),container:invCont,notes:document.getElementById('q-notes').value.trim()});
   saveStore(); renderAll(); showToast(`Added <strong>${escapeHtml(n)}</strong>.`);
 }
 function saveEditItem(id){
   const it = getChar().inventory.find(x => x.id === id); if (!it) return;
   const nm = document.getElementById('ed-name').value.trim(); if (!nm) return;
+  const dest = document.getElementById('ed-cont').value;
+  if (blockedMove(dest, nm)) return;
   it.name = nm;
   it.notes = document.getElementById('ed-notes').value.trim();
   it.category = document.getElementById('ed-cat').value;
   it.qty = Math.max(1, Number(document.getElementById('ed-qty').value || 1));
   it.weight = Math.max(0, Number(document.getElementById('ed-wt').value || 0));
-  it.container = document.getElementById('ed-cont').value;
+  it.container = dest;
   editingItemId = null; saveStore(); renderAll();
   showToast(`Updated <strong>${escapeHtml(nm)}</strong>.`);
 }
-function moveInv(id,d){ const i=getChar().inventory.find(x=>x.id===id); if(i){i.container=d;saveStore();renderAll();} }
+function moveInv(id,d){ const i=getChar().inventory.find(x=>x.id===id); if(i){if(blockedMove(d,i.name))return renderAll(); i.container=d;saveStore();renderAll();} }
 function delInv(id){ const c=getChar(); c.inventory=c.inventory.filter(x=>x.id!==id); if(editingItemId===id)editingItemId=null; saveStore(); renderAll(); }
 
 function renderRoster() {

@@ -109,7 +109,7 @@ select option{background:#1b131f;color:var(--ink)}
 .coin-total strong{font:600 18px Cinzel,serif;color:var(--gold)}
 
 /* 3 Storage Containers */
-.container-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.container-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:20px}
 .container-card{
   position:relative;overflow:hidden;padding:20px 18px;text-align:left;cursor:pointer;
   background:linear-gradient(145deg,rgba(40,26,46,.9),rgba(22,16,25,.96));
@@ -209,6 +209,7 @@ footer strong{font:500 10px Cinzel,serif;color:var(--amethyst)}
 }
 </style>
 <script src="nc-sync.js"></script>
+<script src="nc-magic.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style id="nc-shared">
 :root{--nch:27,20,31;--ncs:16,11,20;--nca:#e8c47c}
@@ -242,6 +243,39 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
 @media(max-width:560px){body>nav,body>header.top-nav{padding:0 18px!important}body>nav .nav-links,body>nav .nav-right,body>header .nav-links{gap:16px!important}body>nav .brand,body>header .nav-brand{font-size:11px!important}footer{padding:24px 20px!important}}
 @media(prefers-reduced-motion:reduce){.nc-card,.nc-card *,.nc-card::before{transition:none!important}}
 </style>
+<style>
+.ncx{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:20px}
+.ncx label{display:block;padding:16px;background:rgba(10,7,13,.45);border:1px solid rgba(255,255,255,.1);border-top:2px solid var(--gold,#e8c47c)}
+.ncx b{display:block;font:600 15px Cinzel,serif;color:var(--gold,#e8c47c)}
+.ncx small{display:block;margin:4px 0 10px;font-size:11px;opacity:.7}
+.ncx textarea{width:100%;min-height:130px;resize:vertical;box-sizing:border-box;padding:10px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.14);color:inherit;font:400 13px/1.7 Manrope,sans-serif}
+.ncx textarea:focus{outline:none;border-color:var(--gold,#e8c47c)}
+</style>
+<script>
+/* Stored items, treasure and quest notes: same code on Inventory and Campaign Sheet */
+function ncExtrasHtml(c){
+  const stored=(c.inventory||[]).filter(i=>i.container==='stored').map(i=>i.name+(i.qty>1?' ×'+i.qty:'')).join('\n');
+  return '<div class="ncx">'+[
+    ['stored','Stored Items','One item per line. Add ×3 for quantity.',stored],
+    ['extraTreasure','Additional Treasure','Gems, art, deeds, trade goods.',c.extraTreasure],
+    ['questItems','Quest Items','Keys, letters, relics and clues.',c.questItems]
+  ].map(([k,t,h,v])=>`<label><b>${t}</b><small>${h} Saves as you type.</small><textarea oninput="ncSaveExtra('${k}',this.value)">\n${escapeHtml(v||'')}</textarea></label>`).join('')+'</div>';
+}
+function ncSaveExtra(k,v){
+  const c=getChar();
+  if(k!=='stored') c[k]=v;
+  else{
+    const inv=c.inventory||[], old=inv.filter(i=>i.container==='stored');
+    const items=v.split('\n').map(l=>l.trim()).filter(Boolean).map((l,n)=>{
+      const m=l.match(/^(.*?)\s+[×x]\s*(\d+)$/), name=m?m[1]:l, qty=m?Math.max(1,+m[2]):1;
+      const at=old.findIndex(i=>i.name===name), prev=at<0?null:old.splice(at,1)[0];
+      return {...(prev||{id:'st_'+Date.now()+'_'+n,category:'Gear',container:'stored',weight:0,notes:''}),name,qty};
+    });
+    c.inventory=[...inv.filter(i=>i.container!=='stored'),...items];
+  }
+  saveStore();
+}
+</script>
 </head>
 <body>
 <canvas id="starfield" aria-hidden="true"></canvas>
@@ -261,7 +295,7 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
     <div>
       <div class="eyebrow">Gear &amp; Encumbrance</div>
       <h1>Adventurer's Inventory</h1>
-      <p>Type any item to add it immediately, edit existing belongings inline, and organize gear across On Person, Adventurer's Bag, and Bag of Holding.</p>
+      <p>Type any item to add it immediately, edit existing belongings inline, and organize gear across On Person, Adventurer's Bag, and magical storage.</p>
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <select id="char-select" style="width:auto;min-width:230px" onchange="selectChar(this.value)"></select>
@@ -274,6 +308,8 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
 
   <!-- 3 Container Tabs -->
   <div class="container-grid" id="container-grid"></div>
+
+  <div id="manage" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px;font-size:12px"></div>
 
   <!-- Main Panel -->
   <section class="panel">
@@ -288,6 +324,7 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
       </select>
       <input id="q-qty" type="number" min="1" value="1" title="Quantity">
       <input id="q-wt" type="number" step="0.1" min="0" value="1" title="Weight (lbs)">
+      <input id="q-vol" type="number" step="0.1" min="0" placeholder="cu ft" title="Volume each (cubic feet)" style="width:80px">
       <input id="q-notes" type="text" placeholder="Short notes / bonus..." onkeydown="if(event.key==='Enter')quickAddItem()">
       <button type="button" class="btn primary" onclick="quickAddItem()">+ Add Item</button>
     </div>
@@ -306,7 +343,8 @@ footer strong{font:500 11px Cinzel,serif!important;letter-spacing:.18em!importan
       </select>
     </div>
 
-    <div id="items-root"></div>
+    <div id="send-box"></div>
+    <div id="items-root" style="overflow-x:auto"></div>
   </section>
 </main>
 
@@ -389,7 +427,7 @@ function saveStore() { localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
 const getChar = () => store.characters.find(c => c.id === activeCharId) || store.characters[0];
 const modOf = s => Math.floor((Number(s || 10) - 10) / 2);
 
-function selectChar(id) { activeCharId = id; editingItemId = null; renderAll(); }
+function selectChar(id) { document.getElementById('send-box').innerHTML = ''; activeCharId = id; editingItemId = null; renderAll(); }
 function setContainer(c) { activeContainer = c; editingItemId = null; renderAll(); }
 
 function renderAll() {
@@ -402,7 +440,7 @@ function renderAll() {
     `<option value="${ch.id}" ${ch.id===activeCharId?'selected':''}>${escapeHtml(ch.name)} (Lv ${ch.level||1})</option>`
   ).join('');
 
-  const gpTotal = (c.coins.pp||0)*10 + (c.coins.gp||0) + (c.coins.ep||0)*0.5 + (c.coins.sp||0)*0.1 + (c.coins.cp||0)*0.01;
+  const gpTotal = (c.coins.pp||0)*100 + (c.coins.gp||0) + (c.coins.ep||0)*0.5 + (c.coins.sp||0)*0.1 + (c.coins.cp||0)*0.01;
   document.getElementById('coin-strip').innerHTML = `
     ${[['pp','Platinum (PP)'],['gp','Gold (GP)'],['ep','Electrum (EP)'],['sp','Silver (SP)'],['cp','Copper (CP)']].map(([k,l]) => `
       <div class="coin-card">
@@ -413,51 +451,37 @@ function renderAll() {
     <div class="coin-card coin-total">
       <label style="color:var(--gold)">Total Wealth</label>
       <strong>${gpTotal.toFixed(gpTotal % 1 === 0 ? 0 : 2)} GP</strong>
+      <small style="font-size:9px;color:var(--muted)">1 PP = 100 GP · 1 GP = 10 SP<br>1 EP = 5 SP · 1 SP = 10 CP</small>
     </div>
   `;
 
-  const wOf = ct => c.inventory.filter(i => i.container === ct).reduce((s,i) => s + Number(i.weight||0)*Number(i.qty||1), 0);
-  const cntOf = ct => c.inventory.filter(i => i.container === ct).length;
-  const pWt = wOf('person'), bWt = wOf('bag'), hWt = wOf('holding');
-
-  document.getElementById('container-grid').innerHTML = `
-    <button type="button" class="container-card ${activeContainer==='person'?'active':''}" onclick="setContainer('person')">
-      <div class="c-head">
-        <div class="c-icon"><svg viewBox="0 0 24 24"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"/></svg></div>
-        <div><h3>On Person</h3><div class="c-sub">Worn gear, weapons &amp; belt</div></div>
-      </div>
-      <div class="c-stat">${cntOf('person')} items &nbsp;·&nbsp; ${pWt.toFixed(1)} lbs</div>
-    </button>
-
-    <button type="button" class="container-card ${activeContainer==='bag'?'active':''}" onclick="setContainer('bag')">
-      <div class="c-head">
-        <div class="c-icon"><svg viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-8Z"/><path d="M9 6V5a3 3 0 0 1 6 0v1"/><path d="M5 13h14"/></svg></div>
-        <div><h3>Adventurer's Bag</h3><div class="c-sub">Backpack, rations &amp; supplies</div></div>
-      </div>
-      <div class="c-stat">${cntOf('bag')} items &nbsp;·&nbsp; ${bWt.toFixed(1)} lbs</div>
-    </button>
-
-    <button type="button" class="container-card ${activeContainer==='holding'?'active':''}" onclick="setContainer('holding')">
-      <div class="c-head">
-        <div class="c-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/></svg></div>
-        <div><h3>Bag of Holding</h3><div class="c-sub">Extradimensional · Weightless</div></div>
-      </div>
-      <div class="c-stat">${cntOf('holding')} items &nbsp;·&nbsp; ${hWt.toFixed(1)} / 500 lbs</div>
-    </button>
-  `;
-
+  ensureContainers(c);
+  if (activeContainer !== 'person' && activeContainer !== 'magic' && !c.containers.some(b => b.id === activeContainer)) activeContainer = 'person';
+  const card = (id, name, sub, stat, over) => `
+    <button type="button" class="container-card ${activeContainer===id?'active':''}" onclick="setContainer('${id}')" ${over?'style="border-color:var(--danger)"':''}>
+      <div class="c-head"><div><h3>${escapeHtml(name)}</h3><div class="c-sub">${escapeHtml(sub)}</div></div></div>
+      <div class="c-stat" ${over?'style="color:var(--danger)"':''}>${stat}${over?' · Over capacity':''}</div>
+    </button>`;
+  const count = id => c.inventory.filter(i => i.container === id).length;
+  const magicCard = card('magic','Magic Items','Magic & homebrew list',`${(c.magicItems||[]).length} items`);
+  document.getElementById('container-grid').innerHTML =
+    [card('person','On Person','Worn gear, weapons & belt',`${count('person')} items · ${itemsLb(c,'person').toFixed(1)} lbs`),
+    ...c.containers.map(b => card(b.id, b.name, (b.magic?'Magical':'Normal') + (b.in==='person'?'':' · inside '+nameOf(c,b.in)),
+      `${count(b.id)} items · ${load(c,b.id).toFixed(1)}/${b.maxLb} lb · ${volOf(c,b.id).toFixed(1)}/${b.maxVol} cu ft`, isOver(c,b)))]
+    .reduce((out,html,n) => out.concat(html, n-1 === magicAfter(c) ? magicCard : []), []).join('');
+  renderManage(c);
   const str = Number(c.baseAbilities?.STR || 10);
   const conMod = modOf(c.baseAbilities?.CON || 10);
   const maxCarry = str * 15;
   const maxAtt = Math.max(1, 3 + conMod);
-  const carried = pWt + bWt;
+  const carried = itemsLb(c,'person') + c.containers.filter(b => b.in==='person').reduce((t,b) => t + outer(c,b), 0);
   const pct = Math.min(100, Math.round((carried / Math.max(1, maxCarry)) * 100));
-  const attuned = c.inventory.filter(i => i.attuned).length;
+  const attuned = NCMagic.attuned(c).length;
 
   document.getElementById('status-bar').innerHTML = `
     <div class="enc-wrap">
       <div class="enc-meta">
-        <span>Carried Weight (On Person + Bag): <strong style="color:${carried>maxCarry?'var(--danger)':'var(--amethyst2)'}">${carried.toFixed(1)} / ${maxCarry} lbs</strong></span>
+        <span>Carried weight: <strong style="color:${carried>maxCarry?'var(--danger)':'var(--amethyst2)'}">${carried.toFixed(1)} / ${maxCarry} lbs</strong></span>
         <span>Attuned Items (3 + CON ${conMod>=0?'+'+conMod:conMod}): <strong style="color:${attuned>maxAtt?'var(--danger)':'var(--gold)'}">${attuned} / ${maxAtt}</strong></span>
       </div>
       <div class="enc-track"><div class="enc-fill ${carried>maxCarry?'over':''}" style="width:${pct}%"></div></div>
@@ -469,6 +493,9 @@ function renderAll() {
 
 function renderItems() {
   const c = getChar();
+  const magic = activeContainer === 'magic';
+  document.querySelector('.inline-add-bar').style.display = document.querySelector('.filter-bar').style.display = magic ? 'none' : '';
+  if (magic) { document.getElementById('send-box').innerHTML = ''; document.getElementById('items-root').innerHTML = magicHtml(c); return; }
   const q = (document.getElementById('search-input').value || '').toLowerCase();
   const cat = document.getElementById('cat-filter').value;
   const items = c.inventory.filter(i =>
@@ -512,12 +539,10 @@ function renderItems() {
                   <select id="ed-cat">${['Gear','Weapon','Armor','Shield','Consumable','Magic Item','Quest'].map(k=>`<option ${it.category===k?'selected':''}>${k}</option>`).join('')}</select>
                 </td>
                 <td><input id="ed-qty" type="number" min="1" value="${it.qty}" style="width:62px"></td>
-                <td><input id="ed-wt" type="number" step="0.1" min="0" value="${it.weight}" style="width:68px"></td>
+                <td><input id="ed-wt" type="number" step="0.1" min="0" value="${it.weight}" style="width:68px"><input id="ed-vol" type="number" step="0.1" min="0" value="${it.vol||''}" placeholder="cu ft" title="Volume each" style="width:68px"></td>
                 <td>
                   <select id="ed-cont">
-                    <option value="person" ${it.container==='person'?'selected':''}>On Person</option>
-                    <option value="bag" ${it.container==='bag'?'selected':''}>Adventurer's Bag</option>
-                    <option value="holding" ${it.container==='holding'?'selected':''}>Bag of Holding</option>
+${destOptions(getChar(), it.container)}
                   </select>
                 </td>
                 <td style="font-size:11px;color:var(--muted)">Editing...</td>
@@ -545,9 +570,7 @@ function renderItems() {
               <td>${(Number(it.weight || 0) * Number(it.qty || 1)).toFixed(1)} lb</td>
               <td>
                 <select style="width:auto;padding:4px 7px;font-size:11px" onchange="moveItem('${it.id}',this.value)">
-                  <option value="person" ${it.container==='person'?'selected':''}>On Person</option>
-                  <option value="bag" ${it.container==='bag'?'selected':''}>Adventurer's Bag</option>
-                  <option value="holding" ${it.container==='holding'?'selected':''}>Bag of Holding</option>
+${destOptions(getChar(), it.container)}
                 </select>
               </td>
               <td style="white-space:nowrap;font-size:11.5px">
@@ -556,6 +579,7 @@ function renderItems() {
               </td>
               <td style="white-space:nowrap">
                 <button type="button" class="btn sm gold" onclick="editingItemId='${it.id}';renderItems()">Edit</button>
+                <button type="button" class="btn sm ghost" onclick="openSend('${it.id}')">Send</button>
                 <button type="button" class="btn sm danger" onclick="deleteItem('${it.id}')">×</button>
               </td>
             </tr>
@@ -570,6 +594,7 @@ function quickAddItem() {
   const inp = document.getElementById('q-name');
   const name = inp.value.trim();
   if (!name) return;
+  if (blocked(activeContainer, name)) return;
   getChar().inventory.push({
     id: 'it_' + Date.now(),
     name,
@@ -579,34 +604,47 @@ function quickAddItem() {
     container: activeContainer,
     equipped: activeContainer === 'person',
     attuned: false,
+    vol: Math.max(0, Number(document.getElementById('q-vol').value || 0)),
     notes: document.getElementById('q-notes').value.trim()
   });
   inp.value = '';
   document.getElementById('q-notes').value = '';
   document.getElementById('q-qty').value = 1;
+  document.getElementById('q-vol').value = '';
   saveStore(); renderAll();
-  showToast(`Added <strong>${escapeHtml(name)}</strong> to ${activeContainer==='person'?'On Person':activeContainer==='bag'?'Adventurer\'s Bag':'Bag of Holding'}.`);
+  showToast(`Added <strong>${escapeHtml(name)}</strong> to ${escapeHtml(nameOf(getChar(),activeContainer))}.`);
+  warn(activeContainer);
   inp.focus();
 }
 
 function saveEditItem(id) {
   const it = getChar().inventory.find(x => x.id === id); if (!it) return;
   const nm = document.getElementById('ed-name').value.trim(); if (!nm) return;
+  const dest = document.getElementById('ed-cont').value;
+  if (blocked(dest, nm)) return;
+  it.vol = Math.max(0, Number(document.getElementById('ed-vol').value || 0));
   it.name = nm;
   it.notes = document.getElementById('ed-notes').value.trim();
   it.category = document.getElementById('ed-cat').value;
   it.qty = Math.max(1, Number(document.getElementById('ed-qty').value || 1));
   it.weight = Math.max(0, Number(document.getElementById('ed-wt').value || 0));
-  it.container = document.getElementById('ed-cont').value;
+  if (dest !== 'person') it.equipped = false;
+  it.container = dest;
   editingItemId = null;
   saveStore(); renderAll();
   showToast(`Updated <strong>${escapeHtml(nm)}</strong>.`);
+  warn(dest);
 }
 
 function setCoin(k, v) { getChar().coins[k] = Math.max(0, Number(v || 0)); saveStore(); renderAll(); }
 function adjQty(id, d) { const it = getChar().inventory.find(x => x.id === id); if (it) { it.qty = Math.max(1, Number(it.qty || 1) + d); saveStore(); renderAll(); } }
-function moveItem(id, dest) { const it = getChar().inventory.find(x => x.id === id); if (it) { it.container = dest; if (dest !== 'person') it.equipped = false; saveStore(); renderAll(); } }
-function toggleFlag(id, key, val) { const it = getChar().inventory.find(x => x.id === id); if (it) { it[key] = val; saveStore(); renderAll(); } }
+function moveItem(id, dest) {
+  const it = getChar().inventory.find(x => x.id === id); if (!it) return;
+  if (blocked(dest, it.name)) return renderItems();
+  it.container = dest; if (dest !== 'person') it.equipped = false;
+  saveStore(); renderAll(); warn(dest);
+}
+function toggleFlag(id, key, val) { const it = getChar().inventory.find(x => x.id === id); if (it) { it[key] = val; if (key === 'attuned') NCMagic.sync(getChar(), it.name, val); saveStore(); renderAll(); } }
 function deleteItem(id) { const c = getChar(); c.inventory = c.inventory.filter(x => x.id !== id); if (editingItemId === id) editingItemId = null; saveStore(); renderAll(); }
 
 let toastTimer = null;
@@ -619,6 +657,98 @@ function showToast(html) {
 const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const escapeAttr = s => escapeHtml(s).replace(/`/g, '&#96;');
 
+/* Magic Items tab lives in nc-magic.js */
+// Magic Items card sits after Bag of Holding, or last if the character has none
+const magicAfter = c => { const n = c.containers.findIndex(b => b.id==='holding'); return n < 0 ? c.containers.length-1 : n; };
+
+/* ---- Containers: capacity, nesting, transfers ---- */
+const box = (id,name,magic,maxLb,maxVol,selfLb,group) => ({id,name,magic,maxLb,maxVol,selfLb,group:group||id,in:'person'});
+const PRESETS = {
+  backpack: ["Adventurer's Bag", u => [box(u,"Adventurer's Bag",false,30,1,5)]],
+  holding:  ['Bag of Holding', u => [box(u,'Bag of Holding',true,500,64,15)]],
+  haversack:["Heward's Handy Haversack", u => [box(u,'Haversack: main',true,80,8,5,u), box(u+'a','Haversack: left',true,20,2,0,u), box(u+'b','Haversack: right',true,20,2,0,u)]],
+  robe:     ['Robe of three Bags of Holding', u => [1,2,3].map(n => box(u+n,'Robe pocket '+n,true,500,64,n===1?4:0,u))]
+};
+function ensureContainers(c) {
+  const first = !c.containers;
+  c.containers = c.containers || [];
+  [['bag','backpack'],['holding','holding']].forEach(([id,p]) => {
+    if (!c.containers.some(b => b.id===id) && (first || c.inventory.some(i => i.container===id))) c.containers.push(...PRESETS[p][1](id));
+  });
+}
+const find = (c,id) => c.containers.find(b => b.id===id);
+const nameOf = (c,id) => id==='person' ? 'On Person' : (find(c,id)||{}).name || id;
+const sum = (c,id,f) => c.inventory.filter(i => i.container===id).reduce((t,i) => t + Number(i[f]||0)*Number(i.qty||1), 0);
+const itemsLb = (c,id) => sum(c,id,'weight');
+const volOf = (c,id) => sum(c,id,'vol');
+const load = (c,id) => itemsLb(c,id) + c.containers.filter(b => b.in===id).reduce((t,b) => t + outer(c,b), 0);
+const outer = (c,b) => Number(b.selfLb) + (b.magic ? 0 : load(c,b.id));
+const isOver = (c,b) => load(c,b.id) > b.maxLb || volOf(c,b.id) > b.maxVol;
+const insideMagic = (c,id) => { const b = find(c,id); return !!b && (b.magic || insideMagic(c,b.in)); };
+const holdsMagic = (c,b) => b.magic || c.containers.some(k => k.in===b.id && holdsMagic(c,k));
+const within = (c,id,group) => { const b = find(c,id); return !!b && (b.group===group || within(c,b.in,group)); };
+function blocked(dest, itemName, c = getChar()) {
+  const bad = insideMagic(c,dest) && /bag of holding|haversack|portable hole/i.test(itemName);
+  if (bad) showToast('Blocked: a magical container cannot go inside another one.');
+  return bad;
+}
+function warn(id, c = getChar()) {
+  for (let b = find(c,id); b; b = find(c,b.in))
+    if (isOver(c,b)) return showToast(`Warning: <strong>${escapeHtml(b.name)}</strong> is over capacity.`);
+}
+const destOptions = (c,sel) => ['person', ...c.containers.map(b => b.id)].map(id => `<option value="${id}" ${id===sel?'selected':''}>${escapeHtml(nameOf(c,id))}</option>`).join('');
+
+function renderManage(c) {
+  const b = find(c,activeContainer);
+  let h = `<select style="width:auto" onchange="addContainer(this.value)"><option value="">+ Add storage…</option>${Object.entries(PRESETS).map(([k,p]) => `<option value="${k}">${p[0]}</option>`).join('')}</select>`;
+  if (b) {
+    const hosts = c.containers.filter(x => !within(c,x.id,b.group) && !(holdsMagic(c,b) && insideMagic(c,x.id)));
+    h += [['name','Name'],['maxLb','Max lb'],['maxVol','Max cu ft'],['selfLb','Empty lb']].map(([k,l]) => `<label>${l} <input ${k==='name'?'type="text"':'type="number" min="0" step="0.1"'} value="${escapeAttr(b[k])}" style="width:${k==='name'?170:75}px" onchange="setBox('${k}',this.value)"></label>`).join('') +
+      `<label>Stored in <select style="width:auto" onchange="setBox('in',this.value)"><option value="person">On Person</option>${hosts.map(x => `<option value="${x.id}" ${b.in===x.id?'selected':''}>${escapeHtml(x.name)}</option>`).join('')}</select></label>
+      <button type="button" class="btn sm danger" onclick="removeContainer()">Remove storage</button>`;
+  }
+  document.getElementById('manage').innerHTML = h;
+}
+function addContainer(k) {
+  if (!k) return;
+  const made = PRESETS[k][1]('c' + Date.now());
+  getChar().containers.push(...made); activeContainer = made[0].id; saveStore(); renderAll();
+}
+function setBox(k,v) {
+  const c = getChar(), b = find(c,activeContainer);
+  if (k==='in') c.containers.filter(x => x.group===b.group).forEach(x => x.in = v);
+  else if (k==='name') b.name = v.trim() || b.name;
+  else b[k] = Math.max(0, Number(v||0));
+  saveStore(); renderAll(); warn(b.id);
+}
+function removeContainer() {
+  const c = getChar(), g = find(c,activeContainer).group, ids = c.containers.filter(x => x.group===g).map(x => x.id);
+  if (c.inventory.some(i => ids.includes(i.container)) || c.containers.some(x => ids.includes(x.in)))
+    return showToast('Empty every pocket before removing this storage.');
+  c.containers = c.containers.filter(x => x.group!==g); activeContainer = 'person'; saveStore(); renderAll();
+}
+function openSend(id) {
+  const c = getChar(), it = c.inventory.find(x => x.id===id);
+  document.getElementById('send-box').innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+    Send <input id="s-qty" type="number" min="1" max="${it.qty}" value="${it.qty}" style="width:70px"> of ${it.qty} × ${escapeHtml(it.name)} to
+    <select id="s-to" style="width:auto">${destOptions(c,it.container)}${store.characters.filter(x => x!==c).map(x => `<option value="char:${x.id}">${escapeHtml(x.name)} (On Person)</option>`).join('')}</select>
+    <button type="button" class="btn sm primary" onclick="sendItem('${id}')">Send</button>
+    <button type="button" class="btn sm ghost" onclick="this.parentNode.remove()">Cancel</button></div>`;
+}
+function sendItem(id) {
+  const c = getChar(), it = c.inventory.find(x => x.id===id), to = document.getElementById('s-to').value;
+  if (!it) return;
+  const n = Math.min(it.qty, Math.max(1, Math.floor(Number(document.getElementById('s-qty').value)||1)));
+  const other = to.startsWith('char:') ? store.characters.find(x => x.id===to.slice(5)) : null;
+  const dest = other ? 'person' : to;
+  if (!other && (dest===it.container || blocked(dest,it.name))) return;
+  const moved = {...it, id:'it_'+Date.now(), qty:n, container:dest, equipped:false, attuned: other ? false : it.attuned};
+  if (n < it.qty) { it.qty -= n; moved.attuned = false; } else c.inventory = c.inventory.filter(x => x!==it);
+  const target = other || c; target.inventory = target.inventory || []; target.inventory.push(moved);
+  document.getElementById('send-box').innerHTML = '';
+  saveStore(); renderAll(); showToast('Item sent.'); if (!other) warn(dest);
+}
+
 loadStore();
 renderAll();
 </script>
@@ -626,13 +756,10 @@ renderAll();
 /* Stored items and notes from player-sheet-create.html */
 (() => {
   const draw = renderAll, box = document.createElement('section');
-  box.style.cssText = 'max-width:1200px;margin:20px auto;padding:18px;border:1px solid var(--line-soft);white-space:pre-line';
   (document.querySelector('main') || document.body).appendChild(box);
-  const esc = v => String(v || '').replace(/&/g,'&amp;').replace(/</g,'&lt;');
   renderAll = () => {
     draw(); const ch = getChar(), id = encodeURIComponent(ch.id);
-    const stored = (ch.inventory || []).filter(i => i.container === 'stored').map(i => `${esc(i.name)} ×${i.qty}`).join('\n');
-    box.innerHTML = [['Stored Items', stored], ['Additional Treasure', esc(ch.extraTreasure)], ['Quest Items', esc(ch.questItems)]].map(([h, t]) => `<h3>${h}</h3><div>${t || '—'}</div>`).join('');
+    box.innerHTML = ncExtrasHtml(ch);
     document.querySelectorAll('a[href^="player-sheet-"]').forEach(a => { const f = a.getAttribute('href').split('?')[0]; if (!f.includes('create')) a.setAttribute('href', `${f}?${f.includes('create') ? 'edit' : 'char'}=${id}`); });
     history.replaceState(null, '', `?char=${id}`);
   };
